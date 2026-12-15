@@ -1276,84 +1276,162 @@
     async function startBarcodeScanner() {
       const container = document.getElementById('scannerContainer');
       const labelEl = document.getElementById('btnToggleScannerLabel');
-      if (!container || typeof Html5Qrcode === 'undefined') {
-        showToast('Leitor de câmera indisponível neste dispositivo.');
-        return;
-      }
-      try {
-        container.classList.remove('hidden');
-        if (!html5QrInstance) {
-          const formats = typeof Html5QrcodeSupportedFormats !== 'undefined'
-            ? [
-                Html5QrcodeSupportedFormats.CODE_128,
-                Html5QrcodeSupportedFormats.CODE_39,
-                Html5QrcodeSupportedFormats.ITF,
-                Html5QrcodeSupportedFormats.QR_CODE
-              ]
-            : undefined;
-          html5QrInstance = new Html5Qrcode('barcodeReader', formats ? { formats, verbose: false } : false);
-        }
-        isScanning = true;
-        if (labelEl) labelEl.textContent = 'Parar Leitura';
+      if (!container) return;
 
-        const onDecoded = async (decodedText) => {
-          // Em alguns QR Codes de NFC-e vem uma URL com parâmetro chNFe=...
-          const urlMatch = (decodedText || '').match(/(?:chNFe=|p=)([0-9]{44})/i);
-          const digits = urlMatch ? urlMatch[1] : (decodedText || '').replace(/\D/g, '');
-          if (digits.length >= 44) {
-            const key = digits.slice(0, 44);
-            document.getElementById('nfeAccessKey').value = key;
-            parseNfeKey(key);
-            copyTextToClipboard(key, 'Chave de 44 dígitos lida e copiada!');
-            await stopBarcodeScanner();
-          } else if (digits.length > 0) {
-            showToast(`Código lido (${digits.length} dígitos). Aguardando chave de 44 dígitos...`);
+      const extract44Digits = (rawText) => {
+        const text = String(rawText || '');
+        const urlMatch = text.match(/(?:chNFe=|p=)([0-9]{44})/i);
+        const digits = urlMatch ? urlMatch[1] : text.replace(/\D/g, '');
+        return digits.length >= 44 ? digits.slice(0, 44) : null;
+      };
+
+      const handleDecodedKey = async (decodedText) => {
+        const key = extract44Digits(decodedText);
+        if (key) {
+          document.getElementById('nfeAccessKey').value = key;
+          parseNfeKey(key);
+          copyTextToClipboard(key, 'Chave de 44 dígitos lida e copiada!');
+          await stopBarcodeScanner();
+        } else {
+          const digitsOnly = String(decodedText || '').replace(/\D/g, '');
+          if (digitsOnly.length > 0) {
+            showToast(`Código lido (${digitsOnly.length} dígitos). Aguardando chave de 44 dígitos...`);
           }
-        };
+        }
+      };
 
-        await html5QrInstance.start(
-          { facingMode: 'environment' },
-          {
-            fps: 12,
-            qrbox: (viewfinderWidth, viewfinderHeight) => ({
-              width: Math.min(340, Math.max(220, Math.floor(viewfinderWidth * 0.88))),
-              height: Math.min(150, Math.max(85, Math.floor(viewfinderHeight * 0.38)))
-            })
-          },
-          onDecoded,
-          () => {}
-        );
-      } catch (err) {
-        isScanning = false;
-        container.classList.add('hidden');
-        if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
-        showToast('Câmera bloqueada ou indisponível. Use "Ler por Foto" ou cole a chave.');
+      // Tenta primeiro o Html5Qrcode com vários formatos de código de barras de DANFE
+      if (typeof Html5Qrcode !== 'undefined') {
+        try {
+          container.classList.remove('hidden');
+          if (!html5QrInstance) {
+            const formats = typeof Html5QrcodeSupportedFormats !== 'undefined'
+              ? [
+                  Html5QrcodeSupportedFormats.CODE_128,
+                  Html5QrcodeSupportedFormats.CODE_39,
+                  Html5QrcodeSupportedFormats.CODE_93,
+                  Html5QrcodeSupportedFormats.ITF,
+                  Html5QrcodeSupportedFormats.EAN_13,
+                  Html5QrcodeSupportedFormats.QR_CODE
+                ]
+              : undefined;
+            html5QrInstance = new Html5Qrcode('barcodeReader', formats ? { formats, verbose: false } : false);
+          }
+          isScanning = true;
+          if (labelEl) labelEl.textContent = 'Parar Leitura';
+
+          await html5QrInstance.start(
+            { facingMode: 'environment' },
+            {
+              fps: 15,
+              qrbox: (viewfinderWidth, viewfinderHeight) => ({
+                width: Math.min(360, Math.max(240, Math.floor(viewfinderWidth * 0.92))),
+                height: Math.min(170, Math.max(95, Math.floor(viewfinderHeight * 0.42)))
+              })
+            },
+            handleDecodedKey,
+            () => {}
+          );
+          return;
+        } catch (err) {
+          isScanning = false;
+        }
       }
+
+      // Fallback com getUserMedia + BarcodeDetector nativo caso Html5Qrcode falhe
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && 'BarcodeDetector' in window) {
+        try {
+          container.classList.remove('hidden');
+          const readerBox = document.getElementById('barcodeReader');
+          readerBox.innerHTML = '<video id="nativeBarcodeVideo" autoplay playsinline muted class="w-full max-h-60 object-cover"></video>';
+          const videoEl = document.getElementById('nativeBarcodeVideo');
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } }
+          });
+          videoEl.srcObject = stream;
+          window._nativeBarcodeStream = stream;
+          isScanning = true;
+          if (labelEl) labelEl.textContent = 'Parar Leitura';
+
+          const detector = new window.BarcodeDetector({
+            formats: ['code_128', 'code_39', 'code_93', 'itf', 'ean_13', 'qr_code']
+          });
+
+          const scanLoop = async () => {
+            if (!isScanning || !videoEl || videoEl.readyState < 2) {
+              if (isScanning) requestAnimationFrame(scanLoop);
+              return;
+            }
+            try {
+              const barcodes = await detector.detect(videoEl);
+              if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                await handleDecodedKey(barcodes[0].rawValue);
+                return;
+              }
+            } catch (e) {}
+            if (isScanning) requestAnimationFrame(scanLoop);
+          };
+          requestAnimationFrame(scanLoop);
+          return;
+        } catch (err) {
+          isScanning = false;
+        }
+      }
+
+      container.classList.add('hidden');
+      if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
+      showToast('Câmera não iniciada. Use "Ler por Foto" ou cole a chave de 44 dígitos.');
     }
 
     async function scanBarcodeFromFile(event) {
       const file = event.target.files && event.target.files[0];
       event.target.value = '';
-      if (!file || typeof Html5Qrcode === 'undefined') return;
+      if (!file) return;
+
+      const extract44Digits = (rawText) => {
+        const text = String(rawText || '');
+        const urlMatch = text.match(/(?:chNFe=|p=)([0-9]{44})/i);
+        const digits = urlMatch ? urlMatch[1] : text.replace(/\D/g, '');
+        return digits.length >= 44 ? digits.slice(0, 44) : null;
+      };
 
       try {
-        if (!html5QrInstance) {
-          html5QrInstance = new Html5Qrcode('barcodeReader');
+        if (typeof Html5Qrcode !== 'undefined') {
+          if (!html5QrInstance) {
+            html5QrInstance = new Html5Qrcode('barcodeReader');
+          }
+          const decodedText = await html5QrInstance.scanFile(file, true);
+          const key = extract44Digits(decodedText);
+          if (key) {
+            document.getElementById('nfeAccessKey').value = key;
+            parseNfeKey(key);
+            copyTextToClipboard(key, 'Chave de 44 dígitos extraída da foto!');
+            await stopBarcodeScanner();
+            return;
+          }
         }
-        const decodedText = await html5QrInstance.scanFile(file, true);
-        const urlMatch = (decodedText || '').match(/(?:chNFe=|p=)([0-9]{44})/i);
-        const digits = urlMatch ? urlMatch[1] : (decodedText || '').replace(/\D/g, '');
-        if (digits.length >= 44) {
-          const key = digits.slice(0, 44);
-          document.getElementById('nfeAccessKey').value = key;
-          parseNfeKey(key);
-          copyTextToClipboard(key, 'Chave de 44 dígitos extraída da foto!');
-          await stopBarcodeScanner();
-        } else {
-          showToast('Não foi encontrada uma chave de 44 dígitos nessa imagem.');
+
+        if ('BarcodeDetector' in window && typeof createImageBitmap === 'function') {
+          const bitmap = await createImageBitmap(file);
+          const detector = new window.BarcodeDetector({
+            formats: ['code_128', 'code_39', 'code_93', 'itf', 'ean_13', 'qr_code']
+          });
+          const barcodes = await detector.detect(bitmap);
+          if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+            const key = extract44Digits(barcodes[0].rawValue);
+            if (key) {
+              document.getElementById('nfeAccessKey').value = key;
+              parseNfeKey(key);
+              copyTextToClipboard(key, 'Chave de 44 dígitos extraída da foto!');
+              await stopBarcodeScanner();
+              return;
+            }
+          }
         }
+
+        showToast('Não foi possível ler uma chave de 44 dígitos nessa foto.');
       } catch (e) {
-        showToast('Não foi possível ler o código na foto. Tente tirar mais nítida ou colar a chave.');
+        showToast('Não foi possível ler o código na foto. Tente aproximar bem o código de barras.');
       }
     }
 
@@ -1365,6 +1443,12 @@
           await html5QrInstance.stop();
         }
       } catch (e) {}
+      if (window._nativeBarcodeStream) {
+        try {
+          window._nativeBarcodeStream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        window._nativeBarcodeStream = null;
+      }
       isScanning = false;
       if (container) container.classList.add('hidden');
       if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
