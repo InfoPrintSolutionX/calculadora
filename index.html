@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Info Print SolutionX • Precificação &amp; NF-e (v2.7)</title>
+  <title>Info Print SolutionX • Precificação &amp; NF-e (v2.8)</title>
   <!-- Carrega Tailwind CSS com configuração de dark mode por classe -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -45,7 +45,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v2.7</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v2.8</span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
         </div>
@@ -236,20 +236,53 @@
               <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Série</label>
               <input id="nfeSeries" type="text" placeholder="1" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
-            <div>
+            <div class="col-span-2 sm:col-span-3">
               <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Fornecedor / Emitente</label>
               <input id="nfeSupplier" type="text" placeholder="Razão Social" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Tipo Precificação</label>
-              <select id="nfePricingMode" onchange="renderDraftItems()" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-                <option value="markup">Markup (% custo)</option>
-                <option value="margin">Margem Real (% venda)</option>
-              </select>
+          </div>
+
+          <!-- Regra de Precificação da Entrada (Antes ou Depois de Importar a Nota) -->
+          <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-blue-200/80 dark:border-blue-800/60 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-blue-700 dark:text-blue-300 block">Precificação da Entrada (Antes ou Após Importar a Nota)</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Escolha Markup ou Margem Real e informe a porcentagem antes de confirmar no estoque</span>
+              </div>
+              <span id="nfePricingBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">Markup (% custo)</span>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Percentual Entrada (%)</label>
-              <input id="nfeDefaultMarkup" type="number" step="0.5" min="0" max="95" value="60" oninput="renderDraftItems()" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+              <div class="sm:col-span-5">
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Tipo de Precificação</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select id="nfePricingMode" onchange="onNfePricingChange(false)" class="hidden">
+                    <option value="markup">Markup (% custo)</option>
+                    <option value="margin">Margem Real (% venda)</option>
+                  </select>
+                  <button type="button" id="btnNfeModeMarkup" onclick="setNfePricingMode('markup')" class="p-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 border-blue-600 text-white">
+                    Markup (%)
+                  </button>
+                  <button type="button" id="btnNfeModeMargin" onclick="setNfePricingMode('margin')" class="p-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
+                    Margem Real (%)
+                  </button>
+                </div>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label id="nfePercentLabel" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Markup Entrada (%)</label>
+                <input id="nfeDefaultMarkup" type="number" step="0.5" min="0" max="95" value="60" oninput="onNfePricingChange(false)" class="w-full p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-blue-600 dark:text-blue-400" />
+              </div>
+
+              <div class="sm:col-span-4 flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="applyQuickEntryPercent(30)" class="px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold cursor-pointer">30%</button>
+                <button type="button" onclick="applyQuickEntryPercent(50)" class="px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold cursor-pointer">50%</button>
+                <button type="button" onclick="applyQuickEntryPercent(60)" class="px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold cursor-pointer">60%</button>
+                <button type="button" onclick="applyQuickEntryPercent(100)" class="px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] font-bold cursor-pointer">100%</button>
+                <button type="button" onclick="onNfePricingChange(true)" class="flex-1 px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">
+                  Aplicar a Todos
+                </button>
+              </div>
             </div>
           </div>
 
@@ -531,7 +564,7 @@
     <!-- Rodapé com Versão do Sistema -->
     <footer class="no-print mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
       <span>Info Print SolutionX • Gestão de Custos, Estoque &amp; NF-e</span>
-      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v2.7</span>
+      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v2.8</span>
     </footer>
   </div>
 
@@ -1199,6 +1232,51 @@
         return denom > 0.05 ? cost / denom : cost;
       }
       return cost * (1 + rate / 100);
+    }
+
+    function syncNfePricingUI() {
+      const mode = document.getElementById('nfePricingMode')?.value || 'markup';
+      const btnM = document.getElementById('btnNfeModeMarkup');
+      const btnR = document.getElementById('btnNfeModeMargin');
+      const lbl = document.getElementById('nfePercentLabel');
+      const badge = document.getElementById('nfePricingBadge');
+
+      if (mode === 'margin') {
+        if (btnR) btnR.className = 'p-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 border-blue-600 text-white';
+        if (btnM) btnM.className = 'p-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300';
+        if (lbl) lbl.textContent = 'Margem Real Entrada (%)';
+        if (badge) badge.textContent = 'Margem Real (% venda)';
+      } else {
+        if (btnM) btnM.className = 'p-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 border-blue-600 text-white';
+        if (btnR) btnR.className = 'p-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300';
+        if (lbl) lbl.textContent = 'Markup Entrada (%)';
+        if (badge) badge.textContent = 'Markup (% custo)';
+      }
+    }
+
+    function setNfePricingMode(mode) {
+      const sel = document.getElementById('nfePricingMode');
+      if (sel) sel.value = mode;
+      syncNfePricingUI();
+      renderDraftItems();
+    }
+
+    function applyQuickEntryPercent(val) {
+      const input = document.getElementById('nfeDefaultMarkup');
+      if (input) input.value = String(val);
+      onNfePricingChange(false);
+    }
+
+    function onNfePricingChange(overwriteCustomPrices) {
+      syncNfePricingUI();
+      if (overwriteCustomPrices) {
+        draftItems = draftItems.map(it => {
+          const { customSellPrice, ...rest } = it;
+          return rest;
+        });
+        showToast('Regra e porcentagem aplicadas a todos os itens da conferência!');
+      }
+      renderDraftItems();
     }
 
     function renderDraftItems() {
@@ -2236,7 +2314,7 @@
     function exportBackupJson() {
       const payload = {
         app: 'Info Print SolutionX',
-        version: 'v2.7',
+        version: 'v2.8',
         exportedAt: new Date().toISOString(),
         history: getHistory(),
         stock: getStockCatalog(),
@@ -2246,7 +2324,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-infoprint-v2.7-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup-infoprint-v2.8-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -2285,6 +2363,7 @@
         document.documentElement.classList.remove('dark');
         document.getElementById('themeLabel').textContent = 'Modo Escuro';
       }
+      syncNfePricingUI();
       calculateProduction();
       populateNubankPlans();
       populateQuoteCatalogSelect();
