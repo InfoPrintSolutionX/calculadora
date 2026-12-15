@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Info Print SolutionX • Precificação &amp; NF-e (v2.5)</title>
+  <title>Info Print SolutionX • Precificação &amp; NF-e (v2.7)</title>
   <!-- Carrega Tailwind CSS com configuração de dark mode por classe -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -45,7 +45,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v2.5</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v2.7</span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
         </div>
@@ -227,7 +227,7 @@
           </div>
 
           <!-- Cabeçalho da Nota em Conferência -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Número NF-e</label>
               <input id="nfeNumber" type="text" placeholder="Ex.: 77425" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
@@ -241,8 +241,15 @@
               <input id="nfeSupplier" type="text" placeholder="Razão Social" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Markup Padrão Entrada (%)</label>
-              <input id="nfeDefaultMarkup" type="number" step="1" value="60" oninput="renderDraftItems()" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Tipo Precificação</label>
+              <select id="nfePricingMode" onchange="renderDraftItems()" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                <option value="markup">Markup (% custo)</option>
+                <option value="margin">Margem Real (% venda)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Percentual Entrada (%)</label>
+              <input id="nfeDefaultMarkup" type="number" step="0.5" min="0" max="95" value="60" oninput="renderDraftItems()" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
           </div>
 
@@ -524,7 +531,7 @@
     <!-- Rodapé com Versão do Sistema -->
     <footer class="no-print mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
       <span>Info Print SolutionX • Gestão de Custos, Estoque &amp; NF-e</span>
-      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v2.5</span>
+      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v2.7</span>
     </footer>
   </div>
 
@@ -1164,22 +1171,41 @@
 
     function deleteSelectedDraftItems() {
       if (selectedDraftIndices.size === 0) return;
+      const count = selectedDraftIndices.size;
       draftItems = draftItems.filter((_, idx) => !selectedDraftIndices.has(idx));
       selectedDraftIndices.clear();
       renderDraftItems();
-      showToast('Itens selecionados removidos da conferência.');
+      showToast(`${count} item(ns) removido(s) da conferência.`);
     }
 
     function removeDraftItem(idx) {
+      if (idx < 0 || idx >= draftItems.length) return;
       draftItems.splice(idx, 1);
-      selectedDraftIndices.clear();
+      const nextSelected = new Set();
+      selectedDraftIndices.forEach((selectedIdx) => {
+        if (selectedIdx < idx) nextSelected.add(selectedIdx);
+        else if (selectedIdx > idx) nextSelected.add(selectedIdx - 1);
+      });
+      selectedDraftIndices = nextSelected;
       renderDraftItems();
+      showToast('Item removido da conferência.');
+    }
+
+    function calculateSuggestedEntrySellPrice(unitCost, mode, pct) {
+      const cost = Math.max(0, Number(unitCost) || 0);
+      const rate = Math.max(0, Number(pct) || 0);
+      if (mode === 'margin') {
+        const denom = 1 - Math.min(95, rate) / 100;
+        return denom > 0.05 ? cost / denom : cost;
+      }
+      return cost * (1 + rate / 100);
     }
 
     function renderDraftItems() {
       const listEl = document.getElementById('draftItemsList');
       const totalsEl = document.getElementById('draftTotalsLabel');
-      const markupPct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup').value) || 0);
+      const pricingMode = document.getElementById('nfePricingMode')?.value || 'markup';
+      const pct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup').value) || 0);
 
       updateDraftBulkBar();
 
@@ -1197,7 +1223,9 @@
       totalsEl.textContent = `${draftItems.length} item(ns) • Custo Total: ${formatBRL(sumCost)}`;
 
       listEl.innerHTML = draftItems.map((it, idx) => {
-        const sellUnit = it.customSellPrice != null ? it.customSellPrice : it.unitCost * (1 + markupPct / 100);
+        const sellUnit = it.customSellPrice != null
+          ? it.customSellPrice
+          : calculateSuggestedEntrySellPrice(it.unitCost, pricingMode, pct);
         const isChecked = selectedDraftIndices.has(idx);
         const metaParts = [];
         if (it.code) metaParts.push(`Cód: ${escapeHTML(it.code)}`);
@@ -1259,7 +1287,8 @@
         return;
       }
 
-      const markupPct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup').value) || 0);
+      const pricingMode = document.getElementById('nfePricingMode')?.value || 'markup';
+      const pct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup').value) || 0);
       const nfeNum = document.getElementById('nfeNumber').value.trim() || 'S/N';
       const nfeSeries = document.getElementById('nfeSeries').value.trim() || '1';
       const supplier = document.getElementById('nfeSupplier').value.trim() || 'Fornecedor não informado';
@@ -1269,7 +1298,9 @@
       const archivedItems = [];
 
       draftItems.forEach((it) => {
-        const sellPrice = it.customSellPrice != null ? it.customSellPrice : it.unitCost * (1 + markupPct / 100);
+        const sellPrice = it.customSellPrice != null
+          ? it.customSellPrice
+          : calculateSuggestedEntrySellPrice(it.unitCost, pricingMode, pct);
         const existingIdx = stock.findIndex(s => s.name.toLowerCase() === it.name.toLowerCase());
 
         const itemSnapshot = {
@@ -1763,10 +1794,11 @@
       }
       if (!item) return;
 
-      const markupPct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup')?.value) || 0);
+      const pricingMode = document.getElementById('nfePricingMode')?.value || 'markup';
+      const pct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup')?.value) || 0);
       const defaultSell = item.sellPrice != null
         ? item.sellPrice
-        : (item.customSellPrice != null ? item.customSellPrice : item.unitCost * (1 + markupPct / 100));
+        : (item.customSellPrice != null ? item.customSellPrice : calculateSuggestedEntrySellPrice(item.unitCost, pricingMode, pct));
 
       document.getElementById('editItemSource').value = source;
       document.getElementById('editItemTargetId').value = String(targetId);
@@ -2204,7 +2236,7 @@
     function exportBackupJson() {
       const payload = {
         app: 'Info Print SolutionX',
-        version: 'v2.5',
+        version: 'v2.7',
         exportedAt: new Date().toISOString(),
         history: getHistory(),
         stock: getStockCatalog(),
@@ -2214,7 +2246,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-infoprint-v2.5-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup-infoprint-v2.7-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
