@@ -619,7 +619,7 @@
         <div id="scannerContainer" class="hidden space-y-2">
           <div id="barcodeReader" class="w-full rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-black"></div>
           <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-            <span>Alinhe o código de barras longo ou QR Code no quadro.</span>
+            <span>Afaste/aproxime até o código de 44 dígitos ficar nítido e alinhado.</span>
             <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-300 font-semibold cursor-pointer shrink-0">
               Ler por Foto
               <input type="file" accept="image/*" capture="environment" onchange="scanBarcodeFromFile(event)" class="hidden" />
@@ -1321,12 +1321,17 @@
           if (labelEl) labelEl.textContent = 'Parar Leitura';
 
           await html5QrInstance.start(
-            { facingMode: 'environment' },
             {
-              fps: 15,
+              facingMode: 'environment',
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            {
+              fps: 24,
+              disableFlip: false,
               qrbox: (viewfinderWidth, viewfinderHeight) => ({
-                width: Math.min(360, Math.max(240, Math.floor(viewfinderWidth * 0.92))),
-                height: Math.min(170, Math.max(95, Math.floor(viewfinderHeight * 0.42)))
+                width: Math.min(420, Math.max(260, Math.floor(viewfinderWidth * 0.96))),
+                height: Math.min(190, Math.max(110, Math.floor(viewfinderHeight * 0.48)))
               })
             },
             handleDecodedKey,
@@ -1343,10 +1348,14 @@
         try {
           container.classList.remove('hidden');
           const readerBox = document.getElementById('barcodeReader');
-          readerBox.innerHTML = '<video id="nativeBarcodeVideo" autoplay playsinline muted class="w-full max-h-60 object-cover"></video>';
+          readerBox.innerHTML = '<video id="nativeBarcodeVideo" autoplay playsinline muted class="w-full max-h-64 object-cover"></video>';
           const videoEl = document.getElementById('nativeBarcodeVideo');
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' } }
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            }
           });
           videoEl.srcObject = stream;
           window._nativeBarcodeStream = stream;
@@ -1456,17 +1465,24 @@
 
     function copyKeyAndOpenSefaz() {
       const digits = (document.getElementById('nfeAccessKey').value || '').replace(/\D/g, '');
-      const sefazUrl = 'https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx';
+      const key = digits.length >= 44 ? digits.slice(0, 44) : '';
+      const baseSefazUrl = 'https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx';
+      const sefazUrl = key
+        ? `${baseSefazUrl}?tipoConsulta=completa&tipoConteudo=7hGzXr9h0I4=&chNFe=${encodeURIComponent(key)}`
+        : baseSefazUrl;
 
-      if (digits.length >= 44) {
-        const key = digits.slice(0, 44);
-        copyTextToClipboard(key, 'Chave copiada! Cole (Ctrl+V / Colar) no campo da SEFAZ.');
+      if (key) {
+        localStorage.setItem('ipsx_pending_nfe_key', key);
+        copyTextToClipboard(
+          key,
+          'Chave copiada! Abrindo SEFAZ — resolva o CAPTCHA e cole (Ctrl+V / Colar) na chave da NF-e.'
+        );
       } else {
-        showToast('Abrindo portal da SEFAZ. Se tiver a chave, cole nela para baixar o XML.');
+        showToast('Abrindo portal da SEFAZ. Resolva o CAPTCHA e cole a chave de 44 dígitos.');
       }
 
-      // Por segurança do navegador em sites externos, não dá para preencher campos dentro da página da SEFAZ automaticamente,
-      // mas copiamos a chave e abrimos a aba do portal para colar e baixar o XML.
+      // Por bloqueio de segurança entre domínios (CORS/sandbox) nos navegadores, o app não consegue
+      // preencher sozinho um campo dentro do site da SEFAZ, mas copia a chave e abre o portal pronto.
       const win = window.open(sefazUrl, '_blank', 'noopener,noreferrer');
       if (!win) {
         const a = document.createElement('a');
@@ -1487,6 +1503,12 @@
           await html5QrInstance.stop();
         }
       } catch (e) {}
+      if (window._nativeBarcodeStream) {
+        try {
+          window._nativeBarcodeStream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        window._nativeBarcodeStream = null;
+      }
       isScanning = false;
       if (container) container.classList.add('hidden');
       if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
