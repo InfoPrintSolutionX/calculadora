@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Info Print SolutionX • Precificação & NF-e (v1.9)</title>
+  <title>Info Print SolutionX • Precificação &amp; NF-e (v2.5)</title>
   <!-- Carrega Tailwind CSS com configuração de dark mode por classe -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -22,540 +22,651 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Biblioteca html5-qrcode para leitura de QR Code e Códigos de Barras -->
+  <!-- Biblioteca para leitura de código de barras / QR Code via câmera e imagem -->
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    /* Animação suave para toast de notificação */
-    @keyframes toastPop {
-      0% { opacity: 0; transform: translateY(12px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .toast-animate {
-      animation: toastPop 0.2s ease-out forwards;
-    }
-    /* Estilização do container do leitor de código de barras */
-    #barcodeReader video,
-    #nativeBarcodeVideo {
-      width: 100% !important;
-      height: auto !important;
-      max-height: 280px;
-      object-fit: cover;
-      border-radius: 0.75rem;
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      #printQuoteSheet { display: block !important; box-shadow: none !important; border: none !important; }
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200">
+  <!-- Container principal responsivo -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
-  <!-- Container Principal Responsivo -->
-  <div class="max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-20">
-
-    <!-- Cabeçalho Principal -->
-    <header class="flex items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm mb-4">
+    <!-- Cabeçalho com Identidade Visual, Versão e Alternador de Tema -->
+    <header class="no-print flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200 dark:border-slate-800">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shrink-0">
-          <!-- Ícone de Calculadora / ERP -->
-          <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="4" y="2" width="16" height="20" rx="2" />
-            <line x1="8" y1="6" x2="16" y2="6" />
-            <line x1="8" y1="10" x2="10" y2="10" />
-            <line x1="14" y1="10" x2="16" y2="10" />
-            <line x1="8" y1="14" x2="10" y2="14" />
-            <line x1="14" y1="14" x2="16" y2="14" />
-            <line x1="8" y1="18" x2="16" y2="18" />
-          </svg>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
+          IX
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v1.9</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v2.5</span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Calculadora de Precificação, Estoque &amp; NF-e</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
         </div>
       </div>
 
-      <!-- Alternador de Tema Claro / Escuro -->
-      <button
-        type="button"
-        id="themeToggleBtn"
-        onclick="toggleTheme()"
-        title="Alternar tema claro/escuro"
-        class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer shrink-0"
-      >
-        <!-- Ícone Sol / Lua -->
-        <svg id="themeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l1.41-1.41M17.66 6.34l1.41-1.41" />
-        </svg>
-      </button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" title="Alternar tema claro/escuro">
+          <span id="themeLabel">Modo Claro</span>
+        </button>
+      </div>
     </header>
 
-    <!-- Navegação por Abas -->
-    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-1.5 shadow-sm mb-4">
-      <button type="button" id="tab-prod" onclick="switchTab('prod')" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-blue-600 text-white shadow-sm">
-        Produção
+    <!-- Navegação Principal por Abas -->
+    <nav class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+      <button type="button" id="tabBtn-producao" onclick="switchTab('producao')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-blue-600 text-white shadow-sm">
+        Produção &amp; Serviços
       </button>
-      <button type="button" id="tab-ti" onclick="switchTab('ti')" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-        Serviços TI
+      <button type="button" id="tabBtn-catalogo" onclick="switchTab('catalogo')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+        Catálogo &amp; NF-e
       </button>
-      <button type="button" id="tab-nfe" onclick="switchTab('nfe')" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-        Catálogo/NF
+      <button type="button" id="tabBtn-orcamento" onclick="switchTab('orcamento')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+        Orçamento / PDF
       </button>
-      <button type="button" id="tab-backup" onclick="switchTab('backup')" class="tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
-        App &amp; Backup
+      <button type="button" id="tabBtn-historico" onclick="switchTab('historico')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800">
+        Histórico &amp; Backup
       </button>
     </nav>
 
-    <!-- Mensagem de Status / Feedback inline -->
-    <div id="inlineNotice" class="hidden mb-4 p-3 rounded-xl text-xs font-semibold border"></div>
+    <!-- Toast de Notificação -->
+    <div id="toastBanner" class="no-print hidden fixed bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-xl border border-slate-700"></div>
 
-    <!-- =========================================================
-         ABA 1: PRODUÇÃO (Markup ou Margem Real)
-         ========================================================= -->
-    <section id="sectionProd" class="space-y-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+    <!-- ===================================================================== -->
+    <!-- ABA 1: PRODUÇÃO & SERVIÇOS                                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-producao" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Formulário de Custos Diretos -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm sm:text-base font-extrabold">Cálculo de Produção / Serviço</h2>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Precificação Rápida</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Categoria</label>
+              <select id="prodCategory" onchange="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                <option value="Gráfica & Papelaria">Gráfica &amp; Papelaria</option>
+                <option value="Comunicação Visual">Comunicação Visual</option>
+                <option value="Sublimação & Brindes">Sublimação &amp; Brindes</option>
+                <option value="Manutenção TI">Manutenção TI</option>
+                <option value="Revenda Geral">Revenda Geral</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Descrição do Serviço / Produto</label>
+              <input id="prodTitle" type="text" placeholder="Ex.: Cartão de Visita 1000un" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Matéria-Prima (R$)</label>
+              <input id="costMaterial" type="number" step="0.01" min="0" value="0" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Mão de Obra (R$)</label>
+              <input id="costLabor" type="number" step="0.01" min="0" value="0" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Custos Fixos / Energia (R$)</label>
+              <input id="costFixed" type="number" step="0.01" min="0" value="0" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Impostos / Taxas (%)</label>
+              <input id="taxPercent" type="number" step="0.1" min="0" max="90" value="6" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Modo de Lucro</label>
+              <select id="profitMode" onchange="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                <option value="markup">Markup (% sobre custo)</option>
+                <option value="margin">Margem Real (% sobre venda)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Lucro Desejado (%)</label>
+              <input id="profitPercent" type="number" step="0.1" min="0" max="500" value="50" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Quantidade do Lote</label>
+              <input id="prodQty" type="number" step="1" min="1" value="1" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="saveProductionHistory()" class="w-full p-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                Salvar no Histórico
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card de Resultado -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Resumo Financeiro</h3>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white space-y-1">
+              <span class="text-xs uppercase tracking-wider opacity-85 font-semibold">Preço Final Sugerido</span>
+              <div id="resFinalPrice" class="text-2xl sm:text-3xl font-extrabold">R$ 0,00</div>
+              <div id="resUnitPrice" class="text-xs opacity-90">Unitário: R$ 0,00</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">Custo Total</span>
+                <strong id="resTotalCost" class="text-sm font-extrabold">R$ 0,00</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">Lucro Líquido Est.</span>
+                <strong id="resNetProfit" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">R$ 0,00</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">Impostos / Taxas</span>
+                <strong id="resTaxValue" class="text-sm font-extrabold text-amber-600 dark:text-amber-400">R$ 0,00</strong>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <span class="text-slate-500 dark:text-slate-400 block">Margem Real (%)</span>
+                <strong id="resRealMargin" class="text-sm font-extrabold text-blue-600 dark:text-blue-400">0,0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="sendProductionToQuote()" class="w-full p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+            + Enviar para Orçamento / PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2: CATÁLOGO, ENTRADA DE NF-E & CONSULTA DE NOTAS                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-catalogo" class="hidden space-y-5">
+      <!-- Bloco de Importação de XML / Leitura de Código de Barras DANFE -->
+      <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-slate-800 dark:text-slate-100">Precificação de Produção</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Calcule o custo de produção e escolha entre Markup ou Margem Real</p>
+            <h2 class="text-sm sm:text-base font-extrabold">Entrada de NF-e &amp; Leitor DANFE</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Importe o XML da NF-e ou leia o código de barras de 44 dígitos do DANFE</p>
           </div>
-          <span id="prodModeBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-800">
-            Modo: Markup
-          </span>
-        </div>
-
-        <!-- Seletor Markup vs Margem Real na Produção -->
-        <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
-          <button type="button" id="prodBtnMarkup" onclick="setProdProfitMode('markup')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-blue-600 text-white shadow-sm">
-            Markup (%)
-          </button>
-          <button type="button" id="prodBtnMargin" onclick="setProdProfitMode('margin')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60">
-            Margem Real (%)
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="prodItemName" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Produto / Serviço Personalizado</label>
-            <input type="text" id="prodItemName" oninput="calcProd()" placeholder="Ex: Caneca Cerâmica / Impressão A3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="prodQty" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Quantidade</label>
-            <input type="number" id="prodQty" value="1" min="1" step="1" oninput="calcProd()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="prodMaterialCost" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Custo de Insumos / Materiais (R$)</label>
-            <input type="number" id="prodMaterialCost" value="25.00" min="0" step="0.01" oninput="calcProd()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="prodExtraCost" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Embalagem / Energia / Acabamento (R$)</label>
-            <input type="number" id="prodExtraCost" value="5.00" min="0" step="0.01" oninput="calcProd()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-start">
-          <div>
-            <label id="prodProfitLabel" for="prodProfitPct" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Markup sobre Custo (%)</label>
-            <input type="number" id="prodProfitPct" value="100" min="0" max="99.9" step="0.1" oninput="calcProd()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div id="prodModeHint" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300">
-            <strong class="text-slate-800 dark:text-white">Markup:</strong> Soma % direto em cima do custo (Ex: R$ 30 + 100% = R$ 60).
-          </div>
-        </div>
-
-        <!-- Resumo Financeiro da Produção -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">Custo Total</span>
-            <strong id="prodTotalCostOut" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">R$ 30,00</strong>
-          </div>
-          <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70">
-            <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 block">Lucro Estimado</span>
-            <strong id="prodProfitOut" class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400">R$ 30,00</strong>
-          </div>
-          <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70">
-            <span class="text-[11px] font-semibold text-blue-700 dark:text-blue-300 block">Preço de Venda</span>
-            <strong id="prodSellPriceOut" class="text-base sm:text-lg font-extrabold text-blue-600 dark:text-blue-400">R$ 60,00</strong>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2.5 pt-1">
-          <button type="button" onclick="saveCalcToHistory('Produção')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-            Salvar no Histórico
-          </button>
-          <button type="button" onclick="copyProdSummary()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 transition cursor-pointer">
-            Copiar Orçamento
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         ABA 2: SERVIÇOS TI (Mantido em Markup)
-         ========================================================= -->
-    <section id="sectionTi" class="hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div>
-          <h2 class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-slate-800 dark:text-slate-100">Precificação de Serviços TI</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Cálculo de horas técnicas, deslocamento e peças com Markup</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="tiServiceName" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Descrição do Serviço TI</label>
-            <input type="text" id="tiServiceName" oninput="calcTi()" placeholder="Ex: Formatação + SSD + Rede" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="tiHours" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Horas Técnicas</label>
-            <input type="number" id="tiHours" value="2" min="0" step="0.5" oninput="calcTi()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="tiHourRate" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Valor Hora Técnica (R$)</label>
-            <input type="number" id="tiHourRate" value="60.00" min="0" step="1" oninput="calcTi()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="tiPartsCost" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Peças / Deslocamento (R$)</label>
-            <input type="number" id="tiPartsCost" value="30.00" min="0" step="0.01" oninput="calcTi()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-
-        <div class="w-full sm:w-1/2">
-          <label for="tiMarkupPct" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Markup (%)</label>
-          <input type="number" id="tiMarkupPct" value="35" min="0" step="0.1" oninput="calcTi()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block">Custo Base</span>
-            <strong id="tiBaseCostOut" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">R$ 150,00</strong>
-          </div>
-          <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70">
-            <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 block">Lucro Estimado</span>
-            <strong id="tiProfitOut" class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400">R$ 52,50</strong>
-          </div>
-          <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70">
-            <span class="text-[11px] font-semibold text-blue-700 dark:text-blue-300 block">Total do Serviço</span>
-            <strong id="tiSellPriceOut" class="text-base sm:text-lg font-extrabold text-blue-600 dark:text-blue-400">R$ 202,50</strong>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-2.5 pt-1">
-          <button type="button" onclick="saveCalcToHistory('Serviços TI')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-            Salvar no Histórico
-          </button>
-          <button type="button" onclick="copyTiSummary()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold border border-slate-200 dark:border-slate-700 transition cursor-pointer">
-            Copiar Orçamento
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         ABA 3: CATÁLOGO / ENTRADA DE NOTA FISCAL (NF-e / DANFE)
-         ========================================================= -->
-    <section id="sectionNfe" class="hidden space-y-4">
-
-      <!-- Card 1: Entrada de Nota Fiscal (Código de Barras, XML e SEFAZ) -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-slate-800 dark:text-slate-100">Entrada de Nota Fiscal</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Leia o código de barras da DANFE, importe XML ou copie a chave para a SEFAZ</p>
-          </div>
-          <button type="button" onclick="clearNfeDraft()" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
-            Limpar
-          </button>
-        </div>
-
-        <!-- Botões de Ação Estilo ERP -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button type="button" id="toggleScanBtn" onclick="toggleBarcodeScanner()" class="flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-            <!-- Ícone Código de Barras -->
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20 6v12" />
-            </svg>
-            <span id="scanBtnLabel">Ler Código / DANFE</span>
-          </button>
-
-          <label class="flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
-            <!-- Ícone Upload XML -->
-            <svg class="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            <span>Importar XML NF-e</span>
-            <input type="file" id="xmlFileInput" accept=".xml,text/xml" onchange="handleXmlFileUpload(event)" class="hidden" />
-          </label>
-
-          <button type="button" onclick="copyKeyAndOpenSefaz()" class="flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer">
-            <!-- Ícone Copiar & Abrir -->
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <rect x="9" y="9" width="13" height="13" rx="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span>Copiar &amp; Abrir SEFAZ</span>
-          </button>
-        </div>
-
-        <!-- Leitura alternativa por foto da DANFE / código -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>Dica: mantenha o código de barras bem iluminado e alinhado na horizontal.</span>
-          <label class="inline-flex items-center gap-1.5 font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
-            <span>Ler por Foto</span>
-            <input type="file" accept="image/*" capture="environment" onchange="scanBarcodeFromFile(event)" class="hidden" />
+          <label class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
+            Importar XML NF-e
+            <input type="file" accept=".xml,text/xml" onchange="handleXmlUpload(event)" class="hidden" />
           </label>
         </div>
 
-        <!-- Container da Câmera -->
-        <div id="barcodeScannerContainer" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between text-xs text-slate-300">
-            <span class="font-semibold">Aponte a câmera para o código de barras (44 dígitos)</span>
-            <button type="button" onclick="stopBarcodeScanner()" class="text-rose-400 font-bold hover:underline cursor-pointer">Fechar</button>
-          </div>
-          <div id="barcodeReader" class="w-full overflow-hidden rounded-xl"></div>
-        </div>
-
-        <!-- Dados da Chave, Número, Série e Fornecedor -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <div class="sm:col-span-4">
-            <label for="nfeAccessKey" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Chave de Acesso da NF-e (44 dígitos)</label>
-            <input type="text" id="nfeAccessKey" maxlength="54" oninput="parseAccessKeyFields()" placeholder="Cole ou escaneie os 44 dígitos da chave de acesso..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="nfeNumber" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Número NF-e</label>
-            <input type="text" id="nfeNumber" placeholder="Ex: 2001" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div>
-            <label for="nfeSerie" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Série</label>
-            <input type="text" id="nfeSerie" value="1" placeholder="Ex: 1" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="nfeSupplier" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Emitente / Fornecedor</label>
-            <input type="text" id="nfeSupplier" placeholder="Razão social ou nome do fornecedor" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          </div>
-        </div>
-
-        <!-- Resumo Fiscal Extraído do XML / NF-e (inclui ICMS/IPI/ST e IBS/CBS/IS) -->
-        <details id="nfeFiscalDetails" class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-3">
-          <summary class="cursor-pointer text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-between">
-            <span>Dados Fiscais da NF-e (Emitente, Totais ICMS/IPI/ST &amp; IBS/CBS/IS)</span>
-            <span class="text-[11px] text-blue-600 dark:text-blue-400">Expandir</span>
-          </summary>
-          <div id="nfeFiscalMetaContent" class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
-            <p class="text-slate-400">Importe um XML da NF-e ou adicione itens manualmente para consolidar os totais fiscais.</p>
-          </div>
-        </details>
-
-        <!-- Adicionar Item Manualmente à Nota -->
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-          <div class="text-xs font-extrabold uppercase tracking-wide text-slate-700 dark:text-slate-200">Adicionar Item na Nota</div>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-            <div class="sm:col-span-2">
-              <label for="draftItemName" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Descrição do Produto</label>
-              <input type="text" id="draftItemName" placeholder="Ex: Toner Compatível / Cabo HDMI" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label for="draftItemQty" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Quantidade</label>
-              <input type="number" id="draftItemQty" value="1" min="0.01" step="any" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label for="draftItemUnitCost" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Custo Unitário (R$)</label>
-              <input type="number" id="draftItemUnitCost" value="0.00" min="0" step="0.01" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+        <!-- Chave de Acesso 44 dígitos + Câmera + Portal SEFAZ -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="nfeAccessKey" type="text" maxlength="54" oninput="onAccessKeyInput()" placeholder="Chave de Acesso NF-e (44 dígitos)..." class="flex-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-mono" />
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="toggleBarcodeScanner()" class="px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">
+                <span id="scannerBtnLabel">Ler Código / DANFE</span>
+              </button>
+              <label class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-bold cursor-pointer">
+                Ler por Foto
+                <input type="file" accept="image/*" capture="environment" onchange="scanBarCodeFromFile(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="copyKeyAndOpenSefaz()" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">
+                Copiar &amp; Abrir SEFAZ
+              </button>
             </div>
           </div>
+
+          <!-- Container da Câmera -->
+          <div id="barcodeScannerContainer" class="hidden rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-black">
+            <div id="barcodeReader" class="w-full min-h-[220px]"></div>
+          </div>
+
+          <!-- Cabeçalho da Nota em Conferência -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div>
-              <label for="draftItemCode" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Código</label>
-              <input type="text" id="draftItemCode" placeholder="001" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Número NF-e</label>
+              <input id="nfeNumber" type="text" placeholder="Ex.: 77425" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
             <div>
-              <label for="draftItemNcm" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">NCM</label>
-              <input type="text" id="draftItemNcm" placeholder="84439923" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Série</label>
+              <input id="nfeSeries" type="text" placeholder="1" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
             <div>
-              <label for="draftItemCfop" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">CFOP</label>
-              <input type="text" id="draftItemCfop" placeholder="5102" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Fornecedor / Emitente</label>
+              <input id="nfeSupplier" type="text" placeholder="Razão Social" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
             <div>
-              <label for="draftItemUnit" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Unidade</label>
-              <input type="text" id="draftItemUnit" value="UN" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Markup Padrão Entrada (%)</label>
+              <input id="nfeDefaultMarkup" type="number" step="1" value="60" oninput="renderDraftItems()" class="w-full p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
             </div>
           </div>
-          <button type="button" onclick="addDraftItem()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
-            + Incluir Item na Nota
+
+          <!-- Resumo Fiscal Consolidado da Nota Importada -->
+          <div id="nfeFiscalSummary" class="hidden grid grid-cols-2 sm:grid-cols-6 gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px]"></div>
+        </div>
+
+        <!-- Adicionar Item Manual na Conferência -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Produto / Descrição</label>
+            <input id="manualItemName" type="text" placeholder="Nome do produto" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Unidade</label>
+            <input id="manualItemUnit" type="text" value="UN" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Qtd</label>
+            <input id="manualItemQty" type="number" step="1" min="1" value="1" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div class="sm:col-span-3 flex gap-2">
+            <div class="flex-1">
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Custo Unit. (R$)</label>
+              <input id="manualItemCost" type="number" step="0.01" min="0" value="0" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+            </div>
+            <button type="button" onclick="addManualDraftItem()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white text-xs font-bold self-end cursor-pointer">
+              + Item
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Seleção Múltipla dos Itens em Conferência -->
+        <div id="draftBulkBar" class="hidden flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+          <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
+            <input id="selectAllDraftCheckbox" type="checkbox" onchange="toggleSelectAllDraft(this.checked)" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+            <span>Selecionar todos da conferência (<span id="draftSelectedCount">0</span>)</span>
+          </label>
+          <button type="button" id="deleteSelectedDraftBtn" onclick="deleteSelectedDraftItems()" disabled class="px-3 py-1.5 rounded-lg bg-rose-600 disabled:opacity-40 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer transition">
+            Excluir Selecionados
           </button>
         </div>
 
-        <!-- Lista de Itens em Conferência da Nota Atual -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700 dark:text-slate-200">Itens da Nota em Conferência</span>
-            <span id="draftItemsCount" class="text-xs font-bold text-blue-600 dark:text-blue-400">0 item(ns)</span>
-          </div>
-          <div id="nfeDraftItemsList" class="space-y-2">
-            <p class="text-xs text-slate-400 py-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-              Nenhum item na nota ainda. Importe um XML ou adicione itens acima.
-            </p>
-          </div>
-        </div>
+        <!-- Lista de Itens em Conferência -->
+        <div id="draftItemsList" class="space-y-2"></div>
 
-        <!-- Regra de Lucro nos Itens para Entrada no Estoque -->
-        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700 dark:text-slate-200">Regra de Lucro nos Itens</span>
-            <span id="nfeModeBadge" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Modo: Markup</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 bg-slate-200/70 dark:bg-slate-900 p-1 rounded-xl">
-            <button type="button" id="nfeBtnMarkup" onclick="setPricingMode('markup')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-blue-600 text-white">
-              Markup (%)
+        <!-- Botão Confirmar Entrada -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div id="draftTotalsLabel" class="text-xs font-bold text-slate-600 dark:text-slate-300">0 item(ns) na conferência</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="clearNfeDraftForm()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold cursor-pointer">
+              Limpar Campos
             </button>
-            <button type="button" id="nfeBtnMargin" onclick="setPricingMode('margin')" class="py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300">
-              Margem Real (%)
+            <button type="button" onclick="confirmNfeEntry()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer shadow-sm">
+              Confirmar Entrada no Estoque
             </button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-            <div>
-              <label id="nfeProfitLabel" for="nfeProfitPct" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Markup sobre Custo (%)</label>
-              <input type="number" id="nfeProfitPct" value="100" min="0" max="99.9" step="0.1" oninput="renderNfeDraftItems()" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-bold text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <div id="nfeModeHint" class="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700">
-              <strong>Markup:</strong> Soma % direto em cima do custo (Ex: R$ 10 + 100% = R$ 20).
-            </div>
-          </div>
-        </div>
-
-        <button type="button" onclick="commitNfeToStock()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-md transition cursor-pointer">
-          Confirmar Entrada no Estoque &amp; Arquivar Nota
-        </button>
-      </div>
-
-      <!-- Card 2: Consultar Notas Fiscais Arquivadas por Número -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-slate-800 dark:text-slate-100">Consultar Notas por Número</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Ex.: digite <strong>2001</strong> para ver somente os itens e custos dessa nota</p>
-          </div>
-          <span id="archivedInvoicesCount" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
-            0 nota(s)
-          </span>
-        </div>
-
-        <input type="search" id="invoiceSearchInput" oninput="renderArchivedInvoices()" placeholder="Buscar por número da nota (ex: 2001) ou fornecedor..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-
-        <div id="archivedInvoicesList" class="space-y-2.5">
-          <p class="text-xs text-slate-400 py-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            Nenhuma nota arquivada ainda. Ao dar entrada em uma nota, ela fica salva aqui pelo número.
-          </p>
         </div>
       </div>
 
-      <!-- Card 3: Estoque / Catálogo de Produtos -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-        <div class="flex items-center justify-between gap-2">
+      <!-- Catálogo / Estoque Atual com Seleção Múltipla, Edição, Detalhes e Exclusão -->
+      <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-slate-800 dark:text-slate-100">Catálogo / Estoque Atual</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Produtos cadastrados com custo atualizado e preço sugerido</p>
+            <h3 class="text-sm sm:text-base font-extrabold">Catálogo &amp; Estoque Atual</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Edite, visualize custos/tributos, exclua itens ou envie direto ao orçamento</p>
           </div>
-          <span id="stockItemsCount" class="text-xs font-bold text-slate-500 dark:text-slate-400">0 produto(s)</span>
+          <span id="stockCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">0 item(ns)</span>
         </div>
-        <div id="stockCatalogList" class="space-y-2">
-          <p class="text-xs text-slate-400 py-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            Nenhum produto no estoque ainda.
-          </p>
+
+        <input id="stockSearchInput" type="text" oninput="renderStockCatalog()" placeholder="Buscar produto no catálogo por nome, código ou NF..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+
+        <!-- Barra de Seleção Múltipla do Catálogo -->
+        <div id="stockBulkBar" class="hidden flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+          <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
+            <input id="selectAllStockCheckbox" type="checkbox" onchange="toggleSelectAllStock(this.checked)" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+            <span>Selecionar todos visíveis (<span id="stockSelectedCount">0</span>)</span>
+          </label>
+          <button type="button" id="deleteSelectedStockBtn" onclick="deleteSelectedStockItems()" disabled class="px-3 py-1.5 rounded-lg bg-rose-600 disabled:opacity-40 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer transition">
+            Excluir Selecionados
+          </button>
         </div>
+
+        <div id="stockCatalogList" class="space-y-2"></div>
+      </div>
+
+      <!-- Consultar Notas Arquivadas por Número (Expansível + Seleção Múltipla + Excluir Nota ou Item) -->
+      <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold">Consultar Notas por Número</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Clique na nota para expandir/recolher os itens, veja impostos ou exclua notas/itens selecionados</p>
+          </div>
+          <span id="invoiceCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">0 nota(s)</span>
+        </div>
+
+        <input id="invoiceSearchInput" type="text" oninput="renderArchivedInvoices()" placeholder="Buscar por número da nota (ex: 77425) ou fornecedor..." class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+
+        <!-- Barra de Seleção Múltipla das Notas -->
+        <div id="invoiceBulkBar" class="hidden flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+          <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
+            <input id="selectAllInvoicesCheckbox" type="checkbox" onchange="toggleSelectAllInvoices(this.checked)" class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+            <span>Selecionar todas as notas visíveis (<span id="invoiceSelectedCount">0</span>)</span>
+          </label>
+          <button type="button" id="deleteSelectedInvoicesBtn" onclick="deleteSelectedInvoices()" disabled class="px-3 py-1.5 rounded-lg bg-rose-600 disabled:opacity-40 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer transition">
+            Excluir Notas Selecionadas
+          </button>
+        </div>
+
+        <div id="archivedInvoicesList" class="space-y-2.5"></div>
       </div>
     </section>
 
-    <!-- =========================================================
-         ABA 4: APP & BACKUP (Histórico e Exportação/Importação JSON)
-         ========================================================= -->
-    <section id="sectionBackup" class="hidden space-y-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold tracking-wide uppercase text-slate-800 dark:text-slate-100">Backup &amp; Histórico</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Exporte ou restaure suas notas, estoque e orçamentos salvos</p>
+    <!-- ===================================================================== -->
+    <!-- ABA 3: ORÇAMENTO, LUCRO & PARCELAMENTO NU EMPRESAS / PDF              -->
+    <!-- ===================================================================== -->
+    <section id="tab-orcamento" class="hidden space-y-5">
+      <div class="no-print grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Coluna Esquerda: Seleção de Itens do Catálogo + Carrinho -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold">Montar Orçamento / Pedido</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Escolha itens do catálogo com quantidade personalizada</p>
+            </div>
+            <button type="button" onclick="clearQuoteCart()" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
+              Limpar Orçamento
+            </button>
           </div>
-          <button type="button" onclick="clearAllHistory()" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
-            Limpar Histórico
-          </button>
+
+          <!-- Dados do Cliente -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Nome do Cliente</label>
+              <input id="quoteClientName" type="text" oninput="renderQuoteSummary()" placeholder="Ex.: Clínica Odontológica Sorriso" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Contato / Observação</label>
+              <input id="quoteClientNote" type="text" oninput="renderQuoteSummary()" placeholder="WhatsApp / Validade 7 dias" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <!-- Seletor de Item do Catálogo -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Adicionar Item do Catálogo</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="quoteCatalogSelect" class="flex-1 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></select>
+              <div class="flex gap-2">
+                <input id="quoteSelectQty" type="number" step="1" min="1" value="1" class="w-20 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-center font-bold" />
+                <button type="button" onclick="addSelectedCatalogToQuote()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+                  + Incluir
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de Itens no Orçamento -->
+          <div id="quoteItemsList" class="space-y-2"></div>
         </div>
 
-        <div class="flex flex-wrap gap-2.5">
-          <button type="button" onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
-            Exportar Backup (.json)
-          </button>
-          <label class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
-            <span>Importar Backup (.json)</span>
-            <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
-          </label>
+        <!-- Coluna Direita: Regra de Lucro + Maquininha Nu Empresas -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- 1. Regra de Lucro -->
+          <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">1. Regra de Lucro do Orçamento</span>
+              <span id="quoteProfitModeBadge" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Modo: Margem Real</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnQuoteMarkup" onclick="setQuoteProfitMode('markup')" class="p-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+                Markup (%)
+              </button>
+              <button type="button" id="btnQuoteMargin" onclick="setQuoteProfitMode('margin')" class="p-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 border-blue-600 text-white">
+                Margem Real (%)
+              </button>
+            </div>
+
+            <div>
+              <label id="quoteProfitInputLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Margem Real sobre Venda (%)</label>
+              <input id="quoteProfitPercent" type="number" step="0.5" min="0" max="95" value="50" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-emerald-600 dark:text-emerald-400" />
+            </div>
+          </div>
+
+          <!-- 2. Parcelamento Nu Empresas -->
+          <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-purple-300/60 dark:border-purple-800/60 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400 block">2. Parcelamento • Nu Empresas (Nubank PJ)</span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Taxas oficiais Tap to Pay (Celular) e Link de Pagamento</span>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer select-none">
+                <input id="passFeeToClient" type="checkbox" checked onchange="renderQuoteSummary()" class="w-4 h-4 rounded accent-purple-600 cursor-pointer" />
+                <span>Repassar taxa ao cliente</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btnChannelTap" onclick="setNubankChannel('tap')" class="p-2.5 rounded-xl text-xs font-bold transition cursor-pointer bg-purple-600 text-white">
+                Tap to Pay (Celular)
+              </button>
+              <button type="button" id="btnChannelLink" onclick="setNubankChannel('link')" class="p-2.5 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                Link de Pagamento
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-8">
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Modalidade / Parcelas</label>
+                <select id="nubankPlanSelect" onchange="onNubankPlanChange()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Taxa Nu (%)</label>
+                <input id="nubankCustomRate" type="number" step="0.01" min="0" max="90" value="0" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-purple-600 dark:text-purple-400" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <span class="text-[10px] text-slate-400 block">Custo Produtos</span>
+                <strong id="qSummaryCost" class="text-xs sm:text-sm font-extrabold">R$ 0,00</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <span class="text-[10px] text-slate-400 block">Lucro Líquido Est.</span>
+                <strong id="qSummaryProfit" class="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400">R$ 0,00</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                <span class="text-[10px] text-slate-400 block">Taxa Nubank</span>
+                <strong id="qSummaryFee" class="text-xs sm:text-sm font-extrabold text-purple-600 dark:text-purple-400">R$ 0,00</strong>
+              </div>
+              <div class="p-2.5 rounded-xl bg-blue-600 text-white">
+                <span class="text-[10px] opacity-85 block">Total Final Cliente</span>
+                <strong id="qSummaryTotal" class="text-xs sm:text-sm font-extrabold block">R$ 0,00</strong>
+                <span id="qSummaryInstallment" class="text-[10px] opacity-90 block">À vista</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <button type="button" onclick="printQuotePdf()" class="flex-1 p-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+                Gerar Orçamento / Imprimir PDF
+              </button>
+              <button type="button" onclick="copyQuoteTextSummary()" class="p-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer">
+                Copiar Resumo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Folha de Impressão / PDF do Orçamento -->
+      <div id="printQuoteSheet" class="hidden bg-white text-slate-900 p-6 rounded-2xl border border-slate-200 space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 4: HISTÓRICO & BACKUP                                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-historico" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">Histórico de Cálculos &amp; Backup Completo</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Exporte ou restaure todos os seus produtos, notas e cálculos em JSON</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+              Exportar Backup (.json)
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold cursor-pointer">
+              Restaurar Backup
+              <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
         </div>
 
-        <div id="historyList" class="space-y-2 pt-2">
-          <p class="text-xs text-slate-400 py-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            Nenhum cálculo salvo no histórico ainda.
-          </p>
-        </div>
+        <div id="historyList" class="space-y-2"></div>
       </div>
     </section>
 
     <!-- Rodapé com Versão do Sistema -->
-    <footer class="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+    <footer class="no-print mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
       <span>Info Print SolutionX • Gestão de Custos, Estoque &amp; NF-e</span>
-      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v1.9</span>
+      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v2.5</span>
     </footer>
   </div>
 
-  <!-- Toast Flutuante Inferior -->
-  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
-    <div id="toastMsg" class="toast-animate bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 dark:border-slate-200 flex items-center gap-2 whitespace-nowrap">
-      <span>Pronto!</span>
+  <!-- ======================================================================= -->
+  <!-- MODAL DE DETALHES (ITEM OU NOTA FISCAL)                                 -->
+  <!-- ======================================================================= -->
+  <div id="detailModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
+        <h3 id="detailModalTitle" class="text-sm sm:text-base font-extrabold">Detalhes</h3>
+        <button type="button" onclick="closeDetailModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">Fechar</button>
+      </div>
+      <div id="detailModalBody" class="p-4 sm:p-5 max-h-[75vh] overflow-y-auto space-y-3 text-xs sm:text-sm"></div>
     </div>
   </div>
 
-  <!-- Textarea oculto para fallback seguro de área de transferência -->
-  <textarea id="clipboardFallback" class="sr-only" aria-hidden="true"></textarea>
+  <!-- ======================================================================= -->
+  <!-- MODAL DE EDIÇÃO DE ITEM (CONFERÊNCIA OU CATÁLOGO)                       -->
+  <!-- ======================================================================= -->
+  <div id="editItemModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="text-sm sm:text-base font-extrabold">Editar Item</h3>
+        <button type="button" onclick="closeEditItemModal()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">Fechar</button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+        <input type="hidden" id="editItemSource" />
+        <input type="hidden" id="editItemTargetId" />
 
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Descrição do Produto</label>
+          <input id="editItemName" type="text" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Código</label>
+            <input id="editItemCode" type="text" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">NCM</label>
+            <input id="editItemNcm" type="text" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">CFOP</label>
+            <input id="editItemCfop" type="text" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Unidade</label>
+            <input id="editItemUnit" type="text" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Quantidade</label>
+            <input id="editItemQty" type="number" step="0.01" min="0" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Custo Unit. (R$)</label>
+            <input id="editItemUnitCost" type="number" step="0.01" min="0" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Venda Unit. (R$)</label>
+            <input id="editItemSellPrice" type="number" step="0.01" min="0" class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" onclick="closeEditItemModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold cursor-pointer">Cancelar</button>
+          <button type="button" onclick="saveEditedItem()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- SCRIPT PRINCIPAL                                                        -->
+  <!-- ======================================================================= -->
   <script>
-    // =========================================================================
-    // CONSTANTES E ESTADO GLOBAL DA APLICAÇÃO
-    // =========================================================================
+    // Chaves de armazenamento local
     const STORAGE_KEYS = {
-      THEME: 'ipsx_theme_v1',
-      PROD_MODE: 'ipsx_prod_mode_v1',
-      NFE_MODE: 'ipsx_nfe_mode_v1',
-      HISTORY: 'ipsx_history_v1',
-      STOCK: 'ipsx_stock_v1',
-      INVOICES: 'ipsx_invoices_v1'
+      HISTORY: 'infoprint_history_v2',
+      STOCK: 'infoprint_stock_v2',
+      INVOICES: 'infoprint_invoices_v2',
+      THEME: 'infoprint_theme_v2'
     };
 
-    const UF_CODES = {
-      '11': 'RO', '12': 'AC', '13': 'AM', '14': 'RR', '15': 'PA', '16': 'AP', '17': 'TO',
-      '21': 'MA', '22': 'PI', '23': 'CE', '24': 'RN', '25': 'PB', '26': 'PE', '27': 'AL', '28': 'SE', '29': 'BA',
-      '31': 'MG', '32': 'ES', '33': 'RJ', '35': 'SP',
-      '41': 'PR', '42': 'SC', '43': 'RS',
-      '50': 'MS', '51': 'MT', '52': 'GO', '53': 'DF'
-    };
+    // Estado em memória
+    let draftItems = [];
+    let currentNfeMeta = null;
+    let expandedInvoices = {};
+    let selectedDraftIndices = new Set();
+    let selectedStockIds = new Set();
+    let selectedInvoiceIds = new Set();
 
-    let prodProfitMode = localStorage.getItem(STORAGE_KEYS.PROD_MODE) || 'markup';
-    let nfePricingMode = localStorage.getItem(STORAGE_KEYS.NFE_MODE) || 'markup';
-    let nfeDraftItems = [];
-    let nfeFiscalSummary = null;
     let html5QrInstance = null;
     let isScanning = false;
-    let isHandlingDecodedKey = false;
-    let toastTimer = null;
 
-    // =========================================================================
-    // UTILITÁRIOS DE FORMATAÇÃO, SEGURANÇA E NOTIFICAÇÃO
-    // =========================================================================
-    function formatBRL(value) {
-      const num = Number(value) || 0;
-      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    // Estado do Orçamento & Nu Empresas
+    let quoteCart = [];
+    let quoteProfitMode = 'margin'; // 'markup' ou 'margin'
+    let nubankChannel = 'tap';      // 'tap' ou 'link'
+
+    // Tabelas oficiais Nu Empresas (Nubank PJ)
+    const NUBANK_RATES = {
+      tap: [
+        { id: 'pix', label: 'Pix (0,00%)', installments: 1, rate: 0.00 },
+        { id: 'debit', label: 'Débito à vista (0,89%)', installments: 1, rate: 0.89 },
+        { id: 'c1', label: 'Crédito à vista 1x (3,09%)', installments: 1, rate: 3.09 },
+        { id: 'c2', label: 'Crédito Parcelado 2x (5,79%)', installments: 2, rate: 5.79 },
+        { id: 'c3', label: 'Crédito Parcelado 3x (6,09%)', installments: 3, rate: 6.09 },
+        { id: 'c4', label: 'Crédito Parcelado 4x (7,99%)', installments: 4, rate: 7.99 },
+        { id: 'c5', label: 'Crédito Parcelado 5x (8,09%)', installments: 5, rate: 8.09 },
+        { id: 'c6', label: 'Crédito Parcelado 6x (8,19%)', installments: 6, rate: 8.19 },
+        { id: 'c7', label: 'Crédito Parcelado 7x (9,49%)', installments: 7, rate: 9.49 },
+        { id: 'c8', label: 'Crédito Parcelado 8x (9,68%)', installments: 8, rate: 9.68 },
+        { id: 'c9', label: 'Crédito Parcelado 9x (10,37%)', installments: 9, rate: 10.37 },
+        { id: 'c10', label: 'Crédito Parcelado 10x (11,05%)', installments: 10, rate: 11.05 },
+        { id: 'c11', label: 'Crédito Parcelado 11x (12,27%)', installments: 11, rate: 12.27 },
+        { id: 'c12', label: 'Crédito Parcelado 12x (12,38%)', installments: 12, rate: 12.38 }
+      ],
+      link: [
+        { id: 'l1', label: 'Link Crédito 1x (3,99%)', installments: 1, rate: 3.99 },
+        { id: 'l2', label: 'Link Crédito 2x (5,99%)', installments: 2, rate: 5.99 },
+        { id: 'l3', label: 'Link Crédito 3x (6,99%)', installments: 3, rate: 6.99 },
+        { id: 'l4', label: 'Link Crédito 4x (7,89%)', installments: 4, rate: 7.89 },
+        { id: 'l5', label: 'Link Crédito 5x (8,79%)', installments: 5, rate: 8.79 },
+        { id: 'l6', label: 'Link Crédito 6x (9,59%)', installments: 6, rate: 9.59 },
+        { id: 'l7', label: 'Link Crédito 7x (10,49%)', installments: 7, rate: 10.49 },
+        { id: 'l8', label: 'Link Crédito 8x (11,49%)', installments: 8, rate: 11.49 },
+        { id: 'l9', label: 'Link Crédito 9x (13,99%)', installments: 9, rate: 13.99 },
+        { id: 'l10', label: 'Link Crédito 10x (14,99%)', installments: 10, rate: 14.99 },
+        { id: 'l11', label: 'Link Crédito 11x (15,79%)', installments: 11, rate: 15.79 },
+        { id: 'l12', label: 'Link Crédito 12x (16,49%)', installments: 12, rate: 16.49 }
+      ]
+    };
+
+    // Utilitários de Formatação e Segurança HTML
+    function formatBRL(val) {
+      const n = Number(val) || 0;
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function escapeHTML(str) {
@@ -567,327 +678,193 @@
         .replace(/'/g, '&#39;');
     }
 
-    function showToast(message) {
-      const container = document.getElementById('toastContainer');
-      const msgEl = document.getElementById('toastMsg');
-      if (!container || !msgEl) return;
-      msgEl.innerHTML = `<span>${escapeHTML(message)}</span>`;
-      container.classList.remove('hidden');
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        container.classList.add('hidden');
-      }, 2800);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
     }
 
-    function showInlineNotice(message, type = 'info') {
-      const box = document.getElementById('inlineNotice');
-      if (!box) return;
-      const styles = {
-        info: 'bg-blue-50 dark:bg-blue-950/50 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800',
-        success: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800',
-        warn: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800'
-      };
-      box.className = `mb-4 p-3 rounded-xl text-xs font-semibold border ${styles[type] || styles.info}`;
-      box.textContent = message;
-      box.classList.remove('hidden');
-    }
-
-    // Copia texto garantindo funcionamento dentro de iframes/preview e fora dele
-    function copyTextToClipboard(text, successMessage = 'Copiado para a área de transferência!') {
-      if (!text) return;
-      let copiedSync = false;
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
       try {
-        const fallback = document.getElementById('clipboardFallback');
-        if (fallback) {
-          const wasHidden = fallback.classList.contains('sr-only');
-          fallback.classList.remove('sr-only');
-          fallback.style.position = 'fixed';
-          fallback.style.opacity = '0.01';
-          fallback.style.left = '0';
-          fallback.style.top = '0';
-          fallback.value = text;
-          fallback.focus();
-          fallback.select();
-          fallback.setSelectionRange(0, text.length);
-          copiedSync = Boolean(document.execCommand('copy'));
-          if (wasHidden) {
-            fallback.classList.add('sr-only');
-            fallback.removeAttribute('style');
-          }
-        }
-      } catch (e) {}
-
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(successMessage);
-          showInlineNotice(successMessage, 'success');
-        }).catch(() => {
-          const msg = copiedSync ? successMessage : 'Não foi possível copiar automaticamente. Selecione e copie a chave do campo.';
-          showToast(msg);
-          showInlineNotice(msg, copiedSync ? 'success' : 'warn');
-        });
-      } else {
-        const msg = copiedSync ? successMessage : 'Não foi possível copiar automaticamente. Selecione e copie a chave do campo.';
-        showToast(msg);
-        showInlineNotice(msg, copiedSync ? 'success' : 'warn');
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
       }
+      document.body.removeChild(ta);
+      if (ok && successMsg) showToast(successMsg);
+      return ok;
     }
 
-    // =========================================================================
-    // TEMA CLARO / ESCURO E NAVEGAÇÃO DE ABAS
-    // =========================================================================
-    function applyTheme(theme) {
-      const root = document.documentElement;
-      if (theme === 'dark') {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
-      localStorage.setItem(STORAGE_KEYS.THEME, theme);
+    // Persistência LocalStorage
+    function getStockCatalog() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.STOCK) || '[]'); } catch { return []; }
+    }
+    function saveStockCatalog(list) {
+      localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(list));
     }
 
+    function getArchivedInvoices() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.INVOICES) || '[]'); } catch { return []; }
+    }
+    function saveArchivedInvoices(list) {
+      localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(list));
+    }
+
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'); } catch { return []; }
+    }
+    function saveHistory(list) {
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(list));
+    }
+
+    // Tema Claro / Escuro
     function toggleTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
-      applyTheme(isDark ? 'light' : 'dark');
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      document.getElementById('themeLabel').textContent = isDark ? 'Modo Claro' : 'Modo Escuro';
     }
 
-    function switchTab(tabName) {
-      const tabs = ['prod', 'ti', 'nfe', 'backup'];
-      const sections = {
-        prod: 'sectionProd',
-        ti: 'sectionTi',
-        nfe: 'sectionNfe',
-        backup: 'sectionBackup'
-      };
-
+    // Navegação de Abas
+    function switchTab(tabId) {
+      const tabs = ['producao', 'catalogo', 'orcamento', 'historico'];
       tabs.forEach(t => {
-        const btn = document.getElementById(`tab-${t}`);
-        const sec = document.getElementById(sections[t]);
-        if (btn) {
-          if (t === tabName) {
-            btn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-blue-600 text-white shadow-sm';
-          } else {
-            btn.className = 'tab-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
-          }
-        }
-        if (sec) {
-          sec.classList.toggle('hidden', t !== tabName);
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (!sec || !btn) return;
+        if (t === tabId) {
+          sec.classList.remove('hidden');
+          btn.className = 'p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-blue-600 text-white shadow-sm';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800';
         }
       });
 
-      if (tabName !== 'nfe' && isScanning) {
-        stopBarcodeScanner();
+      if (tabId === 'catalogo') {
+        renderDraftItems();
+        renderStockCatalog();
+        renderArchivedInvoices();
+      } else if (tabId === 'orcamento') {
+        populateQuoteCatalogSelect();
+        renderQuoteCart();
+        renderQuoteSummary();
+      } else if (tabId === 'historico') {
+        renderHistory();
       }
     }
 
     // =========================================================================
-    // CÁLCULO DE PREÇO POR MODO (MARKUP VS MARGEM REAL)
+    // ABA 1: PRODUÇÃO & SERVIÇOS
     // =========================================================================
-    function calcSellPriceByMode(unitCost, pctValue, mode) {
-      const cost = Math.max(0, Number(unitCost) || 0);
-      const pct = Math.max(0, Number(pctValue) || 0);
-      if (mode === 'margin') {
-        const safePct = Math.min(99.9, pct);
-        return cost / (1 - safePct / 100);
-      }
-      return cost * (1 + pct / 100);
-    }
+    function calculateProduction() {
+      const mat = Math.max(0, Number(document.getElementById('costMaterial').value) || 0);
+      const lab = Math.max(0, Number(document.getElementById('costLabor').value) || 0);
+      const fix = Math.max(0, Number(document.getElementById('costFixed').value) || 0);
+      const taxPct = Math.max(0, Math.min(90, Number(document.getElementById('taxPercent').value) || 0));
+      const mode = document.getElementById('profitMode').value;
+      const profitPct = Math.max(0, Number(document.getElementById('profitPercent').value) || 0);
+      const qty = Math.max(1, Math.floor(Number(document.getElementById('prodQty').value) || 1));
 
-    function setProdProfitMode(mode) {
-      prodProfitMode = mode === 'margin' ? 'margin' : 'markup';
-      localStorage.setItem(STORAGE_KEYS.PROD_MODE, prodProfitMode);
+      const totalCost = mat + lab + fix;
+      let finalPrice = 0;
 
-      const btnMarkup = document.getElementById('prodBtnMarkup');
-      const btnMargin = document.getElementById('prodBtnMargin');
-      const badge = document.getElementById('prodModeBadge');
-      const label = document.getElementById('prodProfitLabel');
-      const hint = document.getElementById('prodModeHint');
-
-      if (prodProfitMode === 'margin') {
-        btnMargin.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-blue-600 text-white shadow-sm';
-        btnMarkup.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60';
-        badge.textContent = 'Modo: Margem Real';
-        label.textContent = 'Margem Real sobre Venda (%)';
-        hint.innerHTML = '<strong class="text-slate-800 dark:text-white">Margem Real:</strong> Percentual de lucro sobre o preço final de venda (Ex: Custo R$ 30 com 50% de margem = R$ 60).';
+      if (mode === 'markup') {
+        const baseWithProfit = totalCost * (1 + profitPct / 100);
+        const taxFactor = 1 - taxPct / 100;
+        finalPrice = taxFactor > 0.05 ? baseWithProfit / taxFactor : baseWithProfit;
       } else {
-        btnMarkup.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-blue-600 text-white shadow-sm';
-        btnMargin.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700/60';
-        badge.textContent = 'Modo: Markup';
-        label.textContent = 'Markup sobre Custo (%)';
-        hint.innerHTML = '<strong class="text-slate-800 dark:text-white">Markup:</strong> Soma % direto em cima do custo (Ex: R$ 30 + 100% = R$ 60).';
+        const denom = 1 - (profitPct + taxPct) / 100;
+        finalPrice = denom > 0.05 ? totalCost / denom : totalCost * 2;
       }
-      calcProd();
+
+      const taxVal = finalPrice * (taxPct / 100);
+      const netProfit = finalPrice - totalCost - taxVal;
+      const realMargin = finalPrice > 0 ? (netProfit / finalPrice) * 100 : 0;
+      const unitPrice = finalPrice / qty;
+
+      document.getElementById('resFinalPrice').textContent = formatBRL(finalPrice);
+      document.getElementById('resUnitPrice').textContent = `Unitário (${qty}x): ${formatBRL(unitPrice)}`;
+      document.getElementById('resTotalCost').textContent = formatBRL(totalCost);
+      document.getElementById('resNetProfit').textContent = formatBRL(netProfit);
+      document.getElementById('resTaxValue').textContent = formatBRL(taxVal);
+      document.getElementById('resRealMargin').textContent = `${realMargin.toFixed(1)}%`;
+
+      return { totalCost, finalPrice, unitPrice, qty, netProfit, taxVal, realMargin };
     }
 
-    function setPricingMode(mode) {
-      nfePricingMode = mode === 'margin' ? 'margin' : 'markup';
-      localStorage.setItem(STORAGE_KEYS.NFE_MODE, nfePricingMode);
-
-      const btnMarkup = document.getElementById('nfeBtnMarkup');
-      const btnMargin = document.getElementById('nfeBtnMargin');
-      const badge = document.getElementById('nfeModeBadge');
-      const label = document.getElementById('nfeProfitLabel');
-      const hint = document.getElementById('nfeModeHint');
-
-      if (nfePricingMode === 'margin') {
-        btnMargin.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-blue-600 text-white';
-        btnMarkup.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300';
-        badge.textContent = 'Modo: Margem Real';
-        label.textContent = 'Margem Real sobre Venda (%)';
-        hint.innerHTML = '<strong>Margem Real:</strong> Lucro calculado sobre o valor de venda (Ex: Custo R$ 10 com 50% de margem = R$ 20).';
-      } else {
-        btnMarkup.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer bg-blue-600 text-white';
-        btnMargin.className = 'py-2 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 dark:text-slate-300';
-        badge.textContent = 'Modo: Markup';
-        label.textContent = 'Markup sobre Custo (%)';
-        hint.innerHTML = '<strong>Markup:</strong> Soma % direto em cima do custo (Ex: R$ 10 + 100% = R$ 20).';
-      }
-      renderNfeDraftItems();
+    function saveProductionHistory() {
+      const calc = calculateProduction();
+      const title = document.getElementById('prodTitle').value.trim() || 'Serviço / Produção sem título';
+      const category = document.getElementById('prodCategory').value;
+      const history = getHistory();
+      history.unshift({
+        id: 'hist_' + Date.now(),
+        date: new Date().toLocaleString('pt-BR'),
+        category,
+        title,
+        cost: calc.totalCost,
+        sellPrice: calc.finalPrice
+      });
+      saveHistory(history);
+      showToast('Cálculo salvo no histórico!');
     }
 
-    // =========================================================================
-    // CALCULADORAS PRODUÇÃO E SERVIÇOS TI
-    // =========================================================================
-    function calcProd() {
-      const qty = Math.max(1, Number(document.getElementById('prodQty').value) || 1);
-      const mat = Math.max(0, Number(document.getElementById('prodMaterialCost').value) || 0);
-      const extra = Math.max(0, Number(document.getElementById('prodExtraCost').value) || 0);
-      const pct = Math.max(0, Number(document.getElementById('prodProfitPct').value) || 0);
-
-      const totalCost = (mat + extra) * qty;
-      const sellPrice = calcSellPriceByMode(totalCost, pct, prodProfitMode);
-      const profit = Math.max(0, sellPrice - totalCost);
-
-      document.getElementById('prodTotalCostOut').textContent = formatBRL(totalCost);
-      document.getElementById('prodProfitOut').textContent = formatBRL(profit);
-      document.getElementById('prodSellPriceOut').textContent = formatBRL(sellPrice);
-
-      return {
-        title: (document.getElementById('prodItemName').value || '').trim() || 'Item de Produção',
-        qty,
-        totalCost,
-        profit,
-        sellPrice,
-        mode: prodProfitMode,
-        pct
-      };
-    }
-
-    function calcTi() {
-      const hours = Math.max(0, Number(document.getElementById('tiHours').value) || 0);
-      const rate = Math.max(0, Number(document.getElementById('tiHourRate').value) || 0);
-      const parts = Math.max(0, Number(document.getElementById('tiPartsCost').value) || 0);
-      const pct = Math.max(0, Number(document.getElementById('tiMarkupPct').value) || 0);
-
-      const baseCost = hours * rate + parts;
-      const sellPrice = calcSellPriceByMode(baseCost, pct, 'markup');
-      const profit = Math.max(0, sellPrice - baseCost);
-
-      document.getElementById('tiBaseCostOut').textContent = formatBRL(baseCost);
-      document.getElementById('tiProfitOut').textContent = formatBRL(profit);
-      document.getElementById('tiSellPriceOut').textContent = formatBRL(sellPrice);
-
-      return {
-        title: (document.getElementById('tiServiceName').value || '').trim() || 'Serviço de TI',
-        hours,
-        baseCost,
-        profit,
-        sellPrice,
-        pct
-      };
-    }
-
-    function copyProdSummary() {
-      const d = calcProd();
-      const text = `${d.title} (${d.qty}x) | Custo: ${formatBRL(d.totalCost)} | Venda: ${formatBRL(d.sellPrice)}`;
-      copyTextToClipboard(text, 'Resumo de Produção copiado!');
-    }
-
-    function copyTiSummary() {
-      const d = calcTi();
-      const text = `${d.title} (${d.hours}h) | Base: ${formatBRL(d.baseCost)} | Total: ${formatBRL(d.sellPrice)}`;
-      copyTextToClipboard(text, 'Resumo de Serviços TI copiado!');
+    function sendProductionToQuote() {
+      const calc = calculateProduction();
+      const title = document.getElementById('prodTitle').value.trim() || document.getElementById('prodCategory').value;
+      const unitCost = calc.qty > 0 ? calc.totalCost / calc.qty : calc.totalCost;
+      quoteCart.push({
+        id: 'prod_' + Date.now(),
+        name: title,
+        unit: 'UN',
+        qty: calc.qty,
+        unitCost
+      });
+      showToast('Item enviado para a aba Orçamento / PDF!');
+      switchTab('orcamento');
     }
 
     // =========================================================================
-    // LEITOR DE CÓDIGO DE BARRAS / QR CODE (CAMERA + FOTO) & ATALHO SEFAZ
+    // ABA 2: LEITURA DE NF-E (XML / CÓDIGO DE BARRAS), CONFERÊNCIA E ESTOQUE
     // =========================================================================
-    function extract44Key(rawText) {
-      if (!rawText) return '';
-      const digits = String(rawText).replace(/\D/g, '');
-      if (digits.length === 44) return digits;
-      const match44 = digits.match(/\d{44}/);
-      return match44 ? match44[0] : '';
-    }
-
-    function parseAccessKeyFields() {
+    function onAccessKeyInput() {
       const input = document.getElementById('nfeAccessKey');
-      if (!input) return;
-      const key = extract44Key(input.value);
-      if (key.length === 44) {
-        // Campos na chave de 44 dígitos: UF(2) AAMM(4) CNPJ(14) MOD(2) SERIE(3) NUM(9) TPEMIS(1) CNF(8) CDV(1)
-        const serieRaw = key.slice(22, 25);
-        const numRaw = key.slice(25, 34);
-        const serieNum = String(parseInt(serieRaw, 10) || 1);
-        const nfeNum = String(parseInt(numRaw, 10) || '');
-
-        const serieInput = document.getElementById('nfeSerie');
-        const numInput = document.getElementById('nfeNumber');
-        if (serieInput && !serieInput.dataset.manualEdit) {
-          serieInput.value = serieNum;
+      const digits = (input.value || '').replace(/\D/g, '');
+      if (digits.length >= 44) {
+        const key = digits.slice(0, 44);
+        const series = String(parseInt(key.slice(22, 25), 10) || 1);
+        const number = String(parseInt(key.slice(25, 34), 10) || '');
+        if (number && !document.getElementById('nfeNumber').value) {
+          document.getElementById('nfeNumber').value = number;
         }
-        if (numInput && nfeNum && !numInput.dataset.manualEdit) {
-          numInput.value = nfeNum;
+        if (series && !document.getElementById('nfeSeries').value) {
+          document.getElementById('nfeSeries').value = series;
         }
       }
     }
 
-    async function handleDecodedKey(decodedText) {
-      if (isHandlingDecodedKey) return;
-      isHandlingDecodedKey = true;
-      try {
-        const key = extract44Key(decodedText);
-        const keyInput = document.getElementById('nfeAccessKey');
-        if (key) {
-          if (keyInput) keyInput.value = key;
-          parseAccessKeyFields();
-          await stopBarcodeScanner();
-          showToast('Chave de 44 dígitos capturada com sucesso!');
-        } else {
-          const clean = String(decodedText || '').trim();
-          if (clean && keyInput) {
-            keyInput.value = clean;
-            await stopBarcodeScanner();
-            showToast('Código lido! Confira a chave de acesso.');
-          }
-        }
-      } finally {
-        setTimeout(() => {
-          isHandlingDecodedKey = false;
-        }, 500);
+    async function handleDecodedKey(rawText) {
+      const digits = String(rawText || '').replace(/\D/g, '');
+      if (digits.length >= 44) {
+        const key = digits.slice(0, 44);
+        document.getElementById('nfeAccessKey').value = key;
+        onAccessKeyInput();
+        copyTextToClipboard(key, 'Chave de 44 dígitos lida e copiada!');
+        await stopBarcodeScanner();
       }
-    }
-
-    async function stopBarcodeScanner() {
-      isScanning = false;
-      const labelEl = document.getElementById('scanBtnLabel');
-      if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
-
-      try {
-        if (html5QrInstance && html5QrInstance.isScanning) {
-          await html5QrInstance.stop();
-        }
-      } catch (e) {}
-
-      try {
-        if (window._nativeBarcodeStream && window._nativeBarcodeStream.getTracks) {
-          window._nativeBarcodeStream.getTracks().forEach(t => t.stop());
-          window._nativeBarcodeStream = null;
-        }
-      } catch (e) {}
-
-      const container = document.getElementById('barcodeScannerContainer');
-      if (container) container.classList.add('hidden');
     }
 
     async function toggleBarcodeScanner() {
@@ -895,742 +872,1300 @@
         await stopBarcodeScanner();
         return;
       }
-
       const container = document.getElementById('barcodeScannerContainer');
-      const labelEl = document.getElementById('scanBtnLabel');
-      if (!container) return;
-
+      const labelEl = document.getElementById('scannerBtnLabel');
       container.classList.remove('hidden');
-      if (labelEl) labelEl.textContent = 'Parar Leitura';
-      isScanning = true;
 
-      if (window.Html5Qrcode) {
-        try {
-          if (!html5QrInstance) {
-            html5QrInstance = new window.Html5Qrcode('barcodeReader', {
-              formatsToSupport: [
-                window.Html5QrcodeSupportedFormats.CODE_128,
-                window.Html5QrcodeSupportedFormats.CODE_39,
-                window.Html5QrcodeSupportedFormats.CODE_93,
-                window.Html5QrcodeSupportedFormats.ITF,
-                window.Html5QrcodeSupportedFormats.EAN_13,
-                window.Html5QrcodeSupportedFormats.QR_CODE
-              ],
-              verbose: false
-            });
-          }
-
-          await html5QrInstance.start(
-            {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-              focusMode: 'continuous'
-            },
-            {
-              fps: 30,
-              disableFlip: true,
-              experimentalFeatures: {
-                useBarCodeDetectorIfSupported: true
-              },
-              qrbox: (viewfinderWidth, viewfinderHeight) => ({
-                width: Math.min(460, Math.max(280, Math.floor(viewfinderWidth * 0.96))),
-                height: Math.min(150, Math.max(95, Math.floor(viewfinderHeight * 0.34)))
-              })
-            },
-            handleDecodedKey,
-            () => {}
-          );
-
-          // Tenta aplicar foco contínuo nas trilhas de vídeo quando suportado
-          try {
-            const videoTrack = window._nativeBarcodeStream?.getVideoTracks?.()[0]
-              || document.querySelector('#barcodeReader video')?.srcObject?.getVideoTracks?.()[0];
-            if (videoTrack && videoTrack.applyConstraints) {
-              await videoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-            }
-          } catch (focusErr) {}
+      try {
+        if (!window.Html5Qrcode) {
+          showToast('Leitor de câmera indisponível neste navegador.');
           return;
-        } catch (err) {
-          isScanning = false;
         }
+        html5QrInstance = new Html5Qrcode('barcodeReader');
+        await html5QrInstance.start(
+          { facingMode: 'environment' },
+          {
+            fps: 25,
+            qrbox: (w, h) => ({
+              width: Math.min(440, Math.max(260, Math.floor(w * 0.94))),
+              height: Math.min(140, Math.max(90, Math.floor(h * 0.34)))
+            })
+          },
+          (decodedText) => { handleDecodedKey(decodedText); },
+          () => {}
+        );
+        isScanning = true;
+        if (labelEl) labelEl.textContent = 'Parar Câmera';
+      } catch (err) {
+        isScanning = false;
+        container.classList.add('hidden');
+        showToast('Não foi possível abrir a câmera. Use "Ler por Foto" ou cole a chave.');
       }
+    }
 
-      // Fallback com getUserMedia + BarcodeDetector nativo caso Html5Qrcode falhe
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && 'BarcodeDetector' in window) {
+    async function stopBarcodeScanner() {
+      const container = document.getElementById('barcodeScannerContainer');
+      const labelEl = document.getElementById('scannerBtnLabel');
+      if (html5QrInstance && isScanning) {
         try {
-          container.classList.remove('hidden');
-          const readerBox = document.getElementById('barcodeReader');
-          readerBox.innerHTML = '<video id="nativeBarcodeVideo" autoplay playsinline muted class="w-full max-h-64 object-cover"></video>';
-          const videoEl = document.getElementById('nativeBarcodeVideo');
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 1920 },
-              height: { ideal: 1080 },
-              advanced: [{ focusMode: 'continuous' }]
-            }
-          });
-          videoEl.srcObject = stream;
-          window._nativeBarcodeStream = stream;
-          isScanning = true;
-          if (labelEl) labelEl.textContent = 'Parar Leitura';
-
-          const detector = new window.BarcodeDetector({
-            formats: ['code_128', 'code_39', 'code_93', 'itf', 'ean_13', 'qr_code']
-          });
-
-          const scanLoop = async () => {
-            if (!isScanning || !videoEl || videoEl.readyState < 2) {
-              if (isScanning) requestAnimationFrame(scanLoop);
-              return;
-            }
-            try {
-              const barcodes = await detector.detect(videoEl);
-              if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-                await handleDecodedKey(barcodes[0].rawValue);
-                return;
-              }
-            } catch (e) {}
-            if (isScanning) requestAnimationFrame(scanLoop);
-          };
-          requestAnimationFrame(scanLoop);
-          return;
-        } catch (err) {
-          isScanning = false;
-        }
+          await html5QrInstance.stop();
+          await html5QrInstance.clear();
+        } catch (e) {}
       }
-
-      container.classList.add('hidden');
+      isScanning = false;
+      if (container) container.classList.add('hidden');
       if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
-      showToast('Câmera não iniciada. Use "Ler por Foto" ou cole a chave de 44 dígitos.');
     }
 
-    async function scanBarcodeFromFile(event) {
+    async function scanBarCodeFromFile(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-
       try {
-        if ('BarcodeDetector' in window) {
-          const bitmap = await createImageBitmap(file);
-          const detector = new window.BarcodeDetector({
-            formats: ['code_128', 'code_39', 'code_93', 'itf', 'ean_13', 'qr_code']
-          });
-          const codes = await detector.detect(bitmap);
-          if (codes && codes.length > 0 && codes[0].rawValue) {
-            await handleDecodedKey(codes[0].rawValue);
-            event.target.value = '';
-            return;
-          }
-        }
-      } catch (e) {}
-
-      try {
-        if (window.Html5Qrcode) {
-          const tempScanner = new window.Html5Qrcode('barcodeReader', false);
-          const result = await tempScanner.scanFile(file, true);
-          await handleDecodedKey(result);
-          event.target.value = '';
-          return;
-        }
-      } catch (err) {}
-
-      showToast('Não foi possível ler o código na imagem. Tente uma foto mais nítida.');
-      event.target.value = '';
-    }
-
-    // Copia a chave de 44 dígitos para a área de transferência e abre o portal da SEFAZ
-    function copyKeyAndOpenSefaz() {
-      const keyInput = document.getElementById('nfeAccessKey');
-      const rawDigits = (keyInput?.value || '').replace(/\D/g, '');
-      const key = rawDigits.length >= 44 ? rawDigits.slice(0, 44) : rawDigits;
-      const sefazUrl = 'https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx';
-
-      if (key.length === 44) {
-        if (keyInput) keyInput.value = key;
-        copyTextToClipboard(
-          key,
-          `Chave de 44 dígitos copiada! Cole na consulta da SEFAZ.`
-        );
-      } else if (key.length > 0) {
-        copyTextToClipboard(
-          key,
-          `Código copiado (${key.length} dígitos). Confira se tem 44 dígitos na SEFAZ.`
-        );
-      } else {
-        showToast('Digite ou escaneie a chave de 44 dígitos primeiro.');
-        showInlineNotice('Digite ou escaneie a chave de 44 dígitos antes de copiar para a SEFAZ.', 'warn');
+        const qr = new Html5Qrcode('barcodeReader');
+        const result = await qr.scanFile(file, false);
+        await handleDecodedKey(result);
+      } catch (err) {
+        showToast('Não foi possível ler o código na imagem. Tente uma foto mais nítida.');
+      } finally {
+        event.target.value = '';
       }
-
-      setTimeout(() => {
-        const win = window.open(sefazUrl, '_blank', 'noopener,noreferrer');
-        if (!win) {
-          const a = document.createElement('a');
-          a.href = sefazUrl;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        }
-      }, 180);
     }
 
-    // =========================================================================
-    // LEITURA DE XML NF-E (BLOCOS COMPLETOS + IBS/CBS/IS) E ITENS
-    // =========================================================================
-    function getText(parent, tag) {
-      if (!parent) return '';
-      const el = parent.getElementsByTagName(tag)[0];
-      return el ? (el.textContent || '').trim() : '';
+    function copyKeyAndOpenSefaz() {
+      const digits = (document.getElementById('nfeAccessKey').value || '').replace(/\D/g, '');
+      const key = digits.length >= 44 ? digits.slice(0, 44) : digits;
+      if (key) {
+        copyTextToClipboard(key, key.length === 44 ? 'Chave de 44 dígitos copiada! Cole na SEFAZ.' : 'Chave copiada para a área de transferência!');
+      } else {
+        showToast('Nenhuma chave digitada ainda. Abrindo portal da SEFAZ...');
+      }
+      const sefazUrl = 'https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx';
+      const win = window.open(sefazUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        const a = document.createElement('a');
+        a.href = sefazUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
     }
 
-    function getNum(parent, tag) {
-      const val = parseFloat(getText(parent, tag));
-      return Number.isFinite(val) ? val : 0;
-    }
-
-    function handleXmlFileUpload(event) {
+    // Leitura completa do XML da NF-e (incluindo tributos federais, estaduais e IBS/CBS/IS)
+    function handleXmlUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = function (e) {
         try {
-          const xmlText = e.target.result || '';
           const parser = new DOMParser();
-          const doc = parser.parseFromString(xmlText, 'application/xml');
-          if (doc.getElementsByTagName('parsererror').length > 0) {
-            showToast('Arquivo XML inválido ou malformado.');
+          const xml = parser.parseFromString(e.target.result, 'text/xml');
+          if (xml.querySelector('parsererror')) {
+            showToast('Arquivo XML inválido.');
             return;
           }
 
-          const ide = doc.getElementsByTagName('ide')[0];
-          const emit = doc.getElementsByTagName('emit')[0];
-          const dest = doc.getElementsByTagName('dest')[0];
-          const total = doc.getElementsByTagName('total')[0];
+          const getTagText = (parent, tagName) => {
+            if (!parent) return '';
+            const el = parent.getElementsByTagName(tagName)[0];
+            return el ? el.textContent.trim() : '';
+          };
+          const getTagNum = (parent, tagName) => parseFloat(getTagText(parent, tagName)) || 0;
+
+          const infNFe = xml.getElementsByTagName('infNFe')[0];
+          const ide = xml.getElementsByTagName('ide')[0];
+          const emit = xml.getElementsByTagName('emit')[0];
+          const total = xml.getElementsByTagName('total')[0];
           const icmsTot = total ? total.getElementsByTagName('ICMSTot')[0] : null;
-          const transp = doc.getElementsByTagName('transp')[0];
-          const infProt = doc.getElementsByTagName('infProt')[0];
+          const ibsCbsTot = total ? total.getElementsByTagName('IBSCBSTot')[0] : null;
 
-          // Chave de acesso
-          let chNFe = infProt ? getText(infProt, 'chNFe') : '';
-          if (!chNFe) {
-            const infNFe = doc.getElementsByTagName('infNFe')[0];
-            const idAttr = infNFe ? (infNFe.getAttribute('Id') || '') : '';
-            chNFe = extract44Key(idAttr);
-          }
+          const rawId = infNFe ? (infNFe.getAttribute('Id') || '').replace(/\D/g, '') : '';
+          const nNF = getTagText(ide, 'nNF');
+          const serie = getTagText(ide, 'serie');
+          const supplier = getTagText(emit, 'xNome');
 
-          const nNF = ide ? getText(ide, 'nNF') : '';
-          const serie = ide ? getText(ide, 'serie') : '1';
-          const natOp = ide ? getText(ide, 'natOp') : '';
-          const dhEmi = ide ? (getText(ide, 'dhEmi') || getText(ide, 'dEmi')) : '';
-          const xNomeEmit = emit ? getText(emit, 'xNome') : '';
-          const cnpjEmit = emit ? (getText(emit, 'CNPJ') || getText(emit, 'CPF')) : '';
-          const ieEmit = emit ? getText(emit, 'IE') : '';
-          const xNomeDest = dest ? getText(dest, 'xNome') : '';
-          const nProt = infProt ? getText(infProt, 'nProt') : '';
-          const modFrete = transp ? getText(transp, 'modFrete') : '';
+          document.getElementById('nfeAccessKey').value = rawId;
+          document.getElementById('nfeNumber').value = nNF;
+          document.getElementById('nfeSeries').value = serie;
+          document.getElementById('nfeSupplier').value = supplier;
 
-          // Totais ICMS/IPI/NF e blocos IBS/CBS/IS (quando presentes no XML)
-          const vBC = icmsTot ? getNum(icmsTot, 'vBC') : 0;
-          const vICMS = icmsTot ? getNum(icmsTot, 'vICMS') : 0;
-          const vBCST = icmsTot ? getNum(icmsTot, 'vBCST') : 0;
-          const vST = icmsTot ? getNum(icmsTot, 'vST') : 0;
-          const vProd = icmsTot ? getNum(icmsTot, 'vProd') : 0;
-          const vFrete = icmsTot ? getNum(icmsTot, 'vFrete') : 0;
-          const vSeg = icmsTot ? getNum(icmsTot, 'vSeg') : 0;
-          const vDesc = icmsTot ? getNum(icmsTot, 'vDesc') : 0;
-          const vOutro = icmsTot ? getNum(icmsTot, 'vOutro') : 0;
-          const vIPI = icmsTot ? getNum(icmsTot, 'vIPI') : 0;
-          const vNF = icmsTot ? getNum(icmsTot, 'vNF') : 0;
+          const vProd = getTagNum(icmsTot, 'vProd');
+          const vFrete = getTagNum(icmsTot, 'vFrete');
+          const vSeg = getTagNum(icmsTot, 'vSeg');
+          const vOutro = getTagNum(icmsTot, 'vOutro');
+          const vDesc = getTagNum(icmsTot, 'vDesc');
+          const vICMS = getTagNum(icmsTot, 'vICMS');
+          const vST = getTagNum(icmsTot, 'vST');
+          const vIPI = getTagNum(icmsTot, 'vIPI');
+          const vPIS = getTagNum(icmsTot, 'vPIS');
+          const vCOFINS = getTagNum(icmsTot, 'vCOFINS');
+          const vNF = getTagNum(icmsTot, 'vNF');
+          const vIBS = getTagNum(ibsCbsTot, 'vIBS');
+          const vCBS = getTagNum(ibsCbsTot, 'vCBS');
+          const vIS = getTagNum(ibsCbsTot, 'vIS');
 
-          const vIBS = getNum(doc, 'vIBS') || getNum(doc, 'vIBSTot');
-          const vCBS = getNum(doc, 'vCBS') || getNum(doc, 'vCBSTot');
-          const vIS = getNum(doc, 'vIS') || getNum(doc, 'vISTot');
-
-          // Duplicatas / Fatura
-          const dupNodes = Array.from(doc.getElementsByTagName('dup'));
-          const duplicates = dupNodes.map(d => ({
-            nDup: getText(d, 'nDup'),
-            dVenc: getText(d, 'dVenc'),
-            vDup: getNum(d, 'vDup')
-          }));
-
-          // Itens (det)
-          const detNodes = Array.from(doc.getElementsByTagName('det'));
-          const parsedItems = detNodes.map(det => {
-            const prod = det.getElementsByTagName('prod')[0] || det;
-            const infAdProd = getText(det, 'infAdProd');
-            const cProd = getText(prod, 'cProd');
-            const xProdRaw = getText(prod, 'xProd');
-            const xProd = infAdProd ? `${xProdRaw} (${infAdProd})` : xProdRaw;
-            const ncm = getText(prod, 'NCM');
-            const cfop = getText(prod, 'CFOP');
-            const unit = getText(prod, 'uCom') || 'UN';
-            const qty = Math.max(0.01, getNum(prod, 'qCom') || 1);
-            const vProdItem = getNum(prod, 'vProd');
-            const vDescItem = getNum(prod, 'vDesc');
-            const vFreteItem = getNum(prod, 'vFrete');
-            const vSegItem = getNum(prod, 'vSeg');
-            const vOutroItem = getNum(prod, 'vOutro');
-
-            const imposto = det.getElementsByTagName('imposto')[0];
-            const vIpiItem = imposto ? getNum(imposto, 'vIPI') : 0;
-            const vIcmsItem = imposto ? getNum(imposto, 'vICMS') : 0;
-            const vIcmsStItem = imposto ? getNum(imposto, 'vICMSST') : 0;
-            const cstOrCsosn = imposto
-              ? (getText(imposto, 'CST') || getText(imposto, 'CSOSN'))
-              : '';
-
-            const netLineCost = Math.max(0, vProdItem - vDescItem + vFreteItem + vSegItem + vOutroItem + vIpiItem + vIcmsStItem);
-            const unitCost = qty > 0 ? netLineCost / qty : getNum(prod, 'vUnCom');
-
-            return {
-              code: cProd,
-              name: xProd || 'Produto sem descrição',
-              ncm,
-              cfop,
-              cst: cstOrCsosn,
-              unit,
-              qty,
-              unitCost,
-              totalCost: netLineCost,
-              vICMS: vIcmsItem,
-              vIPI: vIpiItem
-            };
-          });
-
-          if (chNFe) document.getElementById('nfeAccessKey').value = chNFe;
-          if (nNF) document.getElementById('nfeNumber').value = nNF;
-          if (serie) document.getElementById('nfeSerie').value = serie;
-          if (xNomeEmit) document.getElementById('nfeSupplier').value = xNomeEmit;
-
-          nfeFiscalSummary = {
-            chNFe,
-            nNF,
-            serie,
-            natOp,
-            dhEmi,
-            nProt,
-            xNomeEmit,
-            cnpjEmit,
-            ieEmit,
-            xNomeDest,
-            modFrete,
-            vBC,
-            vICMS,
-            vBCST,
-            vST,
+          currentNfeMeta = {
+            accessKey: rawId,
+            number: nNF,
+            series: serie,
+            supplier,
             vProd,
             vFrete,
             vSeg,
-            vDesc,
             vOutro,
+            vDesc,
+            vICMS,
+            vST,
             vIPI,
+            vPIS,
+            vCOFINS,
             vNF,
             vIBS,
             vCBS,
-            vIS,
-            duplicates
+            vIS
           };
 
-          renderFiscalSummary();
-          nfeDraftItems = parsedItems;
-          renderNfeDraftItems();
-          showToast(`XML importado: ${parsedItems.length} item(ns) carregado(s).`);
+          const detList = Array.from(xml.getElementsByTagName('det'));
+          draftItems = detList.map((det) => {
+            const prod = det.getElementsByTagName('prod')[0];
+            const imposto = det.getElementsByTagName('imposto')[0];
+            const qty = getTagNum(prod, 'qCom') || 1;
+            const vProdItem = getTagNum(prod, 'vProd');
+            const vFreteItem = getTagNum(prod, 'vFrete');
+            const vOutroItem = getTagNum(prod, 'vOutro');
+            const vDescItem = getTagNum(prod, 'vDesc');
+            const vICMSItem = getTagNum(imposto, 'vICMS');
+            const vSTItem = getTagNum(imposto, 'vICMSST');
+            const vIPIItem = getTagNum(imposto, 'vIPI');
+            const vPISItem = getTagNum(imposto, 'vPIS');
+            const vCOFINSItem = getTagNum(imposto, 'vCOFINS');
+
+            const totalItemCost = Math.max(0, vProdItem + vFreteItem + vOutroItem + vSTItem + vIPIItem - vDescItem);
+            const unitCost = qty > 0 ? totalItemCost / qty : totalItemCost;
+
+            return {
+              code: getTagText(prod, 'cProd'),
+              name: getTagText(prod, 'xProd') || 'Produto sem descrição',
+              ncm: getTagText(prod, 'NCM'),
+              cfop: getTagText(prod, 'CFOP'),
+              unit: getTagText(prod, 'uCom') || 'UN',
+              qty,
+              unitCost,
+              totalCost: totalItemCost,
+              vProd: vProdItem,
+              vFrete: vFreteItem,
+              vDesc: vDescItem,
+              vICMS: vICMSItem,
+              vST: vSTItem,
+              vIPI: vIPIItem,
+              vPIS: vPISItem,
+              vCOFINS: vCOFINSItem
+            };
+          });
+
+          selectedDraftIndices.clear();
+          renderNfeFiscalSummary();
+          renderDraftItems();
+          showToast(`NF-e ${nNF} importada com ${draftItems.length} item(ns)!`);
         } catch (err) {
-          showToast('Erro ao processar o arquivo XML da NF-e.');
+          showToast('Erro ao processar XML da NF-e.');
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
-      event.target.value = '';
     }
 
-    function renderFiscalSummary() {
-      const box = document.getElementById('nfeFiscalMetaContent');
-      if (!box) return;
-      if (!nfeFiscalSummary) {
-        box.innerHTML = '<p class="text-slate-400">Importe um XML da NF-e ou adicione itens manualmente para consolidar os totais fiscais.</p>';
+    function renderNfeFiscalSummary() {
+      const box = document.getElementById('nfeFiscalSummary');
+      if (!currentNfeMeta) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
         return;
       }
-      const s = nfeFiscalSummary;
-      const dupsText = (s.duplicates && s.duplicates.length > 0)
-        ? s.duplicates.map(d => `${escapeHTML(d.nDup || 'Parc')}: ${formatBRL(d.vDup)} (${escapeHTML(d.dVenc || '-')})`).join(' • ')
-        : 'À vista / Não informada';
-
+      const m = currentNfeMeta;
+      box.classList.remove('hidden');
       box.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-          <div><strong>Emitente:</strong> ${escapeHTML(s.xNomeEmit || '-')} ${s.cnpjEmit ? `(${escapeHTML(s.cnpjEmit)})` : ''}</div>
-          <div><strong>IE / Protocolo:</strong> ${escapeHTML(s.ieEmit || '-')} • ${escapeHTML(s.nProt || '-')}</div>
-          <div><strong>Natureza:</strong> ${escapeHTML(s.natOp || '-')} • <strong>Frete Mod.:</strong> ${escapeHTML(s.modFrete || '-')}</div>
-          <div><strong>Destinatário:</strong> ${escapeHTML(s.xNomeDest || '-')}</div>
-        </div>
-        <div class="pt-1.5 border-t border-slate-200 dark:border-slate-700 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <div><strong>Produtos:</strong> ${formatBRL(s.vProd)}</div>
-          <div><strong>ICMS:</strong> ${formatBRL(s.vICMS)}</div>
-          <div><strong>ICMS ST:</strong> ${formatBRL(s.vST)}</div>
-          <div><strong>IPI / Frete:</strong> ${formatBRL(s.vIPI)} / ${formatBRL(s.vFrete)}</div>
-          <div><strong>Desconto:</strong> ${formatBRL(s.vDesc)}</div>
-          <div><strong>Total NF-e:</strong> <span class="font-bold text-slate-900 dark:text-white">${formatBRL(s.vNF)}</span></div>
-          <div class="col-span-2"><strong>IBS / CBS / IS:</strong> ${formatBRL(s.vIBS)} / ${formatBRL(s.vCBS)} / ${formatBRL(s.vIS)}</div>
-        </div>
-        <div class="pt-1 text-[11px] text-slate-500 dark:text-slate-400">
-          <strong>Fatura/Duplicatas:</strong> ${dupsText}
-        </div>
+        <div><span class="text-slate-400 block">Produtos</span><strong>${formatBRL(m.vProd)}</strong></div>
+        <div><span class="text-slate-400 block">ICMS / ST</span><strong>${formatBRL(m.vICMS + m.vST)}</strong></div>
+        <div><span class="text-slate-400 block">IPI</span><strong>${formatBRL(m.vIPI)}</strong></div>
+        <div><span class="text-slate-400 block">Frete / Outros</span><strong>${formatBRL(m.vFrete + m.vOutro)}</strong></div>
+        <div><span class="text-slate-400 block">Desconto</span><strong>${formatBRL(m.vDesc)}</strong></div>
+        <div><span class="text-slate-400 block">Total NF-e</span><strong class="text-blue-600 dark:text-blue-400">${formatBRL(m.vNF)}</strong></div>
       `;
     }
 
-    function addDraftItem() {
-      const name = (document.getElementById('draftItemName').value || '').trim();
-      const qty = Math.max(0.01, Number(document.getElementById('draftItemQty').value) || 1);
-      const unitCost = Math.max(0, Number(document.getElementById('draftItemUnitCost').value) || 0);
-      const code = (document.getElementById('draftItemCode').value || '').trim();
-      const ncm = (document.getElementById('draftItemNcm').value || '').trim();
-      const cfop = (document.getElementById('draftItemCfop').value || '').trim();
-      const unit = (document.getElementById('draftItemUnit').value || 'UN').trim().toUpperCase();
-
+    function addManualDraftItem() {
+      const name = document.getElementById('manualItemName').value.trim();
       if (!name) {
-        showToast('Informe a descrição do produto.');
+        showToast('Digite a descrição do produto.');
         return;
       }
+      const unit = document.getElementById('manualItemUnit').value.trim() || 'UN';
+      const qty = Math.max(0.01, Number(document.getElementById('manualItemQty').value) || 1);
+      const unitCost = Math.max(0, Number(document.getElementById('manualItemCost').value) || 0);
 
-      nfeDraftItems.push({
-        code,
+      draftItems.push({
+        code: '',
         name,
-        ncm,
-        cfop,
-        cst: '',
+        ncm: '',
+        cfop: '',
         unit,
         qty,
         unitCost,
         totalCost: qty * unitCost,
+        vProd: qty * unitCost,
+        vFrete: 0,
+        vDesc: 0,
         vICMS: 0,
-        vIPI: 0
+        vST: 0,
+        vIPI: 0,
+        vPIS: 0,
+        vCOFINS: 0
       });
 
-      document.getElementById('draftItemName').value = '';
-      document.getElementById('draftItemQty').value = '1';
-      document.getElementById('draftItemUnitCost').value = '0.00';
-      document.getElementById('draftItemCode').value = '';
-
-      renderNfeDraftItems();
-      showToast('Item adicionado à nota.');
+      document.getElementById('manualItemName').value = '';
+      document.getElementById('manualItemQty').value = '1';
+      document.getElementById('manualItemCost').value = '0';
+      renderDraftItems();
     }
 
-    function removeDraftItem(index) {
-      nfeDraftItems.splice(index, 1);
-      renderNfeDraftItems();
+    // Seleção múltipla e exclusão na conferência
+    function toggleDraftSelection(idx, checked) {
+      if (checked) selectedDraftIndices.add(idx);
+      else selectedDraftIndices.delete(idx);
+      updateDraftBulkBar();
     }
 
-    function renderNfeDraftItems() {
-      const listEl = document.getElementById('nfeDraftItemsList');
-      const countEl = document.getElementById('draftItemsCount');
-      const pct = Math.max(0, Number(document.getElementById('nfeProfitPct')?.value) || 0);
+    function toggleSelectAllDraft(checked) {
+      selectedDraftIndices.clear();
+      if (checked) {
+        draftItems.forEach((_, idx) => selectedDraftIndices.add(idx));
+      }
+      renderDraftItems();
+    }
 
-      if (countEl) countEl.textContent = `${nfeDraftItems.length} item(ns)`;
-      if (!listEl) return;
+    function updateDraftBulkBar() {
+      const bar = document.getElementById('draftBulkBar');
+      const countEl = document.getElementById('draftSelectedCount');
+      const delBtn = document.getElementById('deleteSelectedDraftBtn');
+      const allCb = document.getElementById('selectAllDraftCheckbox');
 
-      if (nfeDraftItems.length === 0) {
+      if (draftItems.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      countEl.textContent = selectedDraftIndices.size;
+      delBtn.disabled = selectedDraftIndices.size === 0;
+      allCb.checked = selectedDraftIndices.size > 0 && selectedDraftIndices.size === draftItems.length;
+    }
+
+    function deleteSelectedDraftItems() {
+      if (selectedDraftIndices.size === 0) return;
+      draftItems = draftItems.filter((_, idx) => !selectedDraftIndices.has(idx));
+      selectedDraftIndices.clear();
+      renderDraftItems();
+      showToast('Itens selecionados removidos da conferência.');
+    }
+
+    function removeDraftItem(idx) {
+      draftItems.splice(idx, 1);
+      selectedDraftIndices.clear();
+      renderDraftItems();
+    }
+
+    function renderDraftItems() {
+      const listEl = document.getElementById('draftItemsList');
+      const totalsEl = document.getElementById('draftTotalsLabel');
+      const markupPct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup').value) || 0);
+
+      updateDraftBulkBar();
+
+      if (draftItems.length === 0) {
         listEl.innerHTML = `
-          <p class="text-xs text-slate-400 py-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            Nenhum item na nota ainda. Importe um XML ou adicione itens acima.
-          </p>
+          <div class="p-4 text-center text-xs text-slate-400 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            Nenhum item na conferência. Importe um XML ou adicione manualmente acima.
+          </div>
         `;
+        totalsEl.textContent = '0 item(ns) na conferência';
         return;
       }
 
-      listEl.innerHTML = nfeDraftItems.map((it, idx) => {
-        const sellUnit = calcSellPriceByMode(it.unitCost, pct, nfePricingMode);
-        const lineTotalCost = it.qty * it.unitCost;
+      const sumCost = draftItems.reduce((acc, it) => acc + (Number(it.totalCost) || it.qty * it.unitCost), 0);
+      totalsEl.textContent = `${draftItems.length} item(ns) • Custo Total: ${formatBRL(sumCost)}`;
+
+      listEl.innerHTML = draftItems.map((it, idx) => {
+        const sellUnit = it.customSellPrice != null ? it.customSellPrice : it.unitCost * (1 + markupPct / 100);
+        const isChecked = selectedDraftIndices.has(idx);
         const metaParts = [];
         if (it.code) metaParts.push(`Cód: ${escapeHTML(it.code)}`);
         if (it.ncm) metaParts.push(`NCM: ${escapeHTML(it.ncm)}`);
-        if (it.cfop) metaParts.push(`CFOP: ${escapeHTML(it.cfop)}`);
 
         return `
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHTML(it.name)}</div>
-              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                ${it.qty} ${escapeHTML(it.unit)} • Custo unit.: <strong class="text-slate-700 dark:text-slate-200">${formatBRL(it.unitCost)}</strong> • Total custo: <strong class="text-slate-800 dark:text-slate-100">${formatBRL(lineTotalCost)}</strong>
-              </div>
-              <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                Preço sugerido: ${formatBRL(sellUnit)} / ${escapeHTML(it.unit)}
-                ${metaParts.length ? `<span class="text-slate-400 font-normal ml-1.5">• ${metaParts.join(' • ')}</span>` : ''}
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border ${isChecked ? 'border-blue-500' : 'border-slate-200 dark:border-slate-700'} flex items-center justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleDraftSelection(${idx}, this.checked)" class="mt-1 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHTML(it.name)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                  ${it.qty} ${escapeHTML(it.unit)} • Custo unit.: <strong>${formatBRL(it.unitCost)}</strong> • Total: <strong>${formatBRL(it.totalCost)}</strong>
+                </div>
+                <div class="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
+                  Preço sugerido: ${formatBRL(sellUnit)} / ${escapeHTML(it.unit)}
+                  ${metaParts.length ? `<span class="text-slate-400 font-normal ml-1.5">• ${metaParts.join(' • ')}</span>` : ''}
+                </div>
               </div>
             </div>
-            <button type="button" onclick="removeDraftItem(${idx})" title="Remover item" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline shrink-0 cursor-pointer">
-              Remover
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" onclick="showDraftItemDetail(${idx})" class="text-xs font-bold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer">
+                Detalhes
+              </button>
+              <button type="button" onclick="openEditItemModal('draft', ${idx})" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                Editar
+              </button>
+              <button type="button" onclick="removeDraftItem(${idx})" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
+                Excluir
+              </button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    function clearNfeDraft() {
-      nfeDraftItems = [];
-      nfeFiscalSummary = null;
+    function clearNfeDraftForm() {
+      draftItems = [];
+      currentNfeMeta = null;
+      selectedDraftIndices.clear();
       document.getElementById('nfeAccessKey').value = '';
       document.getElementById('nfeNumber').value = '';
-      document.getElementById('nfeSerie').value = '1';
+      document.getElementById('nfeSeries').value = '';
       document.getElementById('nfeSupplier').value = '';
-      renderFiscalSummary();
-      renderNfeDraftItems();
-      showToast('Rascunho da nota limpo.');
+      document.getElementById('manualItemName').value = '';
+      document.getElementById('manualItemQty').value = '1';
+      document.getElementById('manualItemCost').value = '0';
+      const stockSearch = document.getElementById('stockSearchInput');
+      const invSearch = document.getElementById('invoiceSearchInput');
+      if (stockSearch) stockSearch.value = '';
+      if (invSearch) invSearch.value = '';
+      renderNfeFiscalSummary();
+      renderDraftItems();
     }
 
-    // =========================================================================
-    // ESTOQUE & NOTAS ARQUIVADAS POR NÚMERO (EX.: 2001)
-    // =========================================================================
-    function getStockCatalog() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.STOCK) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveStockCatalog(items) {
-      localStorage.setItem(STORAGE_KEYS.STOCK, JSON.stringify(items));
-    }
-
-    function getArchivedInvoices() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.INVOICES) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveArchivedInvoices(invoices) {
-      localStorage.setItem(STORAGE_KEYS.INVOICES, JSON.stringify(invoices));
-    }
-
-    function commitNfeToStock() {
-      if (nfeDraftItems.length === 0) {
+    function confirmNfeEntry() {
+      if (draftItems.length === 0) {
         showToast('Adicione pelo menos 1 item antes de confirmar a entrada.');
         return;
       }
 
-      const number = (document.getElementById('nfeNumber').value || '').trim() || String(Date.now()).slice(-4);
-      const serie = (document.getElementById('nfeSerie').value || '1').trim();
-      const supplier = (document.getElementById('nfeSupplier').value || '').trim() || 'Fornecedor não informado';
-      const accessKey = (document.getElementById('nfeAccessKey').value || '').replace(/\D/g, '');
-      const pct = Math.max(0, Number(document.getElementById('nfeProfitPct').value) || 0);
+      const markupPct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup').value) || 0);
+      const nfeNum = document.getElementById('nfeNumber').value.trim() || 'S/N';
+      const nfeSeries = document.getElementById('nfeSeries').value.trim() || '1';
+      const supplier = document.getElementById('nfeSupplier').value.trim() || 'Fornecedor não informado';
+      const accessKey = document.getElementById('nfeAccessKey').value.trim();
 
       const stock = getStockCatalog();
-      let invoiceTotalCost = 0;
+      const archivedItems = [];
 
-      const snapshotItems = nfeDraftItems.map(it => {
-        const lineCost = Number(it.qty) * Number(it.unitCost);
-        invoiceTotalCost += lineCost;
-        const sellPrice = calcSellPriceByMode(it.unitCost, pct, nfePricingMode);
-
-        // Atualiza ou insere no catálogo de estoque
+      draftItems.forEach((it) => {
+        const sellPrice = it.customSellPrice != null ? it.customSellPrice : it.unitCost * (1 + markupPct / 100);
         const existingIdx = stock.findIndex(s => s.name.toLowerCase() === it.name.toLowerCase());
-        if (existingIdx >= 0) {
-          const prev = stock[existingIdx];
-          const newQty = (Number(prev.qty) || 0) + Number(it.qty);
-          stock[existingIdx] = {
-            ...prev,
-            qty: newQty,
-            unitCost: Number(it.unitCost),
-            sellPrice,
-            lastInvoiceNumber: number,
-            updatedAt: new Date().toLocaleString('pt-BR')
-          };
-        } else {
-          stock.unshift({
-            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            name: it.name,
-            code: it.code || '',
-            ncm: it.ncm || '',
-            unit: it.unit || 'UN',
-            qty: Number(it.qty),
-            unitCost: Number(it.unitCost),
-            sellPrice,
-            lastInvoiceNumber: number,
-            updatedAt: new Date().toLocaleString('pt-BR')
-          });
-        }
 
-        return {
+        const itemSnapshot = {
+          id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           code: it.code || '',
           name: it.name,
+          ncm: it.ncm || '',
+          cfop: it.cfop || '',
           unit: it.unit || 'UN',
-          qty: Number(it.qty),
-          unitCost: Number(it.unitCost),
-          totalCost: lineCost,
-          sellPrice
+          qty: Number(it.qty) || 1,
+          unitCost: Number(it.unitCost) || 0,
+          totalCost: Number(it.totalCost) || (Number(it.qty) * Number(it.unitCost)),
+          sellPrice,
+          vICMS: Number(it.vICMS) || 0,
+          vST: Number(it.vST) || 0,
+          vIPI: Number(it.vIPI) || 0,
+          vPIS: Number(it.vPIS) || 0,
+          vCOFINS: Number(it.vCOFINS) || 0,
+          vFrete: Number(it.vFrete) || 0,
+          vDesc: Number(it.vDesc) || 0,
+          lastInvoiceNumber: nfeNum,
+          supplier
         };
+
+        archivedItems.push(itemSnapshot);
+
+        if (existingIdx >= 0) {
+          stock[existingIdx].qty = (Number(stock[existingIdx].qty) || 0) + itemSnapshot.qty;
+          stock[existingIdx].unitCost = itemSnapshot.unitCost;
+          stock[existingIdx].sellPrice = itemSnapshot.sellPrice;
+          stock[existingIdx].lastInvoiceNumber = nfeNum;
+          stock[existingIdx].supplier = supplier;
+          stock[existingIdx].code = itemSnapshot.code || stock[existingIdx].code;
+          stock[existingIdx].ncm = itemSnapshot.ncm || stock[existingIdx].ncm;
+          stock[existingIdx].cfop = itemSnapshot.cfop || stock[existingIdx].cfop;
+          stock[existingIdx].vICMS = itemSnapshot.vICMS;
+          stock[existingIdx].vST = itemSnapshot.vST;
+          stock[existingIdx].vIPI = itemSnapshot.vIPI;
+        } else {
+          stock.unshift(itemSnapshot);
+        }
       });
 
       saveStockCatalog(stock);
 
       const invoices = getArchivedInvoices();
+      const totalInvoiceCost = archivedItems.reduce((acc, i) => acc + i.totalCost, 0);
       invoices.unshift({
-        id: `inv_${Date.now()}`,
-        number,
-        serie,
-        supplier,
+        id: 'inv_' + Date.now(),
+        number: nfeNum,
+        series: nfeSeries,
         accessKey,
+        supplier,
         date: new Date().toLocaleString('pt-BR'),
-        totalCost: invoiceTotalCost,
-        pricingMode: nfePricingMode,
-        profitPct: pct,
-        items: snapshotItems
+        totalCost: totalInvoiceCost,
+        fiscal: currentNfeMeta || null,
+        items: archivedItems
       });
       saveArchivedInvoices(invoices);
 
-      renderStockList();
+      clearNfeDraftForm();
+      renderStockCatalog();
       renderArchivedInvoices();
-      showToast(`Nota Nº ${number} arquivada e estoque atualizado!`);
+      populateQuoteCatalogSelect();
+      showToast(`Entrada da NF-e ${nfeNum} confirmada e campos limpos!`);
     }
 
-    function renderStockList() {
-      const listEl = document.getElementById('stockCatalogList');
-      const countEl = document.getElementById('stockItemsCount');
+    // =========================================================================
+    // CATÁLOGO / ESTOQUE: SELEÇÃO MÚLTIPLA E EXCLUSÃO
+    // =========================================================================
+    function getFilteredStock() {
+      const q = (document.getElementById('stockSearchInput')?.value || '').trim().toLowerCase();
       const stock = getStockCatalog();
-
-      if (countEl) countEl.textContent = `${stock.length} produto(s)`;
-      if (!listEl) return;
-
-      if (stock.length === 0) {
-        listEl.innerHTML = `
-          <p class="text-xs text-slate-400 py-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            Nenhum produto no estoque ainda.
-          </p>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = stock.map(item => `
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHTML(item.name)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">
-              Saldo: <strong>${item.qty} ${escapeHTML(item.unit || 'UN')}</strong> • Custo: <strong>${formatBRL(item.unitCost)}</strong>
-              ${item.lastInvoiceNumber ? ` • NF ${escapeHTML(item.lastInvoiceNumber)}` : ''}
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <span class="text-[10px] text-slate-400 block">Venda</span>
-            <strong class="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${formatBRL(item.sellPrice)}</strong>
-          </div>
-        </div>
-      `).join('');
+      if (!q) return stock;
+      return stock.filter(it =>
+        (it.name || '').toLowerCase().includes(q) ||
+        (it.code || '').toLowerCase().includes(q) ||
+        (it.lastInvoiceNumber || '').toLowerCase().includes(q)
+      );
     }
 
-    function renderArchivedInvoices() {
-      const listEl = document.getElementById('archivedInvoicesList');
-      const countEl = document.getElementById('archivedInvoicesCount');
-      const query = (document.getElementById('invoiceSearchInput')?.value || '').trim().toLowerCase();
-      const invoices = getArchivedInvoices();
+    function toggleStockSelection(id, checked) {
+      if (checked) selectedStockIds.add(id);
+      else selectedStockIds.delete(id);
+      updateStockBulkBar();
+    }
 
-      if (countEl) countEl.textContent = `${invoices.length} nota(s)`;
-      if (!listEl) return;
+    function toggleSelectAllStock(checked) {
+      const filtered = getFilteredStock();
+      if (checked) {
+        filtered.forEach(it => selectedStockIds.add(it.id));
+      } else {
+        filtered.forEach(it => selectedStockIds.delete(it.id));
+      }
+      renderStockCatalog();
+    }
 
-      if (invoices.length === 0) {
+    function updateStockBulkBar() {
+      const bar = document.getElementById('stockBulkBar');
+      const countEl = document.getElementById('stockSelectedCount');
+      const delBtn = document.getElementById('deleteSelectedStockBtn');
+      const allCb = document.getElementById('selectAllStockCheckbox');
+      const filtered = getFilteredStock();
+
+      if (filtered.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const visibleSelectedCount = filtered.filter(it => selectedStockIds.has(it.id)).length;
+      countEl.textContent = selectedStockIds.size;
+      delBtn.disabled = selectedStockIds.size === 0;
+      allCb.checked = visibleSelectedCount > 0 && visibleSelectedCount === filtered.length;
+    }
+
+    function deleteStockItem(id) {
+      const stock = getStockCatalog().filter(it => it.id !== id);
+      selectedStockIds.delete(id);
+      saveStockCatalog(stock);
+      renderStockCatalog();
+      populateQuoteCatalogSelect();
+      showToast('Item excluído do catálogo.');
+    }
+
+    function deleteSelectedStockItems() {
+      if (selectedStockIds.size === 0) return;
+      const count = selectedStockIds.size;
+      const stock = getStockCatalog().filter(it => !selectedStockIds.has(it.id));
+      selectedStockIds.clear();
+      saveStockCatalog(stock);
+      renderStockCatalog();
+      populateQuoteCatalogSelect();
+      showToast(`${count} item(ns) excluído(s) do catálogo.`);
+    }
+
+    function renderStockCatalog() {
+      const listEl = document.getElementById('stockCatalogList');
+      const badgeEl = document.getElementById('stockCountBadge');
+      const allStock = getStockCatalog();
+      const filtered = getFilteredStock();
+
+      badgeEl.textContent = `${allStock.length} item(ns)`;
+      updateStockBulkBar();
+
+      if (filtered.length === 0) {
         listEl.innerHTML = `
-          <p class="text-xs text-slate-400 py-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            Nenhuma nota arquivada ainda. Ao dar entrada em uma nota, ela fica salva aqui pelo número.
-          </p>
+          <div class="p-4 text-center text-xs text-slate-400 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            Nenhum produto encontrado no catálogo.
+          </div>
         `;
         return;
       }
 
-      const filtered = query
-        ? invoices.filter(inv =>
-            String(inv.number || '').toLowerCase().includes(query) ||
-            String(inv.supplier || '').toLowerCase().includes(query) ||
-            String(inv.accessKey || '').includes(query)
-          )
-        : invoices;
-
-      const shouldExpandByDefault = query.length > 0;
-
-      listEl.innerHTML = filtered.map(inv => {
-        const itemsRows = (inv.items || []).map(it => `
-          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-200/70 dark:border-slate-700/70 last:border-b-0 text-[11px]">
-            <div class="min-w-0 flex-1">
-              <strong class="text-slate-800 dark:text-slate-100 block truncate">${escapeHTML(it.name)}</strong>
-              <span class="text-slate-400">${it.qty} ${escapeHTML(it.unit || 'un.')} • Custo unit.: <strong class="text-slate-700 dark:text-slate-200">${formatBRL(it.unitCost)}</strong></span>
+      listEl.innerHTML = filtered.map((item) => {
+        const isChecked = selectedStockIds.has(item.id);
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border ${isChecked ? 'border-blue-500' : 'border-slate-200 dark:border-slate-700'} flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleStockSelection('${escapeHTML(item.id)}', this.checked)" class="mt-1 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+              <div class="min-w-0 flex-1">
+                <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHTML(item.name)}</div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                  Saldo: <strong>${item.qty} ${escapeHTML(item.unit || 'UN')}</strong> • Custo: <strong>${formatBRL(item.unitCost)}</strong>
+                  ${item.lastInvoiceNumber ? ` • NF ${escapeHTML(item.lastInvoiceNumber)}` : ''}
+                </div>
+              </div>
             </div>
-            <div class="text-right shrink-0">
-              <span class="text-[10px] text-slate-400 block">Custo Total</span>
-              <strong class="text-indigo-600 dark:text-indigo-400 font-bold">${formatBRL(it.totalCost)}</strong>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <div class="text-right mr-1">
+                <span class="text-[10px] text-slate-400 block">Venda</span>
+                <strong class="text-xs sm:text-sm font-extrabold text-emerald-600 dark:text-emerald-400">${formatBRL(item.sellPrice)}</strong>
+              </div>
+              <button type="button" onclick="openEditItemModal('stock', '${escapeHTML(item.id)}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-bold text-amber-700 dark:text-amber-300 cursor-pointer">
+                Editar
+              </button>
+              <button type="button" onclick="showStockItemDetail('${escapeHTML(item.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-[11px] font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+                Detalhes
+              </button>
+              <button type="button" onclick="addCatalogItemToQuoteById('${escapeHTML(item.id)}', 1)" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-[11px] font-bold text-white cursor-pointer">
+                + Orçamento
+              </button>
+              <button type="button" onclick="deleteStockItem('${escapeHTML(item.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-[11px] font-bold text-rose-600 dark:text-rose-400 cursor-pointer">
+                Excluir
+              </button>
             </div>
           </div>
-        `).join('');
-
-        return `
-          <details ${shouldExpandByDefault ? 'open' : ''} class="group rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-400/60 dark:hover:border-indigo-500/50 transition">
-            <summary class="cursor-pointer list-none p-3 flex items-center justify-between gap-3 select-none">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Nota Nº ${escapeHTML(inv.number)}</span>
-                  <span class="text-[10px] text-slate-400">Série ${escapeHTML(inv.serie || '1')} • ${escapeHTML(inv.date || '')}</span>
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-open:hidden">Clique para expandir</span>
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 hidden group-open:inline">Clique para recolher</span>
-                </div>
-                <p class="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">${escapeHTML(inv.supplier || 'Fornecedor')} (${(inv.items || []).length} item(ns))</p>
-              </div>
-              <div class="flex items-center gap-2.5 shrink-0">
-                <div class="text-right">
-                  <span class="text-[10px] text-slate-400 block">Total Custo</span>
-                  <strong class="text-xs font-extrabold text-slate-900 dark:text-white">${formatBRL(inv.totalCost)}</strong>
-                </div>
-                <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-              </div>
-            </summary>
-            <div class="px-3 pb-3 pt-2 border-t border-slate-200 dark:border-slate-700">
-              ${itemsRows}
-            </div>
-          </details>
         `;
       }).join('');
     }
 
     // =========================================================================
-    // HISTÓRICO DE CÁLCULOS & BACKUP JSON
+    // NOTAS FISCAIS ARQUIVADAS: EXPANDIR, IMPOSTOS, SELEÇÃO MÚLTIPLA E EXCLUSÃO
     // =========================================================================
-    function getHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
-      } catch (e) {
-        return [];
+    function getFilteredInvoices() {
+      const q = (document.getElementById('invoiceSearchInput')?.value || '').trim().toLowerCase();
+      const invoices = getArchivedInvoices();
+      if (!q) return invoices;
+      return invoices.filter(inv =>
+        (inv.number || '').toLowerCase().includes(q) ||
+        (inv.supplier || '').toLowerCase().includes(q) ||
+        (inv.items || []).some(it => (it.name || '').toLowerCase().includes(q))
+      );
+    }
+
+    function toggleInvoiceExpand(invId) {
+      expandedInvoices[invId] = !expandedInvoices[invId];
+      renderArchivedInvoices();
+    }
+
+    function toggleInvoiceSelection(invId, checked) {
+      if (checked) selectedInvoiceIds.add(invId);
+      else selectedInvoiceIds.delete(invId);
+      updateInvoiceBulkBar();
+    }
+
+    function toggleSelectAllInvoices(checked) {
+      const filtered = getFilteredInvoices();
+      if (checked) {
+        filtered.forEach(inv => selectedInvoiceIds.add(inv.id));
+      } else {
+        filtered.forEach(inv => selectedInvoiceIds.delete(inv.id));
       }
+      renderArchivedInvoices();
     }
 
-    function saveCalcToHistory(category) {
-      const data = category === 'Serviços TI' ? calcTi() : calcProd();
-      const history = getHistory();
-      history.unshift({
-        id: `hist_${Date.now()}`,
-        category,
-        title: data.title,
-        cost: category === 'Serviços TI' ? data.baseCost : data.totalCost,
-        sellPrice: data.sellPrice,
-        date: new Date().toLocaleString('pt-BR')
+    function updateInvoiceBulkBar() {
+      const bar = document.getElementById('invoiceBulkBar');
+      const countEl = document.getElementById('invoiceSelectedCount');
+      const delBtn = document.getElementById('deleteSelectedInvoicesBtn');
+      const allCb = document.getElementById('selectAllInvoicesCheckbox');
+      const filtered = getFilteredInvoices();
+
+      if (filtered.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const visibleSelectedCount = filtered.filter(inv => selectedInvoiceIds.has(inv.id)).length;
+      countEl.textContent = selectedInvoiceIds.size;
+      delBtn.disabled = selectedInvoiceIds.size === 0;
+      allCb.checked = visibleSelectedCount > 0 && visibleSelectedCount === filtered.length;
+    }
+
+    function deleteArchivedInvoice(invId) {
+      const invoices = getArchivedInvoices().filter(inv => inv.id !== invId);
+      selectedInvoiceIds.delete(invId);
+      saveArchivedInvoices(invoices);
+      renderArchivedInvoices();
+      showToast('Nota fiscal excluída.');
+    }
+
+    function deleteSelectedInvoices() {
+      if (selectedInvoiceIds.size === 0) return;
+      const count = selectedInvoiceIds.size;
+      const invoices = getArchivedInvoices().filter(inv => !selectedInvoiceIds.has(inv.id));
+      selectedInvoiceIds.clear();
+      saveArchivedInvoices(invoices);
+      renderArchivedInvoices();
+      showToast(`${count} nota(s) fiscal(is) excluída(s).`);
+    }
+
+    function deleteItemInsideArchivedInvoice(invId, itemIdx) {
+      const invoices = getArchivedInvoices();
+      const inv = invoices.find(i => i.id === invId);
+      if (!inv || !Array.isArray(inv.items)) return;
+
+      inv.items.splice(itemIdx, 1);
+      inv.totalCost = inv.items.reduce((acc, it) => acc + (Number(it.totalCost) || (Number(it.qty) * Number(it.unitCost))), 0);
+
+      if (inv.items.length === 0) {
+        const remaining = invoices.filter(i => i.id !== invId);
+        selectedInvoiceIds.delete(invId);
+        saveArchivedInvoices(remaining);
+        showToast('Último item removido e nota vazia excluída.');
+      } else {
+        saveArchivedInvoices(invoices);
+        showToast('Item removido da nota.');
+      }
+      renderArchivedInvoices();
+    }
+
+    function renderArchivedInvoices() {
+      const listEl = document.getElementById('archivedInvoicesList');
+      const badgeEl = document.getElementById('invoiceCountBadge');
+      const q = (document.getElementById('invoiceSearchInput')?.value || '').trim();
+      const allInvoices = getArchivedInvoices();
+      const filtered = getFilteredInvoices();
+
+      badgeEl.textContent = `${allInvoices.length} nota(s)`;
+      updateInvoiceBulkBar();
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-400 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            Nenhuma nota fiscal registrada ainda.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((inv) => {
+        const isOpen = q.length > 0 ? true : !!expandedInvoices[inv.id];
+        const isChecked = selectedInvoiceIds.has(inv.id);
+        const itemsRows = (inv.items || []).map((it, idx) => `
+          <div class="py-2.5 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(it.name)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                ${it.qty} ${escapeHTML(it.unit || 'UN')} • Custo unit.: <strong>${formatBRL(it.unitCost)}</strong>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Custo Total</span>
+                <strong class="text-xs font-extrabold text-blue-600 dark:text-blue-400">${formatBRL(it.totalCost)}</strong>
+              </div>
+              <button type="button" onclick="showInvoiceItemDetail('${escapeHTML(inv.id)}', ${idx})" class="px-2 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold cursor-pointer">
+                Detalhes
+              </button>
+              <button type="button" onclick="deleteItemInsideArchivedInvoice('${escapeHTML(inv.id)}', ${idx})" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-bold cursor-pointer">
+                Excluir
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border ${isChecked ? 'border-blue-500' : 'border-slate-200 dark:border-slate-700'}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleInvoiceSelection('${escapeHTML(inv.id)}', this.checked)" class="mt-1 w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0" />
+                <div onclick="toggleInvoiceExpand('${escapeHTML(inv.id)}')" class="min-w-0 flex-1 cursor-pointer select-none">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-blue-400">Nota Nº ${escapeHTML(inv.number)}</span>
+                    <span class="text-[11px] text-slate-400">Série ${escapeHTML(inv.series || '1')} • ${escapeHTML(inv.date)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                      ${isOpen ? '▲ Recolher' : '▼ Expandir'}
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    ${escapeHTML(inv.supplier)} (${(inv.items || []).length} item(ns))
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <div class="text-right mr-1">
+                  <span class="text-[10px] text-slate-400 block">Total Custo</span>
+                  <strong class="text-xs sm:text-sm font-extrabold">${formatBRL(inv.totalCost)}</strong>
+                </div>
+                <button type="button" onclick="showInvoiceDetail('${escapeHTML(inv.id)}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 cursor-pointer">
+                  Impostos da Nota
+                </button>
+                <button type="button" onclick="deleteArchivedInvoice('${escapeHTML(inv.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-[11px] font-bold text-rose-600 dark:text-rose-400 cursor-pointer">
+                  Excluir Nota
+                </button>
+              </div>
+            </div>
+
+            ${isOpen ? `<div class="mt-2.5 pl-6">${itemsRows}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MODAIS DE DETALHES (ITEM E NOTA) & EDIÇÃO DE ITEM
+    // =========================================================================
+    function openDetailModal(title, html) {
+      document.getElementById('detailModalTitle').textContent = title;
+      document.getElementById('detailModalBody').innerHTML = html;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function renderItemDetailHtml(item) {
+      return `
+        <div class="space-y-3">
+          <div>
+            <span class="text-[11px] text-slate-400 block">Produto</span>
+            <strong class="text-sm font-extrabold">${escapeHTML(item.name)}</strong>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+              <span class="text-[10px] text-slate-400 block">Código</span>
+              <strong>${escapeHTML(item.code || '-')}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+              <span class="text-[10px] text-slate-400 block">NCM</span>
+              <strong>${escapeHTML(item.ncm || '-')}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+              <span class="text-[10px] text-slate-400 block">CFOP</span>
+              <strong>${escapeHTML(item.cfop || '-')}</strong>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+              <span class="text-[10px] text-slate-400 block">Quantidade</span>
+              <strong>${item.qty} ${escapeHTML(item.unit || 'UN')}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+              <span class="text-[10px] text-slate-400 block">Custo Unitário</span>
+              <strong>${formatBRL(item.unitCost)}</strong>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800">
+              <span class="text-[10px] text-slate-400 block">Venda Unitária</span>
+              <strong class="text-emerald-600 dark:text-emerald-400">${formatBRL(item.sellPrice || 0)}</strong>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1.5">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Tributos &amp; Acréscimos do Item</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <div>ICMS: <strong>${formatBRL(item.vICMS || 0)}</strong></div>
+              <div>ICMS ST: <strong>${formatBRL(item.vST || 0)}</strong></div>
+              <div>IPI: <strong>${formatBRL(item.vIPI || 0)}</strong></div>
+              <div>PIS: <strong>${formatBRL(item.vPIS || 0)}</strong></div>
+              <div>COFINS: <strong>${formatBRL(item.vCOFINS || 0)}</strong></div>
+              <div>Frete: <strong>${formatBRL(item.vFrete || 0)}</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function showDraftItemDetail(idx) {
+      const it = draftItems[idx];
+      if (!it) return;
+      openDetailModal('Ficha do Item (Conferência)', renderItemDetailHtml(it));
+    }
+
+    function showStockItemDetail(id) {
+      const it = getStockCatalog().find(s => s.id === id);
+      if (!it) return;
+      openDetailModal('Ficha Completa do Produto', renderItemDetailHtml(it));
+    }
+
+    function showInvoiceItemDetail(invId, itemIdx) {
+      const inv = getArchivedInvoices().find(i => i.id === invId);
+      const it = inv?.items?.[itemIdx];
+      if (!it) return;
+      openDetailModal(`Item da Nota Nº ${inv.number}`, renderItemDetailHtml(it));
+    }
+
+    function showInvoiceDetail(invId) {
+      const inv = getArchivedInvoices().find(i => i.id === invId);
+      if (!inv) return;
+      const f = inv.fiscal || {};
+      const sumIcms = f.vICMS ?? (inv.items || []).reduce((a, b) => a + (b.vICMS || 0), 0);
+      const sumSt = f.vST ?? (inv.items || []).reduce((a, b) => a + (b.vST || 0), 0);
+      const sumIpi = f.vIPI ?? (inv.items || []).reduce((a, b) => a + (b.vIPI || 0), 0);
+      const sumPis = f.vPIS ?? (inv.items || []).reduce((a, b) => a + (b.vPIS || 0), 0);
+      const sumCofins = f.vCOFINS ?? (inv.items || []).reduce((a, b) => a + (b.vCOFINS || 0), 0);
+      const sumFrete = f.vFrete ?? (inv.items || []).reduce((a, b) => a + (b.vFrete || 0), 0);
+
+      openDetailModal(`Impostos & Resumo • NF-e Nº ${inv.number}`, `
+        <div class="space-y-3">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 space-y-1">
+            <div><span class="text-slate-400">Emitente:</span> <strong>${escapeHTML(inv.supplier)}</strong></div>
+            <div><span class="text-slate-400">Data Entrada:</span> <strong>${escapeHTML(inv.date)}</strong></div>
+            <div class="break-all"><span class="text-slate-400">Chave:</span> <span class="font-mono text-[11px]">${escapeHTML(inv.accessKey || 'Não informada')}</span></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="text-[10px] text-slate-400 block">ICMS</span><strong>${formatBRL(sumIcms)}</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="text-[10px] text-slate-400 block">ICMS ST</span><strong>${formatBRL(sumSt)}</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="text-[10px] text-slate-400 block">IPI</span><strong>${formatBRL(sumIpi)}</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="text-[10px] text-slate-400 block">PIS / COFINS</span><strong>${formatBRL(sumPis + sumCofins)}</strong></div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="text-[10px] text-slate-400 block">Frete</span><strong>${formatBRL(sumFrete)}</strong></div>
+            <div class="p-2.5 rounded-xl bg-blue-600 text-white"><span class="text-[10px] opacity-85 block">Total NF-e</span><strong>${formatBRL(f.vNF || inv.totalCost)}</strong></div>
+          </div>
+          ${(f.vIBS || f.vCBS || f.vIS) ? `
+            <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/30 grid grid-cols-3 gap-2 text-xs">
+              <div>IBS: <strong>${formatBRL(f.vIBS || 0)}</strong></div>
+              <div>CBS: <strong>${formatBRL(f.vCBS || 0)}</strong></div>
+              <div>IS: <strong>${formatBRL(f.vIS || 0)}</strong></div>
+            </div>
+          ` : ''}
+        </div>
+      `);
+    }
+
+    function openEditItemModal(source, targetId) {
+      let item = null;
+      if (source === 'draft') {
+        item = draftItems[Number(targetId)];
+      } else {
+        item = getStockCatalog().find(s => s.id === targetId);
+      }
+      if (!item) return;
+
+      const markupPct = Math.max(0, Number(document.getElementById('nfeDefaultMarkup')?.value) || 0);
+      const defaultSell = item.sellPrice != null
+        ? item.sellPrice
+        : (item.customSellPrice != null ? item.customSellPrice : item.unitCost * (1 + markupPct / 100));
+
+      document.getElementById('editItemSource').value = source;
+      document.getElementById('editItemTargetId').value = String(targetId);
+      document.getElementById('editItemName').value = item.name || '';
+      document.getElementById('editItemCode').value = item.code || '';
+      document.getElementById('editItemNcm').value = item.ncm || '';
+      document.getElementById('editItemCfop').value = item.cfop || '';
+      document.getElementById('editItemUnit').value = item.unit || 'UN';
+      document.getElementById('editItemQty').value = item.qty || 1;
+      document.getElementById('editItemUnitCost').value = Number(item.unitCost || 0).toFixed(2);
+      document.getElementById('editItemSellPrice').value = Number(defaultSell || 0).toFixed(2);
+
+      document.getElementById('editItemModal').classList.remove('hidden');
+    }
+
+    function closeEditItemModal() {
+      document.getElementById('editItemModal').classList.add('hidden');
+    }
+
+    function saveEditedItem() {
+      const source = document.getElementById('editItemSource').value;
+      const targetId = document.getElementById('editItemTargetId').value;
+      const name = document.getElementById('editItemName').value.trim();
+      if (!name) {
+        showToast('A descrição do item não pode ficar vazia.');
+        return;
+      }
+
+      const code = document.getElementById('editItemCode').value.trim();
+      const ncm = document.getElementById('editItemNcm').value.trim();
+      const cfop = document.getElementById('editItemCfop').value.trim();
+      const unit = document.getElementById('editItemUnit').value.trim() || 'UN';
+      const qty = Math.max(0.01, Number(document.getElementById('editItemQty').value) || 1);
+      const unitCost = Math.max(0, Number(document.getElementById('editItemUnitCost').value) || 0);
+      const sellPrice = Math.max(0, Number(document.getElementById('editItemSellPrice').value) || 0);
+
+      if (source === 'draft') {
+        const idx = Number(targetId);
+        if (draftItems[idx]) {
+          draftItems[idx] = {
+            ...draftItems[idx],
+            name,
+            code,
+            ncm,
+            cfop,
+            unit,
+            qty,
+            unitCost,
+            totalCost: qty * unitCost,
+            customSellPrice: sellPrice
+          };
+          renderDraftItems();
+        }
+      } else {
+        const stock = getStockCatalog();
+        const idx = stock.findIndex(s => s.id === targetId);
+        if (idx >= 0) {
+          stock[idx] = {
+            ...stock[idx],
+            name,
+            code,
+            ncm,
+            cfop,
+            unit,
+            qty,
+            unitCost,
+            totalCost: qty * unitCost,
+            sellPrice
+          };
+          saveStockCatalog(stock);
+          renderStockCatalog();
+          populateQuoteCatalogSelect();
+        }
+      }
+
+      closeEditItemModal();
+      showToast('Item atualizado com sucesso!');
+    }
+
+    // =========================================================================
+    // ABA 3: ORÇAMENTO, LUCRO & PARCELAMENTO NU EMPRESAS / PDF
+    // =========================================================================
+    function populateQuoteCatalogSelect() {
+      const sel = document.getElementById('quoteCatalogSelect');
+      if (!sel) return;
+      const stock = getStockCatalog();
+      if (stock.length === 0) {
+        sel.innerHTML = '<option value="">Nenhum item no catálogo ainda</option>';
+        return;
+      }
+      sel.innerHTML = stock.map(it =>
+        `<option value="${escapeHTML(it.id)}">${escapeHTML(it.name)} (Custo: ${formatBRL(it.unitCost)})</option>`
+      ).join('');
+    }
+
+    function addSelectedCatalogToQuote() {
+      const id = document.getElementById('quoteCatalogSelect').value;
+      const qty = Math.max(1, Math.floor(Number(document.getElementById('quoteSelectQty').value) || 1));
+      if (!id) {
+        showToast('Selecione um item do catálogo primeiro.');
+        return;
+      }
+      addCatalogItemToQuoteById(id, qty);
+    }
+
+    function addCatalogItemToQuoteById(id, qty) {
+      const stock = getStockCatalog();
+      const item = stock.find(s => s.id === id);
+      if (!item) return;
+
+      const existing = quoteCart.find(q => q.id === id);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        quoteCart.push({
+          id: item.id,
+          name: item.name,
+          unit: item.unit || 'UN',
+          qty,
+          unitCost: Number(item.unitCost) || 0
+        });
+      }
+
+      renderQuoteCart();
+      renderQuoteSummary();
+      showToast(`"${item.name}" incluído no orçamento!`);
+    }
+
+    function updateQuoteItemQty(idx, delta) {
+      if (!quoteCart[idx]) return;
+      quoteCart[idx].qty = Math.max(1, quoteCart[idx].qty + delta);
+      renderQuoteCart();
+      renderQuoteSummary();
+    }
+
+    function removeQuoteItem(idx) {
+      quoteCart.splice(idx, 1);
+      renderQuoteCart();
+      renderQuoteSummary();
+    }
+
+    function clearQuoteCart() {
+      quoteCart = [];
+      renderQuoteCart();
+      renderQuoteSummary();
+    }
+
+    function setQuoteProfitMode(mode) {
+      quoteProfitMode = mode;
+      const btnM = document.getElementById('btnQuoteMarkup');
+      const btnR = document.getElementById('btnQuoteMargin');
+      const lbl = document.getElementById('quoteProfitInputLabel');
+      const badge = document.getElementById('quoteProfitModeBadge');
+
+      if (mode === 'markup') {
+        btnM.className = 'p-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 border-blue-600 text-white';
+        btnR.className = 'p-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+        lbl.textContent = 'Markup sobre Custo (%)';
+        badge.textContent = 'Modo: Markup';
+      } else {
+        btnR.className = 'p-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-blue-600 border-blue-600 text-white';
+        btnM.className = 'p-2.5 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300';
+        lbl.textContent = 'Margem Real sobre Venda (%)';
+        badge.textContent = 'Modo: Margem Real';
+      }
+      renderQuoteCart();
+      renderQuoteSummary();
+    }
+
+    function setNubankChannel(channel) {
+      nubankChannel = channel;
+      const btnTap = document.getElementById('btnChannelTap');
+      const btnLink = document.getElementById('btnChannelLink');
+      if (channel === 'tap') {
+        btnTap.className = 'p-2.5 rounded-xl text-xs font-bold transition cursor-pointer bg-purple-600 text-white';
+        btnLink.className = 'p-2.5 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      } else {
+        btnLink.className = 'p-2.5 rounded-xl text-xs font-bold transition cursor-pointer bg-purple-600 text-white';
+        btnTap.className = 'p-2.5 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      }
+      populateNubankPlans();
+    }
+
+    function populateNubankPlans() {
+      const sel = document.getElementById('nubankPlanSelect');
+      if (!sel) return;
+      const plans = NUBANK_RATES[nubankChannel] || [];
+      sel.innerHTML = plans.map(p => `<option value="${p.id}">${escapeHTML(p.label)}</option>`).join('');
+      onNubankPlanChange();
+    }
+
+    function onNubankPlanChange() {
+      const sel = document.getElementById('nubankPlanSelect');
+      const plans = NUBANK_RATES[nubankChannel] || [];
+      const plan = plans.find(p => p.id === sel.value) || plans[0];
+      if (plan) {
+        document.getElementById('nubankCustomRate').value = plan.rate.toFixed(2);
+      }
+      renderQuoteSummary();
+    }
+
+    function computeQuoteTotals() {
+      const profitPct = Math.max(0, Number(document.getElementById('quoteProfitPercent')?.value) || 0);
+      const passFee = !!document.getElementById('passFeeToClient')?.checked;
+      const feePct = Math.max(0, Math.min(90, Number(document.getElementById('nubankCustomRate')?.value) || 0));
+
+      const plans = NUBANK_RATES[nubankChannel] || [];
+      const planId = document.getElementById('nubankPlanSelect')?.value;
+      const selectedPlan = plans.find(p => p.id === planId) || plans[0] || { installments: 1, label: 'À vista' };
+
+      const computedItems = quoteCart.map(it => {
+        const lineCost = (Number(it.unitCost) || 0) * (Number(it.qty) || 1);
+        let lineSellBase = lineCost;
+        if (quoteProfitMode === 'markup') {
+          lineSellBase = lineCost * (1 + profitPct / 100);
+        } else {
+          const denom = 1 - Math.min(95, profitPct) / 100;
+          lineSellBase = denom > 0.05 ? lineCost / denom : lineCost;
+        }
+        return { ...it, lineCost, lineSellBase };
       });
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
-      renderHistory();
-      showToast(`Salvo no histórico (${category}).`);
+
+      const totalCost = computedItems.reduce((acc, it) => acc + it.lineCost, 0);
+      const baseSellTotal = computedItems.reduce((acc, it) => acc + it.lineSellBase, 0);
+
+      let finalClientTotal = baseSellTotal;
+      let feeValue = 0;
+
+      if (passFee && feePct > 0) {
+        const factor = 1 - feePct / 100;
+        finalClientTotal = factor > 0.05 ? baseSellTotal / factor : baseSellTotal;
+        feeValue = finalClientTotal - baseSellTotal;
+      } else {
+        finalClientTotal = baseSellTotal;
+        feeValue = finalClientTotal * (feePct / 100);
+      }
+
+      const netReceived = finalClientTotal - feeValue;
+      const netProfit = netReceived - totalCost;
+      const installments = selectedPlan.installments || 1;
+      const installmentValue = installments > 0 ? finalClientTotal / installments : finalClientTotal;
+
+      return {
+        computedItems,
+        totalCost,
+        baseSellTotal,
+        finalClientTotal,
+        feeValue,
+        netProfit,
+        installments,
+        installmentValue,
+        planLabel: selectedPlan.label
+      };
     }
 
+    function renderQuoteCart() {
+      const listEl = document.getElementById('quoteItemsList');
+      if (!listEl) return;
+      const summary = computeQuoteTotals();
+
+      if (summary.computedItems.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 text-center text-xs text-slate-400 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            Nenhum item no orçamento ainda. Selecione um produto acima para começar.
+          </div>
+        `;
+        return;
+      }
+
+      const factor = summary.baseSellTotal > 0 ? summary.finalClientTotal / summary.baseSellTotal : 1;
+
+      listEl.innerHTML = summary.computedItems.map((it, idx) => {
+        const finalLine = it.lineSellBase * factor;
+        const finalUnit = it.qty > 0 ? finalLine / it.qty : 0;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">${escapeHTML(it.name)}</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                Custo unit.: ${formatBRL(it.unitCost)} • Unit. final: <strong class="text-blue-600 dark:text-blue-400">${formatBRL(finalUnit)}</strong> • Subtotal: <strong class="text-slate-900 dark:text-white">${formatBRL(finalLine)}</strong>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <button type="button" onclick="updateQuoteItemQty(${idx}, -1)" class="px-2.5 py-1 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">-</button>
+                <span class="px-2 text-xs font-bold">${it.qty}</span>
+                <button type="button" onclick="updateQuoteItemQty(${idx}, 1)" class="px-2.5 py-1 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">+</button>
+              </div>
+              <button type="button" onclick="removeQuoteItem(${idx})" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer">
+                Remover
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQuoteSummary() {
+      const summary = computeQuoteTotals();
+      document.getElementById('qSummaryCost').textContent = formatBRL(summary.totalCost);
+      document.getElementById('qSummaryProfit').textContent = formatBRL(summary.netProfit);
+      document.getElementById('qSummaryFee').textContent = formatBRL(summary.feeValue);
+      document.getElementById('qSummaryTotal').textContent = formatBRL(summary.finalClientTotal);
+      document.getElementById('qSummaryInstallment').textContent =
+        summary.installments > 1 ? `${summary.installments}x de ${formatBRL(summary.installmentValue)}` : 'À vista';
+      renderQuoteCart();
+    }
+
+    function printQuotePdf() {
+      const summary = computeQuoteTotals();
+      if (summary.computedItems.length === 0) {
+        showToast('Adicione itens ao orçamento antes de gerar o PDF.');
+        return;
+      }
+
+      const clientName = document.getElementById('quoteClientName').value.trim() || 'Cliente';
+      const clientNote = document.getElementById('quoteClientNote').value.trim();
+      const factor = summary.baseSellTotal > 0 ? summary.finalClientTotal / summary.baseSellTotal : 1;
+
+      const sheet = document.getElementById('printQuoteSheet');
+      sheet.innerHTML = `
+        <div class="flex items-start justify-between border-b border-slate-300 pb-4">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900">Info Print SolutionX</h1>
+            <p class="text-xs text-slate-500">Proposta Comercial &amp; Orçamento</p>
+          </div>
+          <div class="text-right text-xs text-slate-600">
+            <div><strong>Data:</strong> ${new Date().toLocaleDateString('pt-BR')}</div>
+            <div><strong>Pagamento:</strong> ${escapeHTML(summary.planLabel)}</div>
+          </div>
+        </div>
+        <div class="text-xs space-y-1">
+          <div><strong>Cliente:</strong> ${escapeHTML(clientName)}</div>
+          ${clientNote ? `<div><strong>Obs.:</strong> ${escapeHTML(clientNote)}</div>` : ''}
+        </div>
+        <table class="w-full text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-300 text-left">
+              <th class="py-2">Descrição</th>
+              <th class="py-2 text-center">Qtd</th>
+              <th class="py-2 text-right">Unitário</th>
+              <th class="py-2 text-right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${summary.computedItems.map(it => {
+              const line = it.lineSellBase * factor;
+              const unit = it.qty > 0 ? line / it.qty : 0;
+              return `
+                <tr class="border-b border-slate-200">
+                  <td class="py-2 font-medium">${escapeHTML(it.name)}</td>
+                  <td class="py-2 text-center">${it.qty} ${escapeHTML(it.unit)}</td>
+                  <td class="py-2 text-right">${formatBRL(unit)}</td>
+                  <td class="py-2 text-right font-bold">${formatBRL(line)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+        <div class="flex justify-end pt-2">
+          <div class="text-right space-y-1">
+            <div class="text-base font-extrabold">Total: ${formatBRL(summary.finalClientTotal)}</div>
+            ${summary.installments > 1 ? `<div class="text-xs text-slate-600">ou ${summary.installments}x de ${formatBRL(summary.installmentValue)}</div>` : ''}
+          </div>
+        </div>
+      `;
+      sheet.classList.remove('hidden');
+      window.print();
+    }
+
+    function copyQuoteTextSummary() {
+      const summary = computeQuoteTotals();
+      if (summary.computedItems.length === 0) {
+        showToast('Nenhum item no orçamento para copiar.');
+        return;
+      }
+      const clientName = document.getElementById('quoteClientName').value.trim() || 'Cliente';
+      const factor = summary.baseSellTotal > 0 ? summary.finalClientTotal / summary.baseSellTotal : 1;
+      const lines = summary.computedItems.map(it => {
+        const line = it.lineSellBase * factor;
+        return `• ${it.qty}x ${it.name}: ${formatBRL(line)}`;
+      });
+      const text = [
+        `*Orçamento - Info Print SolutionX*`,
+        `Cliente: ${clientName}`,
+        ...lines,
+        `Total: *${formatBRL(summary.finalClientTotal)}* (${summary.installments > 1 ? `${summary.installments}x de ${formatBRL(summary.installmentValue)}` : 'À vista'})`
+      ].join('\n');
+      copyTextToClipboard(text, 'Resumo do orçamento copiado!');
+    }
+
+    // =========================================================================
+    // ABA 4: HISTÓRICO & BACKUP
+    // =========================================================================
     function deleteHistoryItem(id) {
       const history = getHistory().filter(item => item.id !== id);
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+      saveHistory(history);
       renderHistory();
-    }
-
-    function clearAllHistory() {
-      localStorage.removeItem(STORAGE_KEYS.HISTORY);
-      renderHistory();
-      showToast('Histórico de cálculos limpo.');
+      showToast('Registro excluído do histórico.');
     }
 
     function renderHistory() {
@@ -1648,13 +2183,15 @@
       }
 
       listEl.innerHTML = history.map(item => `
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-extrabold text-slate-900 dark:text-white truncate">
-              [${escapeHTML(item.category)}] ${escapeHTML(item.title)}
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">${escapeHTML(item.category)}</span>
+              <span class="text-[11px] text-slate-400">${escapeHTML(item.date)}</span>
             </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate mt-1">${escapeHTML(item.title)}</div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400">
-              Custo: ${formatBRL(item.cost)} • Venda: <strong class="text-blue-600 dark:text-blue-400">${formatBRL(item.sellPrice)}</strong> • ${escapeHTML(item.date)}
+              Custo: <strong>${formatBRL(item.cost)}</strong> • Venda: <strong class="text-emerald-600 dark:text-emerald-400">${formatBRL(item.sellPrice)}</strong>
             </div>
           </div>
           <button type="button" onclick="deleteHistoryItem('${escapeHTML(item.id)}')" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline shrink-0 cursor-pointer">
@@ -1667,7 +2204,7 @@
     function exportBackupJson() {
       const payload = {
         app: 'Info Print SolutionX',
-        version: 'v1.9',
+        version: 'v2.5',
         exportedAt: new Date().toISOString(),
         history: getHistory(),
         stock: getStockCatalog(),
@@ -1677,55 +2214,50 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-infoprint-v1.9-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup-infoprint-v2.5-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Backup JSON exportado!');
+      showToast('Backup exportado com sucesso!');
     }
 
     function importBackupJson(event) {
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = function (e) {
         try {
-          const data = JSON.parse(e.target.result || '{}');
-          if (Array.isArray(data.history)) {
-            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(data.history));
-          }
-          if (Array.isArray(data.stock)) {
-            saveStockCatalog(data.stock);
-          }
-          if (Array.isArray(data.invoices)) {
-            saveArchivedInvoices(data.invoices);
-          }
-          renderHistory();
-          renderStockList();
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.history)) saveHistory(data.history);
+          if (Array.isArray(data.stock)) saveStockCatalog(data.stock);
+          if (Array.isArray(data.invoices)) saveArchivedInvoices(data.invoices);
+          renderStockCatalog();
           renderArchivedInvoices();
+          renderHistory();
+          populateQuoteCatalogSelect();
           showToast('Backup restaurado com sucesso!');
         } catch (err) {
           showToast('Arquivo de backup inválido.');
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
-      event.target.value = '';
     }
 
-    // =========================================================================
-    // INICIALIZAÇÃO AO CARREGAR A PÁGINA
-    // =========================================================================
+    // Inicialização
     window.addEventListener('DOMContentLoaded', () => {
-      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
-      applyTheme(savedTheme);
-      setProdProfitMode(prodProfitMode);
-      setPricingMode(nfePricingMode);
-      calcProd();
-      calcTi();
-      renderFiscalSummary();
-      renderNfeDraftItems();
-      renderStockList();
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('themeLabel').textContent = 'Modo Escuro';
+      }
+      calculateProduction();
+      populateNubankPlans();
+      populateQuoteCatalogSelect();
+      renderDraftItems();
+      renderStockCatalog();
       renderArchivedInvoices();
       renderHistory();
     });
