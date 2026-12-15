@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Info Print SolutionX • Precificação & NF-e (v1.7)</title>
+  <title>Info Print SolutionX • Precificação & NF-e (v1.9)</title>
   <!-- Carrega Tailwind CSS com configuração de dark mode por classe -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -70,7 +70,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v1.8</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 shrink-0">v1.9</span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Calculadora de Precificação, Estoque &amp; NF-e</p>
         </div>
@@ -506,7 +506,7 @@
     <!-- Rodapé com Versão do Sistema -->
     <footer class="mt-8 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
       <span>Info Print SolutionX • Gestão de Custos, Estoque &amp; NF-e</span>
-      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v1.8</span>
+      <span class="font-bold text-slate-600 dark:text-slate-300">Versão v1.9</span>
     </footer>
   </div>
 
@@ -1548,16 +1548,7 @@
           )
         : invoices;
 
-      if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <p class="text-xs text-slate-400 py-3 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            Nenhuma nota encontrada para "${escapeHTML(query)}".
-          </p>
-        `;
-        return;
-      }
-
-      const shouldExpandByDefault = query.length > 0 || filtered.length === 1;
+      const shouldExpandByDefault = query.length > 0;
 
       listEl.innerHTML = filtered.map(inv => {
         const itemsRows = (inv.items || []).map(it => `
@@ -1574,19 +1565,28 @@
         `).join('');
 
         return `
-          <details ${shouldExpandByDefault ? 'open' : ''} class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <summary class="cursor-pointer list-none flex items-center justify-between gap-2">
-              <div>
-                <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Nota Nº ${escapeHTML(inv.number)}</span>
-                <span class="text-[10px] text-slate-400 ml-1.5">Série ${escapeHTML(inv.serie || '1')} • ${escapeHTML(inv.date || '')}</span>
-                <p class="text-[11px] text-slate-600 dark:text-slate-300 truncate">${escapeHTML(inv.supplier || 'Fornecedor')} (${(inv.items || []).length} item(ns))</p>
+          <details ${shouldExpandByDefault ? 'open' : ''} class="group rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-indigo-400/60 dark:hover:border-indigo-500/50 transition">
+            <summary class="cursor-pointer list-none p-3 flex items-center justify-between gap-3 select-none">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Nota Nº ${escapeHTML(inv.number)}</span>
+                  <span class="text-[10px] text-slate-400">Série ${escapeHTML(inv.serie || '1')} • ${escapeHTML(inv.date || '')}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 group-open:hidden">Clique para expandir</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 hidden group-open:inline">Clique para recolher</span>
+                </div>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 truncate mt-0.5">${escapeHTML(inv.supplier || 'Fornecedor')} (${(inv.items || []).length} item(ns))</p>
               </div>
-              <div class="text-right shrink-0">
-                <span class="text-[10px] text-slate-400 block">Total Custo</span>
-                <strong class="text-xs font-extrabold text-slate-900 dark:text-white">${formatBRL(inv.totalCost)}</strong>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="text-right">
+                  <span class="text-[10px] text-slate-400 block">Total Custo</span>
+                  <strong class="text-xs font-extrabold text-slate-900 dark:text-white">${formatBRL(inv.totalCost)}</strong>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
               </div>
             </summary>
-            <div class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+            <div class="px-3 pb-3 pt-2 border-t border-slate-200 dark:border-slate-700">
               ${itemsRows}
             </div>
           </details>
@@ -1667,7 +1667,7 @@
     function exportBackupJson() {
       const payload = {
         app: 'Info Print SolutionX',
-        version: 'v1.8',
+        version: 'v1.9',
         exportedAt: new Date().toISOString(),
         history: getHistory(),
         stock: getStockCatalog(),
@@ -1677,7 +1677,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-infoprint-v1.8-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `backup-infoprint-v1.9-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
