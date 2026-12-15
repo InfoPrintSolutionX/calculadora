@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Calculadora de Custos — Info Print SolutionX</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -81,14 +84,17 @@
 
     <!-- Navegação por Abas -->
     <div class="max-w-lg mx-auto px-4 pb-3">
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-800/90 p-1 rounded-2xl">
-        <button id="tabProdBtn" type="button" onclick="switchTab('prod')" class="py-2.5 px-2 rounded-xl text-xs font-semibold transition-all bg-blue-600 text-white shadow">
+      <div class="grid grid-cols-4 gap-1 bg-slate-800/90 p-1 rounded-2xl">
+        <button id="tabProdBtn" type="button" onclick="switchTab('prod')" class="py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow">
           Produção
         </button>
-        <button id="tabTiBtn" type="button" onclick="switchTab('ti')" class="py-2.5 px-2 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:text-white">
+        <button id="tabTiBtn" type="button" onclick="switchTab('ti')" class="py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white">
           Serviços TI
         </button>
-        <button id="tabPwaBtn" type="button" onclick="switchTab('pwa')" class="py-2.5 px-2 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:text-white">
+        <button id="tabNfeBtn" type="button" onclick="switchTab('nfe')" class="py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white">
+          Catálogo/NF
+        </button>
+        <button id="tabPwaBtn" type="button" onclick="switchTab('pwa')" class="py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white">
           App & Backup
         </button>
       </div>
@@ -337,18 +343,24 @@
         </div>
 
         <!-- Botões de Ação -->
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="saveCurrentCalc('prod')" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 border border-slate-700">
-            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="saveCurrentCalc('prod')" class="py-3 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-slate-700">
+            <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
             </svg>
-            Salvar Cálculo
+            Salvar
           </button>
-          <button type="button" onclick="copyWhatsAppQuote('prod')" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button type="button" onclick="openPdfModal('prod')" class="py-3 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            Gerar PDF
+          </button>
+          <button type="button" onclick="copyWhatsAppQuote('prod')" class="py-3 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
             </svg>
-            Orçamento Zap
+            Zap Texto
           </button>
         </div>
       </div>
@@ -507,31 +519,469 @@
           <div class="col-span-2 bg-slate-800/80 p-3 rounded-xl flex items-center justify-between">
             <div>
               <span class="text-slate-400 block">Impostos Líquidos (DAS + CBS/IBS)</span>
-              <span id="resTiTaxDetail" class="text-[10px] text-slate-400 block mt-0.5">DAS R$ 0,00 • CBS/IBS R$ 0,00</span>
+              <span id="resTiTaxDetail" class="text-[10px] text-slate-400 block mt-0.5">DAS R$ 0 • CBS/IBS R$ 0</span>
             </div>
             <span id="resTiTaxTotal" class="font-bold text-sm text-cyan-300">R$ 0,00</span>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="saveCurrentCalc('ti')" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 border border-slate-700">
-            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="saveCurrentCalc('ti')" class="py-3 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 border border-slate-700">
+            <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
             </svg>
-            Salvar Cálculo
+            Salvar
           </button>
-          <button type="button" onclick="copyWhatsAppQuote('ti')" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <button type="button" onclick="openPdfModal('ti')" class="py-3 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            Gerar PDF
+          </button>
+          <button type="button" onclick="copyWhatsAppQuote('ti')" class="py-3 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
             </svg>
-            Orçamento Zap
+            Zap Texto
           </button>
         </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- ABA 3: APLICATIVO & BACKUP DE DADOS (SEM CÓDIGO EXPOSTO)  -->
+    <!-- ABA 3: ENTRADA DE NOTAS FISCAIS & GERENCIAMENTO ESTOQUE   -->
+    <!-- ========================================================= -->
+    <section id="sectionNfe" class="space-y-4 hidden">
+
+      <!-- Card 1: Leitor de Código de Barras / QR Code & XML -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Entrada de Nota Fiscal</h2>
+            <p class="text-[11px] text-slate-400">Escaneie o código de barras da nota ou importe o XML</p>
+          </div>
+          <button type="button" onclick="resetNfeForm()" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline px-2 py-1">Limpar</button>
+        </div>
+
+        <!-- Botões de Ação Rápida: Câmera, XML e Consulta SEFAZ -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btnToggleScanner" type="button" onclick="toggleBarcodeScanner()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-xs font-bold shadow-sm border border-blue-500/40 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10" />
+            </svg>
+            <span id="btnToggleScannerLabel">Ler Código / DANFE</span>
+          </button>
+
+          <label class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-[0.99] text-slate-100 text-xs font-bold border border-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Importar XML NF-e</span>
+            <input type="file" accept=".xml,text/xml" onchange="handleNfeXmlUpload(event)" class="hidden" />
+          </label>
+
+          <button type="button" onclick="copyKeyAndOpenSefaz()" class="py-2.5 px-3 rounded-xl bg-cyan-950/70 hover:bg-cyan-900/70 active:scale-[0.99] text-cyan-300 text-xs font-bold border border-cyan-700/60 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            <span>Portal SEFAZ</span>
+          </button>
+        </div>
+
+        <!-- Campo de Chave de Acesso / Código de Barras -->
+        <div>
+          <label for="nfeAccessKey" class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Chave de Acesso da NF-e (44 dígitos)</label>
+          <input id="nfeAccessKey" type="text" inputmode="numeric" maxlength="54" placeholder="Cole ou escaneie os 44 dígitos da chave da nota..."
+            oninput="parseNfeKey(this.value)"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+        </div>
+
+        <!-- Área do Leitor pela Câmera -->
+        <div id="scannerContainer" class="hidden space-y-2">
+          <div id="barcodeReader" class="w-full rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-black"></div>
+          <p class="text-[11px] text-slate-400 text-center">Aponte a câmera para o código de barras (44 dígitos) ou QR Code da nota.</p>
+        </div>
+
+        <!-- Dados Extraídos Automaticamente da Chave / XML -->
+        <div id="nfeMetaBox" class="hidden p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/70 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-blue-700 dark:text-blue-300">Dados Identificados da Nota</span>
+            <span id="nfeDocNumBadge" class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">NF #000</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div>
+              <span class="text-slate-400 block">Fornecedor / CNPJ</span>
+              <strong id="nfeSupplierInfo" class="text-slate-700 dark:text-slate-200">—</strong>
+            </div>
+            <div>
+              <span class="text-slate-400 block">Emissão / UF</span>
+              <strong id="nfeDateUfInfo" class="text-slate-700 dark:text-slate-200">—</strong>
+            </div>
+          </div>
+
+          <!-- Detalhes Fiscais Completos da NF-e / DANFE (Expansível) -->
+          <details id="nfeFullDetailsBox" class="pt-1 border-t border-blue-200/80 dark:border-blue-800/60">
+            <summary class="cursor-pointer text-[11px] font-bold text-blue-700 dark:text-blue-300 select-none">
+              Ver dados completos da NF-e / DANFE (Emitente, Destinatário, Faturas, Impostos IBS/CBS/ICMS & Transporte)
+            </summary>
+            <div id="nfeFullDetailsContent" class="mt-2 space-y-2 text-[11px] text-slate-700 dark:text-slate-200 max-h-64 overflow-y-auto pr-1">
+              <!-- Preenchido dinamicamente ao importar XML ou ler chave -->
+            </div>
+          </details>
+
+          <button type="button" onclick="copyKeyAndOpenSefaz()" class="w-full py-2 px-3 rounded-lg bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-cyan-300 border border-cyan-700/60 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+            Copiar Chave & Baixar XML no Portal SEFAZ
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 1B: Consulta de Notas Fiscais Arquivadas por Número -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Consultar Notas por Número</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Ex.: digite <strong>2001</strong> para ver somente os itens e custos dessa nota</p>
+          </div>
+          <span id="archivedInvoicesCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300">
+            0 notas
+          </span>
+        </div>
+
+        <input id="invoiceSearchNumberInput" type="text" inputmode="numeric" placeholder="Buscar por número da nota (ex: 2001) ou fornecedor..."
+          oninput="renderArchivedInvoices()"
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+        <div id="archivedInvoicesList" class="space-y-2.5">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+      <!-- Card 2: Regra de Precificação (Markup vs Margem Real) & Itens da Nota -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Regra de Lucro nos Itens</span>
+            <span id="pricingModeBadge" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Modo: Markup</span>
+          </div>
+
+          <!-- Seletor Markup vs Margem Real -->
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <button id="modeMarkupBtn" type="button" onclick="setPricingMode('markup')" class="py-2 px-2 rounded-lg text-xs font-bold bg-blue-600 text-white shadow transition">
+              Markup (%)
+            </button>
+            <button id="modeMarginBtn" type="button" onclick="setPricingMode('margin')" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+              Margem Real (%)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1 items-center">
+            <div>
+              <label id="nfeProfitLabel" for="nfeProfitPct" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Markup sobre Custo (%)</label>
+              <input id="nfeProfitPct" type="number" inputmode="decimal" step="1" min="0" max="95" value="100" oninput="recalcNfeItems()"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-extrabold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 text-[11px] text-slate-500 dark:text-slate-400 leading-snug" id="pricingModeHint">
+              <strong>Markup:</strong> Soma % direto em cima do custo (Ex: R$ 10 + 100% = R$ 20).
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de Itens da Nota Atual -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Itens desta Entrada</span>
+            <button type="button" onclick="addBlankNfeItem()" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">+ Adicionar Item</button>
+          </div>
+
+          <div id="nfeDraftItemsList" class="space-y-2.5">
+            <!-- Itens renderizados via JS -->
+          </div>
+
+          <button type="button" onclick="commitNfeItemsToStock()" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold shadow transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            Dar Entrada no Estoque & Salvar Custos
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 3: Gerenciamento de Estoque / Catálogo de Custos + Orçamento Multi-Itens -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Todos os Itens & Orçamento</h3>
+            <p class="text-[11px] text-slate-400" id="stockSummaryLine">0 itens cadastrados • Total custo: R$ 0,00</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="selectAllQuoteBtn" type="button" onclick="toggleSelectAllQuote()" class="hidden text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Marcar todos</button>
+            <button id="clearStockBtn" type="button" onclick="clearAllStock()" class="hidden text-xs font-semibold text-rose-500 hover:underline">Limpar</button>
+          </div>
+        </div>
+
+        <input id="stockSearchInput" type="text" placeholder="Buscar produto no catálogo..." oninput="renderStockList()"
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+        <p class="text-[11px] text-slate-400">
+          Marque a caixinha para incluir no orçamento, ajuste a quantidade direto na linha ou toque no <strong>nome do item</strong> para ver a ficha completa.
+        </p>
+
+        <!-- Barra de Resumo do Orçamento Multi-Itens Selecionados -->
+        <div id="multiQuoteSummaryBar" class="hidden p-3.5 rounded-2xl bg-slate-900 text-white border border-blue-500/40 shadow-md space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <div>
+              <span class="text-[10px] uppercase font-bold tracking-wider text-blue-400 block">Orçamento Selecionado (<span id="quoteSelectedCount">0</span> itens)</span>
+              <strong id="quoteSelectedTotal" class="text-xl font-extrabold text-white">R$ 0,00</strong>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] uppercase text-slate-400 block">Lucro Estimado</span>
+              <strong id="quoteSelectedProfit" class="text-sm font-bold text-emerald-400">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="clearQuoteSelection()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+              Limpar Sel.
+            </button>
+            <button type="button" onclick="openPdfModal('multi')" class="py-2.5 px-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              Gerar PDF
+            </button>
+            <button type="button" onclick="copyMultiItemWhatsAppQuote()" class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              Zap Texto
+            </button>
+          </div>
+        </div>
+
+        <div id="stockItemsList" class="space-y-2.5">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODAL INDIVIDUAL DE FICHA COMPLETA DO ITEM                -->
+    <!-- ========================================================= -->
+    <div id="itemDetailModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-600/15 text-blue-600 dark:text-blue-400">Ficha Individual do Produto</span>
+            <h3 id="modalItemTitle" class="text-base font-extrabold text-slate-900 dark:text-white mt-1">Detalhes do Item</h3>
+          </div>
+          <button type="button" onclick="closeItemDetailModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <input type="hidden" id="modalItemId" />
+
+        <!-- Campos Editáveis da Ficha Individual -->
+        <div class="space-y-3 text-xs">
+          <div>
+            <label for="modalItemName" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome / Descrição Completa</label>
+            <input id="modalItemName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="modalItemStockQty" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Saldo em Estoque (un.)</label>
+              <input id="modalItemStockQty" type="number" inputmode="decimal" step="1" min="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+            </div>
+            <div>
+              <label for="modalItemUnitCost" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Custo Unitário (R$)</label>
+              <input id="modalItemUnitCost" type="number" inputmode="decimal" step="0.01" min="0" oninput="recalcModalPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="modalItemPricingMode" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Regra de Lucro</label>
+              <select id="modalItemPricingMode" onchange="recalcModalPreview()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                <option value="markup">Markup sobre Custo (%)</option>
+                <option value="margin">Margem de Lucro Real (%)</option>
+              </select>
+            </div>
+            <div>
+              <label for="modalItemProfitPct" class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Percentual (%)</label>
+              <input id="modalItemProfitPct" type="number" inputmode="decimal" step="1" min="0" max="95" oninput="recalcModalPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-emerald-600 dark:text-emerald-400" />
+            </div>
+          </div>
+
+          <!-- Resumo Financeiro Individual -->
+          <div class="p-3.5 rounded-2xl bg-slate-900 text-white grid grid-cols-2 gap-3">
+            <div>
+              <span class="text-[10px] uppercase text-slate-400 block">Preço de Venda Unitário</span>
+              <strong id="modalPreviewSellPrice" class="text-lg font-extrabold text-white">R$ 0,00</strong>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] uppercase text-slate-400 block">Lucro Líquido / Unidade</span>
+              <strong id="modalPreviewUnitProfit" class="text-lg font-extrabold text-emerald-400">R$ 0,00</strong>
+            </div>
+          </div>
+
+          <!-- Metadados de Origem da Nota -->
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <div>Fornecedor / Origem: <strong id="modalItemSupplier" class="text-slate-700 dark:text-slate-200">—</strong></div>
+            <div>Última Atualização: <strong id="modalItemUpdated" class="text-slate-700 dark:text-slate-200">—</strong></div>
+          </div>
+        </div>
+
+        <!-- Botões de Ação do Modal -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="sendModalItemToProd()" class="py-3 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold transition">
+            Abrir na Produção
+          </button>
+          <button type="button" onclick="saveModalItemChanges()" class="py-3 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow transition">
+            Salvar Alterações
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL CUSTOMIZADOR & GERADOR DE ORÇAMENTO EM PDF          -->
+    <!-- ========================================================= -->
+    <div id="pdfCustomModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-600/15 text-blue-600 dark:text-blue-400">Personalizar Proposta</span>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white mt-1">Configurar & Gerar PDF</h3>
+          </div>
+          <button type="button" onclick="closePdfModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <input type="hidden" id="pdfQuoteSourceType" value="prod" />
+
+        <!-- Bloco 1: Identidade Visual e Dados da Empresa (Salvos Automaticamente) -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Identidade da Empresa</span>
+            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">Salvo automaticamente</span>
+          </div>
+
+          <!-- Upload Logo + Seletor de Cor -->
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div id="pdfLogoPreviewBox" class="w-12 h-12 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="pdfLogoPreviewImg" alt="Logo" class="hidden w-full h-full object-contain" />
+                <span id="pdfLogoPlaceholder" class="text-[10px] font-bold text-slate-400">LOGO</span>
+              </div>
+              <div class="space-y-1">
+                <label class="inline-block px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold cursor-pointer transition">
+                  Escolher Logo
+                  <input type="file" accept="image/*" onchange="handlePdfLogoUpload(event)" class="hidden" />
+                </label>
+                <button id="btnRemovePdfLogo" type="button" onclick="removePdfLogo()" class="hidden block text-[10px] text-rose-500 hover:underline">Remover logo</button>
+              </div>
+            </div>
+
+            <!-- Paleta de Cores do PDF -->
+            <div class="text-right">
+              <span class="block text-[10px] font-semibold text-slate-500 mb-1">Cor do Cabeçalho</span>
+              <div class="flex items-center gap-1.5 justify-end">
+                <button type="button" onclick="setPdfAccentColor('#1d4ed8', this)" data-color="#1d4ed8" class="pdf-color-dot w-6 h-6 rounded-full bg-blue-700 ring-2 ring-offset-2 ring-blue-500"></button>
+                <button type="button" onclick="setPdfAccentColor('#0f172a', this)" data-color="#0f172a" class="pdf-color-dot w-6 h-6 rounded-full bg-slate-900"></button>
+                <button type="button" onclick="setPdfAccentColor('#047857', this)" data-color="#047857" class="pdf-color-dot w-6 h-6 rounded-full bg-emerald-700"></button>
+                <button type="button" onclick="setPdfAccentColor('#6d28d9', this)" data-color="#6d28d9" class="pdf-color-dot w-6 h-6 rounded-full bg-violet-700"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="pdfCompanyName" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Nome Fantasia</label>
+              <input id="pdfCompanyName" type="text" value="Info Print SolutionX" oninput="savePdfBrandPrefs()"
+                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-semibold" />
+            </div>
+            <div>
+              <label for="pdfCompanyDoc" class="block text-[10px] font-semibold text-slate-500 mb-0.5">CNPJ / CPF</label>
+              <input id="pdfCompanyDoc" type="text" placeholder="00.000.000/0001-00" oninput="savePdfBrandPrefs()"
+                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="pdfCompanyPhone" class="block text-[10px] font-semibold text-slate-500 mb-0.5">WhatsApp / Instagram</label>
+              <input id="pdfCompanyPhone" type="text" placeholder="(92) 99999-9999" oninput="savePdfBrandPrefs()"
+                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+            <div>
+              <label for="pdfCompanyPix" class="block text-[10px] font-semibold text-slate-500 mb-0.5">Chave Pix (Opcional)</label>
+              <input id="pdfCompanyPix" type="text" placeholder="Chave Pix para pagamento" oninput="savePdfBrandPrefs()"
+                class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco 2: Dados do Cliente & Condições desta Proposta -->
+        <div class="space-y-3 text-xs">
+          <span class="block font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Dados do Cliente & Condições</span>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="pdfClientName" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Nome do Cliente</label>
+              <input id="pdfClientName" type="text" placeholder="Ex: João Silva / Empresa"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+            </div>
+            <div>
+              <label for="pdfClientContact" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Telefone / CPF-CNPJ</label>
+              <input id="pdfClientContact" type="text" placeholder="(92) 98888-8888"
+                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="pdfValidityDays" class="block text-[10px] font-semibold text-slate-500 mb-1">Validade</label>
+              <input id="pdfValidityDays" type="text" value="7 dias"
+                class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+            </div>
+            <div>
+              <label for="pdfDeliveryTime" class="block text-[10px] font-semibold text-slate-500 mb-1">Prazo Entrega</label>
+              <input id="pdfDeliveryTime" type="text" value="A combinar"
+                class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold" />
+            </div>
+            <div>
+              <label for="pdfExtraDiscount" class="block text-[10px] font-semibold text-slate-500 mb-1">Desconto (R$)</label>
+              <input id="pdfExtraDiscount" type="number" inputmode="decimal" step="1" min="0" value="0"
+                class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-rose-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="pdfNotes" class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Observações / Forma de Pagamento</label>
+            <textarea id="pdfNotes" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">Pagamento: 50% na aprovação da arte/pedido e 50% na entrega. Parcelamento em até 3x sem juros para pedidos acima de 10 unidades.</textarea>
+          </div>
+        </div>
+
+        <!-- Botão Gerar PDF -->
+        <button type="button" onclick="generateCustomQuotePdf()" class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-extrabold shadow-lg transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Baixar Orçamento em PDF
+        </button>
+      </div>
+    </div>
+
     <!-- ========================================================= -->
     <section id="sectionPwa" class="space-y-4 hidden">
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
@@ -622,6 +1072,15 @@
     // =========================================================================
     // UTILITÁRIOS DE FORMATAÇÃO E UI
     // =========================================================================
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function formatBRL(value) {
       if (!isFinite(value) || isNaN(value)) value = 0;
       return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -701,13 +1160,19 @@
       const sections = {
         prod: document.getElementById('sectionProd'),
         ti: document.getElementById('sectionTi'),
+        nfe: document.getElementById('sectionNfe'),
         pwa: document.getElementById('sectionPwa')
       };
       const buttons = {
         prod: document.getElementById('tabProdBtn'),
         ti: document.getElementById('tabTiBtn'),
+        nfe: document.getElementById('tabNfeBtn'),
         pwa: document.getElementById('tabPwaBtn')
       };
+
+      if (tab !== 'nfe' && html5QrInstance && isScanning) {
+        stopBarcodeScanner();
+      }
 
       Object.keys(sections).forEach(key => {
         if (key === tab) {
@@ -720,6 +1185,1080 @@
           buttons[key].classList.add('text-slate-300');
         }
       });
+    }
+
+    // =========================================================================
+    // MÓDULO NF-E: SCANNER CÂMERA, XML, MARKUP VS MARGEM E ESTOQUE
+    // =========================================================================
+    const STOCK_STORAGE_KEY = 'ipsx_stock_catalog_v1';
+    const INVOICES_STORAGE_KEY = 'ipsx_archived_invoices_v1';
+    let html5QrInstance = null;
+    let isScanning = false;
+    let pricingMode = 'markup'; // 'markup' ou 'margin'
+    let quoteSelection = {}; // { [itemId]: { selected: true, qty: 1 } }
+    let currentNfeHeader = null;
+    let nfeDraftItems = [
+      { id: 1, name: '', qty: 1, unitCost: 0 }
+    ];
+
+    function calcSellPriceByMode(cost, pct, mode) {
+      const safeCost = Math.max(0, parseFloat(cost) || 0);
+      const safePct = Math.max(0, parseFloat(pct) || 0);
+      if (mode === 'margin') {
+        const clampedPct = Math.min(99, safePct);
+        return safeCost / (1 - clampedPct / 100);
+      }
+      return safeCost * (1 + safePct / 100);
+    }
+
+    function setPricingMode(mode) {
+      pricingMode = mode === 'margin' ? 'margin' : 'markup';
+      const markupBtn = document.getElementById('modeMarkupBtn');
+      const marginBtn = document.getElementById('modeMarginBtn');
+      const labelEl = document.getElementById('nfeProfitLabel');
+      const hintEl = document.getElementById('pricingModeHint');
+      const badgeEl = document.getElementById('pricingModeBadge');
+
+      if (pricingMode === 'margin') {
+        marginBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+        marginBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        markupBtn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+        markupBtn.classList.add('text-slate-600', 'dark:text-slate-300');
+        if (labelEl) labelEl.textContent = 'Margem Real no Preço (%)';
+        if (badgeEl) badgeEl.textContent = 'Modo: Margem Real';
+        if (hintEl) hintEl.innerHTML = '<strong>Margem Real:</strong> Lucro líquido sobre o preço final (Ex: Custo R$ 20 com 40% = R$ 33,33).';
+      } else {
+        markupBtn.classList.add('bg-blue-600', 'text-white', 'shadow');
+        markupBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        marginBtn.classList.remove('bg-blue-600', 'text-white', 'shadow');
+        marginBtn.classList.add('text-slate-600', 'dark:text-slate-300');
+        if (labelEl) labelEl.textContent = 'Markup sobre Custo (%)';
+        if (badgeEl) badgeEl.textContent = 'Modo: Markup';
+        if (hintEl) hintEl.innerHTML = '<strong>Markup:</strong> Soma % direto em cima do custo (Ex: R$ 10 + 100% = R$ 20).';
+      }
+
+      recalcNfeItems();
+    }
+
+    async function toggleBarcodeScanner() {
+      if (isScanning) {
+        await stopBarcodeScanner();
+      } else {
+        await startBarcodeScanner();
+      }
+    }
+
+    async function startBarcodeScanner() {
+      const container = document.getElementById('scannerContainer');
+      const labelEl = document.getElementById('btnToggleScannerLabel');
+      if (!container || typeof Html5Qrcode === 'undefined') {
+        showToast('Leitor de câmera indisponível neste dispositivo.');
+        return;
+      }
+      try {
+        container.classList.remove('hidden');
+        if (!html5QrInstance) {
+          html5QrInstance = new Html5Qrcode('barcodeReader');
+        }
+        isScanning = true;
+        if (labelEl) labelEl.textContent = 'Parar Leitura';
+        await html5QrInstance.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 120 } },
+          async (decodedText) => {
+            const digits = (decodedText || '').replace(/\D/g, '');
+            if (digits.length >= 44) {
+              const key = digits.slice(0, 44);
+              document.getElementById('nfeAccessKey').value = key;
+              parseNfeKey(key);
+              copyTextToClipboard(key, 'Chave de 44 dígitos lida e copiada!');
+              await stopBarcodeScanner();
+            }
+          },
+          () => {}
+        );
+      } catch (err) {
+        isScanning = false;
+        container.classList.add('hidden');
+        if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
+        showToast('Permita o uso da câmera para escanear.');
+      }
+    }
+
+    async function stopBarcodeScanner() {
+      const container = document.getElementById('scannerContainer');
+      const labelEl = document.getElementById('btnToggleScannerLabel');
+      try {
+        if (html5QrInstance && isScanning) {
+          await html5QrInstance.stop();
+        }
+      } catch (e) {}
+      isScanning = false;
+      if (container) container.classList.add('hidden');
+      if (labelEl) labelEl.textContent = 'Ler Código / DANFE';
+    }
+
+    function copyKeyAndOpenSefaz() {
+      const digits = (document.getElementById('nfeAccessKey').value || '').replace(/\D/g, '');
+      if (digits.length >= 44) {
+        copyTextToClipboard(digits.slice(0, 44), 'Chave copiada! Abrindo portal NF-e...');
+      }
+      window.open('https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx', '_blank', 'noopener,noreferrer');
+    }
+
+    const UF_CODES = {
+      '11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'AP','17':'TO',
+      '21':'MA','22':'PI','23':'CE','24':'RN','25':'PB','26':'PE','27':'AL','28':'SE','29':'BA',
+      '31':'MG','32':'ES','33':'RJ','35':'SP','41':'PR','42':'SC','43':'RS',
+      '50':'MS','51':'MT','52':'GO','53':'DF'
+    };
+
+    function formatCnpj(cnpj) {
+      const d = (cnpj || '').replace(/\D/g, '');
+      if (d.length !== 14) return cnpj || 'Não informado';
+      return d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+    }
+
+    function getArchivedInvoices() {
+      try {
+        const raw = localStorage.getItem(INVOICES_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveArchivedInvoices(list) {
+      try {
+        localStorage.setItem(INVOICES_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.error('Erro ao salvar notas arquivadas:', e);
+      }
+    }
+
+    function renderNfeFullDetails(headerData) {
+      const box = document.getElementById('nfeFullDetailsContent');
+      if (!box) return;
+      if (!headerData) {
+        box.innerHTML = '<p class="text-slate-400">Importe um XML para visualizar todos os blocos fiscais da NF-e/DANFE.</p>';
+        return;
+      }
+
+      const dupHtml = (headerData.duplicates && headerData.duplicates.length > 0)
+        ? headerData.duplicates.map(d => `<div class="flex justify-between"><span>Parc. ${escapeHTML(d.nDup)} • Venc: ${escapeHTML(d.dVenc || '—')}</span><strong>${formatBRL(d.vDup)}</strong></div>`).join('')
+        : '<span class="text-slate-400">Sem duplicatas a prazo informadas.</span>';
+
+      const issqnHtml = (headerData.issqnTotal > 0 || headerData.im)
+        ? `<div class="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-blue-200/60 dark:border-blue-800/50 space-y-0.5">
+            <div class="font-bold text-blue-700 dark:text-blue-300">8. ISSQN (Serviços)</div>
+            <div>IM: ${escapeHTML(headerData.im || '—')} • Serviços: ${formatBRL(headerData.servTotal)} • ISSQN: ${formatBRL(headerData.issqnTotal)}</div>
+          </div>`
+        : '';
+
+      box.innerHTML = `
+        <div class="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-blue-200/60 dark:border-blue-800/50 space-y-0.5">
+          <div class="font-bold text-blue-700 dark:text-blue-300">2. Emitente & Documento (DANFE)</div>
+          <div><strong>${escapeHTML(headerData.emitName || '—')}</strong> (${escapeHTML(headerData.emitCnpj || '—')}) • IE: ${escapeHTML(headerData.emitIe || '—')}</div>
+          <div>End.: ${escapeHTML(headerData.emitAddr || '—')} • Tel: ${escapeHTML(headerData.emitPhone || '—')}</div>
+          <div>NF-e: <strong>${escapeHTML(headerData.nNF || '—')}</strong> • Série: <strong>${escapeHTML(headerData.serie || '—')}</strong> • Op.: ${escapeHTML(headerData.tpNFLabel || '—')}</div>
+          <div>Natureza: ${escapeHTML(headerData.natOp || '—')} • Protocolo: ${escapeHTML(headerData.nProt || '—')} (${escapeHTML(headerData.dhRecbto || '—')})</div>
+        </div>
+
+        <div class="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-blue-200/60 dark:border-blue-800/50 space-y-0.5">
+          <div class="font-bold text-blue-700 dark:text-blue-300">3. Destinatário / Remetente</div>
+          <div><strong>${escapeHTML(headerData.destName || '—')}</strong> (${escapeHTML(headerData.destDoc || '—')}) • IE: ${escapeHTML(headerData.destIe || '—')}</div>
+          <div>Emissão: ${escapeHTML(headerData.dhEmi || '—')} • Saída/Entrada: ${escapeHTML(headerData.dhSaiEnt || '—')}</div>
+          <div>End.: ${escapeHTML(headerData.destAddr || '—')}</div>
+        </div>
+
+        <div class="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-blue-200/60 dark:border-blue-800/50 space-y-0.5">
+          <div class="font-bold text-blue-700 dark:text-blue-300">4. Fatura / Duplicatas</div>
+          ${dupHtml}
+        </div>
+
+        <div class="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-blue-200/60 dark:border-blue-800/50 space-y-0.5">
+          <div class="font-bold text-blue-700 dark:text-blue-300">5. Cálculo do Imposto (ICMS/IPI/ST & IBS/CBS/IS)</div>
+          <div>BC ICMS: ${formatBRL(headerData.vBC)} • ICMS: ${formatBRL(headerData.vICMS)} • BC ST: ${formatBRL(headerData.vBCST)} • ST: ${formatBRL(headerData.vST)}</div>
+          <div>Produtos: ${formatBRL(headerData.vProd)} • Frete: ${formatBRL(headerData.vFrete)} • Seguro: ${formatBRL(headerData.vSeg)} • Desc.: ${formatBRL(headerData.vDesc)} • Outras: ${formatBRL(headerData.vOutro)} • IPI: ${formatBRL(headerData.vIPI)}</div>
+          <div>Aprox. Tributos: ${formatBRL(headerData.vTotTrib)} • <strong>Total Nota: ${formatBRL(headerData.vNF)}</strong></div>
+          <div class="text-cyan-700 dark:text-cyan-300 font-semibold">Reforma 2026+ (IBS/CBS/IS): IBS ${formatBRL(headerData.vIBS)} • CBS ${formatBRL(headerData.vCBS)} • IS ${formatBRL(headerData.vIS)}</div>
+        </div>
+
+        <div class="p-2 rounded-lg bg-white/70 dark:bg-slate-900/70 border border-blue-200/60 dark:border-blue-800/50 space-y-0.5">
+          <div class="font-bold text-blue-700 dark:text-blue-300">6. Transportador / Volumes</div>
+          <div>Frete por conta: ${escapeHTML(headerData.modFreteLabel || '—')} • Transp.: ${escapeHTML(headerData.transpName || '—')} (${escapeHTML(headerData.transpDoc || '—')})</div>
+          <div>Placa/UF: ${escapeHTML(headerData.placa || '—')}/${escapeHTML(headerData.placaUf || '—')} • ANTT: ${escapeHTML(headerData.antt || '—')}</div>
+          <div>Vol.: ${escapeHTML(headerData.qVol || '0')} (${escapeHTML(headerData.esp || '—')}) • Peso B./L.: ${escapeHTML(headerData.pesoB || '0')} / ${escapeHTML(headerData.pesoL || '0')} kg</div>
+        </div>
+
+        ${issqnHtml}
+      `;
+    }
+
+    function parseNfeKey(rawValue) {
+      const digits = (rawValue || '').replace(/\D/g, '');
+      const metaBox = document.getElementById('nfeMetaBox');
+
+      if (digits.length < 44) {
+        metaBox.classList.add('hidden');
+        return;
+      }
+
+      const key = digits.slice(0, 44);
+      const uf = UF_CODES[key.slice(0, 2)] || key.slice(0, 2);
+      const yy = key.slice(2, 4);
+      const mm = key.slice(4, 6);
+      const cnpj = formatCnpj(key.slice(6, 20));
+      const serie = String(parseInt(key.slice(22, 25), 10));
+      const numNf = String(parseInt(key.slice(25, 34), 10));
+
+      currentNfeHeader = {
+        accessKey: key,
+        nNF: numNf,
+        serie,
+        emitCnpj: cnpj,
+        emitName: cnpj,
+        uf,
+        emissaoRef: `${mm}/20${yy}`,
+        tpNFLabel: key.slice(20, 22) === '55' ? 'NF-e (Mod. 55)' : 'NFC-e / Doc. Fiscal'
+      };
+
+      document.getElementById('nfeDocNumBadge').textContent = `NF #${numNf} (Série ${serie})`;
+      document.getElementById('nfeSupplierInfo').textContent = cnpj;
+      document.getElementById('nfeDateUfInfo').textContent = `${mm}/20${yy} • UF: ${uf}`;
+      renderNfeFullDetails(currentNfeHeader);
+      metaBox.classList.remove('hidden');
+    }
+
+    function handleNfeXmlUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parser = new DOMParser();
+          const xml = parser.parseFromString(e.target.result, 'text/xml');
+
+          const getTag = (parent, tag) => {
+            if (!parent) return '';
+            const el = parent.getElementsByTagName(tag)[0];
+            return el ? el.textContent.trim() : '';
+          };
+          const getNum = (parent, tag) => parseFloat(getTag(parent, tag)) || 0;
+
+          const emit = xml.getElementsByTagName('emit')[0];
+          const enderEmit = emit ? emit.getElementsByTagName('enderEmit')[0] : null;
+          const dest = xml.getElementsByTagName('dest')[0];
+          const enderDest = dest ? dest.getElementsByTagName('enderDest')[0] : null;
+          const ide = xml.getElementsByTagName('ide')[0];
+          const total = xml.getElementsByTagName('total')[0];
+          const icmsTot = total ? total.getElementsByTagName('ICMSTot')[0] : null;
+          const issqnTot = total ? total.getElementsByTagName('ISSQNtot')[0] : null;
+          const transp = xml.getElementsByTagName('transp')[0];
+          const transporta = transp ? transp.getElementsByTagName('transporta')[0] : null;
+          const veicTransp = transp ? transp.getElementsByTagName('veicTransp')[0] : null;
+          const vol = transp ? transp.getElementsByTagName('vol')[0] : null;
+          const cobr = xml.getElementsByTagName('cobr')[0];
+          const protNFe = xml.getElementsByTagName('protNFe')[0];
+          const infProt = protNFe ? protNFe.getElementsByTagName('infProt')[0] : null;
+          const infNFe = xml.getElementsByTagName('infNFe')[0];
+
+          const supplierName = emit ? (getTag(emit, 'xNome') || formatCnpj(getTag(emit, 'CNPJ'))) : 'Fornecedor XML';
+          const emitCnpjRaw = emit ? (getTag(emit, 'CNPJ') || getTag(emit, 'CPF')) : '';
+          const emitCnpjFmt = formatCnpj(emitCnpjRaw);
+          const nNF = ide ? getTag(ide, 'nNF') : 'XML';
+          const serie = ide ? getTag(ide, 'serie') : '1';
+          const tpNF = ide ? getTag(ide, 'tpNF') : '1';
+          const rawId = infNFe ? (infNFe.getAttribute('Id') || '').replace(/\D/g, '') : '';
+
+          if (rawId.length === 44) {
+            document.getElementById('nfeAccessKey').value = rawId;
+          }
+
+          const emitAddr = enderEmit
+            ? `${getTag(enderEmit, 'xLgr')}, ${getTag(enderEmit, 'nro')} - ${getTag(enderEmit, 'xBairro')}, ${getTag(enderEmit, 'xMun')}/${getTag(enderEmit, 'UF')} CEP ${getTag(enderEmit, 'CEP')}`
+            : '';
+
+          const destAddr = enderDest
+            ? `${getTag(enderDest, 'xLgr')}, ${getTag(enderDest, 'nro')} ${getTag(enderDest, 'xCpl')} - ${getTag(enderDest, 'xBairro')}, ${getTag(enderDest, 'xMun')}/${getTag(enderDest, 'UF')} CEP ${getTag(enderDest, 'CEP')}`
+            : '';
+
+          const duplicates = cobr
+            ? Array.from(cobr.getElementsByTagName('dup')).map(dup => ({
+                nDup: getTag(dup, 'nDup') || '001',
+                dVenc: getTag(dup, 'dVenc'),
+                vDup: getNum(dup, 'vDup')
+              }))
+            : [];
+
+          const modFreteMap = {
+            '0': '0 - Emitente',
+            '1': '1 - Destinatário',
+            '2': '2 - Terceiros',
+            '3': '3 - Próprio Emitente',
+            '4': '4 - Próprio Destinatário',
+            '9': '9 - Sem Frete'
+          };
+          const modFreteCode = transp ? getTag(transp, 'modFrete') : '';
+
+          // Totais IBS / CBS / IS (Reforma Tributária - NT 2026.010 / leiaute XML)
+          const vIBS = getNum(xml, 'vIBS') || getNum(xml, 'vIBSTot');
+          const vCBS = getNum(xml, 'vCBS') || getNum(xml, 'vCBSTot');
+          const vIS = getNum(xml, 'vIS') || getNum(xml, 'vISTot');
+
+          currentNfeHeader = {
+            accessKey: rawId,
+            nNF,
+            serie,
+            tpNFLabel: tpNF === '0' ? '0 - Entrada' : '1 - Saída',
+            natOp: ide ? getTag(ide, 'natOp') : '',
+            dhEmi: ide ? (getTag(ide, 'dhEmi') || getTag(ide, 'dEmi')) : '',
+            dhSaiEnt: ide ? (getTag(ide, 'dhSaiEnt') || getTag(ide, 'dSaiEnt')) : '',
+            nProt: infProt ? getTag(infProt, 'nProt') : '',
+            dhRecbto: infProt ? getTag(infProt, 'dhRecbto') : '',
+            emitName: supplierName,
+            emitCnpj: emitCnpjFmt,
+            emitIe: emit ? getTag(emit, 'IE') : '',
+            emitAddr,
+            emitPhone: enderEmit ? getTag(enderEmit, 'fone') : '',
+            destName: dest ? getTag(dest, 'xNome') : '',
+            destDoc: dest ? formatCnpj(getTag(dest, 'CNPJ') || getTag(dest, 'CPF')) : '',
+            destIe: dest ? getTag(dest, 'IE') : '',
+            destAddr,
+            duplicates,
+            vBC: getNum(icmsTot, 'vBC'),
+            vICMS: getNum(icmsTot, 'vICMS'),
+            vBCST: getNum(icmsTot, 'vBCST'),
+            vST: getNum(icmsTot, 'vST'),
+            vProd: getNum(icmsTot, 'vProd'),
+            vFrete: getNum(icmsTot, 'vFrete'),
+            vSeg: getNum(icmsTot, 'vSeg'),
+            vDesc: getNum(icmsTot, 'vDesc'),
+            vOutro: getNum(icmsTot, 'vOutro'),
+            vIPI: getNum(icmsTot, 'vIPI'),
+            vTotTrib: getNum(icmsTot, 'vTotTrib'),
+            vNF: getNum(icmsTot, 'vNF'),
+            vIBS,
+            vCBS,
+            vIS,
+            modFreteLabel: modFreteMap[modFreteCode] || modFreteCode,
+            transpName: transporta ? getTag(transporta, 'xNome') : '',
+            transpDoc: transporta ? formatCnpj(getTag(transporta, 'CNPJ') || getTag(transporta, 'CPF')) : '',
+            placa: veicTransp ? getTag(veicTransp, 'placa') : '',
+            placaUf: veicTransp ? getTag(veicTransp, 'UF') : '',
+            antt: veicTransp ? getTag(veicTransp, 'RNTC') : '',
+            qVol: vol ? getTag(vol, 'qVol') : '',
+            esp: vol ? getTag(vol, 'esp') : '',
+            pesoB: vol ? getTag(vol, 'pesoB') : '',
+            pesoL: vol ? getTag(vol, 'pesoL') : '',
+            im: emit ? getTag(emit, 'IM') : '',
+            servTotal: getNum(issqnTot, 'vServ'),
+            issqnTotal: getNum(issqnTot, 'vISS')
+          };
+
+          document.getElementById('nfeDocNumBadge').textContent = `NF #${nNF} (Série ${serie})`;
+          document.getElementById('nfeSupplierInfo').textContent = `${supplierName} • ${emitCnpjFmt}`;
+          document.getElementById('nfeDateUfInfo').textContent = `${enderEmit ? getTag(enderEmit, 'UF') : 'NF-e'} • Total ${formatBRL(currentNfeHeader.vNF)}`;
+          renderNfeFullDetails(currentNfeHeader);
+          document.getElementById('nfeMetaBox').classList.remove('hidden');
+
+          const detNodes = Array.from(xml.getElementsByTagName('det'));
+          if (detNodes.length === 0) throw new Error('Nenhum item encontrado no XML');
+
+          nfeDraftItems = detNodes.map((det, idx) => {
+            const prod = det.getElementsByTagName('prod')[0];
+            const infAdProd = getTag(det, 'infAdProd');
+            const cProd = prod ? getTag(prod, 'cProd') : '';
+            const xProd = prod ? getTag(prod, 'xProd') : `Item ${idx + 1}`;
+            const fullDesc = infAdProd ? `${xProd} (${infAdProd})` : xProd;
+            const ncm = prod ? getTag(prod, 'NCM') : '';
+            const cfop = prod ? getTag(prod, 'CFOP') : '';
+            const uCom = prod ? getTag(prod, 'uCom') : 'UN';
+            const qCom = prod ? (parseFloat(getTag(prod, 'qCom')) || 1) : 1;
+            const vProd = prod ? (parseFloat(getTag(prod, 'vProd')) || 0) : 0;
+            const vDescItem = prod ? (parseFloat(getTag(prod, 'vDesc')) || 0) : 0;
+            const vUnCom = prod ? (parseFloat(getTag(prod, 'vUnCom')) || (vProd / qCom)) : 0;
+
+            const icmsNode = det.getElementsByTagName('ICMS')[0];
+            const firstIcmsChild = icmsNode ? icmsNode.children[0] : null;
+            const orig = firstIcmsChild ? getTag(firstIcmsChild, 'orig') : '';
+            const cstOrCsosn = firstIcmsChild ? (getTag(firstIcmsChild, 'CST') || getTag(firstIcmsChild, 'CSOSN')) : '';
+            const vBCItem = firstIcmsChild ? getNum(firstIcmsChild, 'vBC') : 0;
+            const pICMSItem = firstIcmsChild ? getNum(firstIcmsChild, 'pICMS') : 0;
+            const vICMSItem = firstIcmsChild ? getNum(firstIcmsChild, 'vICMS') : 0;
+
+            const vIPI = getNum(det, 'vIPI');
+            const pIPI = getNum(det, 'pIPI');
+            const vICMSST = getNum(det, 'vICMSST');
+            const realUnitCost = Math.max(0, (vProd - vDescItem + vIPI + vICMSST) / Math.max(1, qCom));
+
+            return {
+              id: Date.now() + idx,
+              code: cProd,
+              name: fullDesc,
+              ncm,
+              cst: `${orig ? orig + '/' : ''}${cstOrCsosn}`,
+              cfop,
+              unit: uCom,
+              qty: qCom,
+              vUnCom,
+              vProd,
+              vDescItem,
+              vBCItem,
+              pICMSItem,
+              vICMSItem,
+              pIPI,
+              vIPI,
+              unitCost: Number(realUnitCost.toFixed(2))
+            };
+          });
+
+          renderNfeDraftItems();
+          showToast(`${nfeDraftItems.length} item(ns) e dados completos da NF #${nNF} importados!`);
+        } catch (err) {
+          showToast('Não foi possível ler este XML de NF-e.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function addBlankNfeItem() {
+      nfeDraftItems.push({ id: Date.now(), name: '', qty: 1, unitCost: 0 });
+      renderNfeDraftItems();
+    }
+
+    function removeNfeDraftItem(id) {
+      if (nfeDraftItems.length <= 1) {
+        nfeDraftItems = [{ id: Date.now(), name: '', qty: 1, unitCost: 0 }];
+      } else {
+        nfeDraftItems = nfeDraftItems.filter(item => item.id !== id);
+      }
+      renderNfeDraftItems();
+    }
+
+    function updateNfeDraftItem(id, field, value) {
+      const item = nfeDraftItems.find(x => x.id === id);
+      if (!item) return;
+      if (field === 'name') item.name = value;
+      else if (field === 'qty') item.qty = Math.max(0.01, parseFloat(value) || 0);
+      else if (field === 'unitCost') item.unitCost = Math.max(0, parseFloat(value) || 0);
+      recalcNfeItems();
+    }
+
+    function recalcNfeItems() {
+      const pct = parseFloat(document.getElementById('nfeProfitPct').value) || 0;
+      nfeDraftItems.forEach(item => {
+        const sellEl = document.getElementById(`draftSell_${item.id}`);
+        const profitEl = document.getElementById(`draftProfit_${item.id}`);
+        if (sellEl && profitEl) {
+          const sell = calcSellPriceByMode(item.unitCost, pct, pricingMode);
+          const unitProfit = sell - item.unitCost;
+          sellEl.textContent = formatBRL(sell);
+          profitEl.textContent = `Lucro: ${formatBRL(unitProfit)}/un.`;
+        }
+      });
+    }
+
+    function renderNfeDraftItems() {
+      const listEl = document.getElementById('nfeDraftItemsList');
+      const pct = parseFloat(document.getElementById('nfeProfitPct').value) || 0;
+
+      listEl.innerHTML = nfeDraftItems.map((item, idx) => {
+        const sell = calcSellPriceByMode(item.unitCost, pct, pricingMode);
+        const unitProfit = sell - item.unitCost;
+        const fiscalBadges = [
+          item.code ? `Cód: ${item.code}` : '',
+          item.ncm ? `NCM: ${item.ncm}` : '',
+          item.cst ? `CST/CSOSN: ${item.cst}` : '',
+          item.cfop ? `CFOP: ${item.cfop}` : '',
+          item.unit ? `Un: ${item.unit}` : ''
+        ].filter(Boolean).join(' • ');
+
+        const taxLine = (item.vICMSItem > 0 || item.vIPI > 0 || item.vDescItem > 0)
+          ? `<div class="text-[10px] text-slate-400">Desc: ${formatBRL(item.vDescItem || 0)} • BC ICMS: ${formatBRL(item.vBCItem || 0)} (${item.pICMSItem || 0}%) • ICMS: ${formatBRL(item.vICMSItem || 0)} • IPI: ${formatBRL(item.vIPI || 0)} (${item.pIPI || 0}%)</div>`
+          : '';
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-400">Item #${idx + 1}</span>
+              <button type="button" onclick="removeNfeDraftItem(${item.id})" class="text-[11px] text-rose-500 font-semibold hover:underline">Remover</button>
+            </div>
+
+            ${fiscalBadges ? `<div class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${escapeHTML(fiscalBadges)}</div>` : ''}
+
+            <input type="text" value="${escapeHTML(item.name)}" placeholder="Nome do produto/insumo (Ex: Caneca Branca AAA)"
+              oninput="updateNfeDraftItem(${item.id}, 'name', this.value)"
+              class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Qtd. Entrada</label>
+                <input type="number" inputmode="decimal" step="1" min="1" value="${item.qty}"
+                  oninput="updateNfeDraftItem(${item.id}, 'qty', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Custo Unitário (R$)</label>
+                <input type="number" inputmode="decimal" step="0.01" min="0" value="${item.unitCost || ''}" placeholder="0,00"
+                  oninput="updateNfeDraftItem(${item.id}, 'unitCost', this.value)"
+                  class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold" />
+              </div>
+            </div>
+
+            ${taxLine}
+
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-200/80 dark:border-slate-700/80 text-xs">
+              <span id="draftProfit_${item.id}" class="text-emerald-600 dark:text-emerald-400 font-semibold">Lucro: ${formatBRL(unitProfit)}/un.</span>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Venda Sugerida</span>
+                <strong id="draftSell_${item.id}" class="text-sm font-extrabold text-slate-900 dark:text-white">${formatBRL(sell)}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetNfeForm() {
+      if (isScanning) stopBarcodeScanner();
+      currentNfeHeader = null;
+      document.getElementById('nfeAccessKey').value = '';
+      document.getElementById('nfeMetaBox').classList.add('hidden');
+      renderNfeFullDetails(null);
+      nfeDraftItems = [{ id: Date.now(), name: '', qty: 1, unitCost: 0 }];
+      renderNfeDraftItems();
+      showToast('Formulário da nota limpo.');
+    }
+
+    function getStockCatalog() {
+      try {
+        const raw = localStorage.getItem(STOCK_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStockCatalog(items) {
+      try {
+        localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        console.error('Erro ao salvar estoque:', e);
+      }
+    }
+
+    function commitNfeItemsToStock() {
+      const validItems = nfeDraftItems.filter(x => x.name.trim() !== '' && x.unitCost > 0);
+      if (validItems.length === 0) {
+        showToast('Preencha o nome e o custo de pelo menos 1 item.');
+        return;
+      }
+
+      const pct = parseFloat(document.getElementById('nfeProfitPct').value) || 0;
+      const supplier = document.getElementById('nfeSupplierInfo').textContent || 'Entrada Manual';
+      const catalog = getStockCatalog();
+
+      const nfNumber = currentNfeHeader?.nNF || String(Date.now()).slice(-4);
+      const nfSerie = currentNfeHeader?.serie || '1';
+      const archivedItems = [];
+
+      validItems.forEach(item => {
+        const sellPrice = calcSellPriceByMode(item.unitCost, pct, pricingMode);
+        const totalCostLine = Number((item.unitCost * item.qty).toFixed(2));
+        archivedItems.push({
+          name: item.name.trim(),
+          code: item.code || '',
+          ncm: item.ncm || '',
+          cfop: item.cfop || '',
+          unit: item.unit || 'UN',
+          qty: item.qty,
+          unitCost: item.unitCost,
+          totalCost: totalCostLine,
+          sellPrice
+        });
+
+        const existingIdx = catalog.findIndex(c => c.name.toLowerCase() === item.name.trim().toLowerCase());
+
+        if (existingIdx >= 0) {
+          catalog[existingIdx].qty = Number((catalog[existingIdx].qty + item.qty).toFixed(2));
+          catalog[existingIdx].unitCost = item.unitCost;
+          catalog[existingIdx].sellPrice = sellPrice;
+          catalog[existingIdx].pricingMode = pricingMode;
+          catalog[existingIdx].profitPct = pct;
+          catalog[existingIdx].lastInvoiceNumber = nfNumber;
+          catalog[existingIdx].updatedAt = new Date().toLocaleDateString('pt-BR');
+        } else {
+          catalog.unshift({
+            id: Date.now() + Math.random(),
+            name: item.name.trim(),
+            qty: item.qty,
+            unitCost: item.unitCost,
+            sellPrice,
+            pricingMode,
+            profitPct: pct,
+            supplier,
+            lastInvoiceNumber: nfNumber,
+            updatedAt: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+      });
+
+      // Arquiva a nota para consulta futura por número (ex.: 2001)
+      const invoices = getArchivedInvoices();
+      const totalNotaCost = archivedItems.reduce((acc, it) => acc + it.totalCost, 0);
+      invoices.unshift({
+        id: Date.now(),
+        number: nfNumber,
+        serie: nfSerie,
+        supplier,
+        date: new Date().toLocaleDateString('pt-BR'),
+        totalCost: totalNotaCost,
+        items: archivedItems
+      });
+      saveArchivedInvoices(invoices);
+      renderArchivedInvoices();
+
+      saveStockCatalog(catalog);
+      renderStockList();
+      resetNfeForm();
+      showToast(`${validItems.length} item(ns) salvo(s) no estoque e NF #${nfNumber} arquivada!`);
+    }
+
+    function renderArchivedInvoices() {
+      const listEl = document.getElementById('archivedInvoicesList');
+      const badgeEl = document.getElementById('archivedInvoicesCountBadge');
+      const searchVal = (document.getElementById('invoiceSearchNumberInput')?.value || '').trim().toLowerCase();
+      if (!listEl) return;
+
+      const invoices = getArchivedInvoices();
+      if (badgeEl) badgeEl.textContent = `${invoices.length} nota(s)`;
+
+      if (invoices.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-4 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            <p class="text-xs text-slate-400">Nenhuma nota arquivada ainda. Ao dar entrada em uma nota, ela fica salva aqui pelo número.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = searchVal
+        ? invoices.filter(inv =>
+            String(inv.number || '').toLowerCase().includes(searchVal) ||
+            String(inv.supplier || '').toLowerCase().includes(searchVal)
+          )
+        : invoices;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Nenhuma nota encontrada para "${escapeHTML(searchVal)}".</p>`;
+        return;
+      }
+
+      const shouldExpandByDefault = Boolean(searchVal);
+
+      listEl.innerHTML = filtered.map(inv => {
+        const itemsRows = (inv.items || []).map(it => `
+          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-200/70 dark:border-slate-700/70 last:border-b-0 text-[11px]">
+            <div class="min-w-0 flex-1">
+              <strong class="text-slate-800 dark:text-slate-100 block truncate">${escapeHTML(it.name)}</strong>
+              <span class="text-slate-400">${it.qty} ${escapeHTML(it.unit || 'un.')} • Custo unit.: <strong class="text-slate-700 dark:text-slate-200">${formatBRL(it.unitCost)}</strong></span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-[10px] text-slate-400 block">Custo Total</span>
+              <strong class="text-indigo-600 dark:text-indigo-400 font-bold">${formatBRL(it.totalCost)}</strong>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <details ${shouldExpandByDefault ? 'open' : ''} class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">Nota Nº ${escapeHTML(inv.number)}</span>
+                <span class="text-[10px] text-slate-400 ml-1.5">Série ${escapeHTML(inv.serie || '1')} • ${escapeHTML(inv.date || '')}</span>
+                <p class="text-[11px] text-slate-600 dark:text-slate-300 truncate">${escapeHTML(inv.supplier || 'Fornecedor')} (${(inv.items || []).length} item(ns))</p>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-[10px] text-slate-400 block">Total Custo</span>
+                <strong class="text-xs font-extrabold text-slate-900 dark:text-white">${formatBRL(inv.totalCost)}</strong>
+              </div>
+            </summary>
+            <div class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+              ${itemsRows}
+            </div>
+          </details>
+        `;
+      }).join('');
+    }
+
+    function resetNfeForm() {
+      if (isScanning) stopBarcodeScanner();
+      document.getElementById('nfeAccessKey').value = '';
+      document.getElementById('nfeMetaBox').classList.add('hidden');
+      nfeDraftItems = [{ id: Date.now(), name: '', qty: 1, unitCost: 0 }];
+      renderNfeDraftItems();
+      showToast('Formulário da nota limpo.');
+    }
+
+    function getStockCatalog() {
+      try {
+        const raw = localStorage.getItem(STOCK_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStockCatalog(items) {
+      try {
+        localStorage.setItem(STOCK_STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        console.error('Erro ao salvar estoque:', e);
+      }
+    }
+
+    function commitNfeItemsToStock() {
+      const validItems = nfeDraftItems.filter(x => x.name.trim() !== '' && x.unitCost > 0);
+      if (validItems.length === 0) {
+        showToast('Preencha o nome e o custo de pelo menos 1 item.');
+        return;
+      }
+
+      const pct = parseFloat(document.getElementById('nfeProfitPct').value) || 0;
+      const supplier = document.getElementById('nfeSupplierInfo').textContent || 'Entrada Manual';
+      const catalog = getStockCatalog();
+
+      validItems.forEach(item => {
+        const sellPrice = calcSellPriceByMode(item.unitCost, pct, pricingMode);
+        const existingIdx = catalog.findIndex(c => c.name.toLowerCase() === item.name.trim().toLowerCase());
+
+        if (existingIdx >= 0) {
+          catalog[existingIdx].qty = Number((catalog[existingIdx].qty + item.qty).toFixed(2));
+          catalog[existingIdx].unitCost = item.unitCost;
+          catalog[existingIdx].sellPrice = sellPrice;
+          catalog[existingIdx].pricingMode = pricingMode;
+          catalog[existingIdx].profitPct = pct;
+          catalog[existingIdx].updatedAt = new Date().toLocaleDateString('pt-BR');
+        } else {
+          catalog.unshift({
+            id: Date.now() + Math.random(),
+            name: item.name.trim(),
+            qty: item.qty,
+            unitCost: item.unitCost,
+            sellPrice,
+            pricingMode,
+            profitPct: pct,
+            supplier,
+            updatedAt: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+      });
+
+      saveStockCatalog(catalog);
+      renderStockList();
+      resetNfeForm();
+      showToast(`${validItems.length} item(ns) salvo(s) no estoque!`);
+    }
+
+    function sendStockItemToProd(id) {
+      const catalog = getStockCatalog();
+      const item = catalog.find(x => x.id === id);
+      if (!item) return;
+
+      switchTab('prod');
+      document.getElementById('prodName').value = item.name;
+      document.getElementById('prodBaseCost').value = item.unitCost.toFixed(2);
+      calcProd();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Custo enviado para Produção!');
+    }
+
+    function adjustStockQty(id, delta) {
+      const catalog = getStockCatalog();
+      const item = catalog.find(x => x.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, Number((item.qty + delta).toFixed(2)));
+      saveStockCatalog(catalog);
+      renderStockList();
+    }
+
+    function deleteStockItem(id) {
+      const catalog = getStockCatalog().filter(x => x.id !== id);
+      saveStockCatalog(catalog);
+      renderStockList();
+      showToast('Item removido do estoque.');
+    }
+
+    function clearAllStock() {
+      saveStockCatalog([]);
+      quoteSelection = {};
+      renderStockList();
+      showToast('Estoque limpo.');
+    }
+
+    function toggleItemForQuote(id, checked) {
+      if (!quoteSelection[id]) {
+        quoteSelection[id] = { selected: checked, qty: 1 };
+      } else {
+        quoteSelection[id].selected = checked;
+      }
+      renderStockList();
+    }
+
+    function changeItemQuoteQty(id, deltaOrValue, isDirectInput = false) {
+      if (!quoteSelection[id]) {
+        quoteSelection[id] = { selected: true, qty: 1 };
+      }
+      const currentQty = quoteSelection[id].qty || 1;
+      const nextQty = isDirectInput
+        ? Math.max(1, parseInt(deltaOrValue, 10) || 1)
+        : Math.max(1, currentQty + deltaOrValue);
+
+      quoteSelection[id].qty = nextQty;
+      quoteSelection[id].selected = true;
+      renderStockList();
+    }
+
+    function toggleSelectAllQuote() {
+      const catalog = getStockCatalog();
+      const allSelected = catalog.length > 0 && catalog.every(item => quoteSelection[item.id]?.selected);
+      catalog.forEach(item => {
+        quoteSelection[item.id] = {
+          selected: !allSelected,
+          qty: quoteSelection[item.id]?.qty || 1
+        };
+      });
+      renderStockList();
+    }
+
+    function clearQuoteSelection() {
+      quoteSelection = {};
+      renderStockList();
+    }
+
+    function updateMultiQuoteSummary(catalog) {
+      const bar = document.getElementById('multiQuoteSummaryBar');
+      const countEl = document.getElementById('quoteSelectedCount');
+      const totalEl = document.getElementById('quoteSelectedTotal');
+      const profitEl = document.getElementById('quoteSelectedProfit');
+
+      const selectedItems = catalog.filter(item => quoteSelection[item.id]?.selected);
+      if (selectedItems.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      let totalSell = 0;
+      let totalProfit = 0;
+      let totalUnits = 0;
+
+      selectedItems.forEach(item => {
+        const q = quoteSelection[item.id]?.qty || 1;
+        totalUnits += q;
+        totalSell += item.sellPrice * q;
+        totalProfit += (item.sellPrice - item.unitCost) * q;
+      });
+
+      countEl.textContent = `${selectedItems.length} (${totalUnits} un.)`;
+      totalEl.textContent = formatBRL(totalSell);
+      profitEl.textContent = formatBRL(totalProfit);
+      bar.classList.remove('hidden');
+    }
+
+    function copyMultiItemWhatsAppQuote() {
+      const catalog = getStockCatalog();
+      const selectedItems = catalog.filter(item => quoteSelection[item.id]?.selected);
+      if (selectedItems.length === 0) {
+        showToast('Marque pelo menos 1 item para gerar o orçamento.');
+        return;
+      }
+
+      let grandTotal = 0;
+      const lines = selectedItems.map((item, index) => {
+        const q = quoteSelection[item.id]?.qty || 1;
+        const sub = item.sellPrice * q;
+        grandTotal += sub;
+        return `${index + 1}. *${item.name}*\n   ${q} un. x ${formatBRL(item.sellPrice)} = *${formatBRL(sub)}*`;
+      });
+
+      const msg = `*ORÇAMENTO — INFO PRINT SOLUTIONX* ✨\n\n` +
+                  `📋 *Itens Selecionados:*\n` +
+                  `${lines.join('\n\n')}\n\n` +
+                  `💰 *TOTAL GERAL: ${formatBRL(grandTotal)}*\n\n` +
+                  `_Orçamento válido por 7 dias. Qualquer dúvida, estou à disposição!_`;
+
+      copyTextToClipboard(msg, 'Orçamento multi-itens copiado para o WhatsApp!');
+    }
+
+    // =========================================================================
+    // MODAL INDIVIDUAL DO ITEM (FICHA COMPLETA + EDIÇÃO)
+    // =========================================================================
+    function openItemDetailModal(id) {
+      const catalog = getStockCatalog();
+      const item = catalog.find(x => x.id === id);
+      if (!item) return;
+
+      document.getElementById('modalItemId').value = item.id;
+      document.getElementById('modalItemTitle').textContent = item.name;
+      document.getElementById('modalItemName').value = item.name;
+      document.getElementById('modalItemStockQty').value = item.qty;
+      document.getElementById('modalItemUnitCost').value = item.unitCost;
+      document.getElementById('modalItemPricingMode').value = item.pricingMode || 'markup';
+      document.getElementById('modalItemProfitPct').value = item.profitPct ?? 100;
+      document.getElementById('modalItemSupplier').textContent = item.supplier || 'Entrada Manual';
+      document.getElementById('modalItemUpdated').textContent = item.updatedAt || '—';
+
+      recalcModalPreview();
+      document.getElementById('itemDetailModal').classList.remove('hidden');
+    }
+
+    function closeItemDetailModal() {
+      document.getElementById('itemDetailModal').classList.add('hidden');
+    }
+
+    function recalcModalPreview() {
+      const cost = parseFloat(document.getElementById('modalItemUnitCost').value) || 0;
+      const mode = document.getElementById('modalItemPricingMode').value;
+      const pct = parseFloat(document.getElementById('modalItemProfitPct').value) || 0;
+
+      const sell = calcSellPriceByMode(cost, pct, mode);
+      const profit = sell - cost;
+
+      document.getElementById('modalPreviewSellPrice').textContent = formatBRL(sell);
+      document.getElementById('modalPreviewUnitProfit').textContent = formatBRL(profit);
+    }
+
+    function saveModalItemChanges() {
+      const id = parseFloat(document.getElementById('modalItemId').value);
+      const catalog = getStockCatalog();
+      const idx = catalog.findIndex(x => x.id === id);
+      if (idx < 0) return;
+
+      const name = document.getElementById('modalItemName').value.trim();
+      if (!name) {
+        showToast('O nome do item não pode ficar vazio.');
+        return;
+      }
+
+      const qty = Math.max(0, parseFloat(document.getElementById('modalItemStockQty').value) || 0);
+      const unitCost = Math.max(0, parseFloat(document.getElementById('modalItemUnitCost').value) || 0);
+      const mode = document.getElementById('modalItemPricingMode').value;
+      const profitPct = Math.max(0, parseFloat(document.getElementById('modalItemProfitPct').value) || 0);
+      const sellPrice = calcSellPriceByMode(unitCost, profitPct, mode);
+
+      catalog[idx] = {
+        ...catalog[idx],
+        name,
+        qty,
+        unitCost,
+        sellPrice,
+        pricingMode: mode,
+        profitPct,
+        updatedAt: new Date().toLocaleDateString('pt-BR')
+      };
+
+      saveStockCatalog(catalog);
+      renderStockList();
+      closeItemDetailModal();
+      showToast('Ficha do item atualizada!');
+    }
+
+    function sendModalItemToProd() {
+      const id = parseFloat(document.getElementById('modalItemId').value);
+      closeItemDetailModal();
+      sendStockItemToProd(id);
+    }
+
+    function renderStockList() {
+      const listEl = document.getElementById('stockItemsList');
+      const summaryEl = document.getElementById('stockSummaryLine');
+      const clearBtn = document.getElementById('clearStockBtn');
+      const selectAllBtn = document.getElementById('selectAllQuoteBtn');
+      const query = (document.getElementById('stockSearchInput').value || '').toLowerCase().trim();
+
+      const catalog = getStockCatalog();
+      const totalCostValue = catalog.reduce((acc, item) => acc + (item.qty * item.unitCost), 0);
+      summaryEl.textContent = `${catalog.length} item(ns) • Estoque a custo: ${formatBRL(totalCostValue)}`;
+
+      updateMultiQuoteSummary(catalog);
+
+      if (catalog.length === 0) {
+        clearBtn.classList.add('hidden');
+        selectAllBtn.classList.add('hidden');
+        listEl.innerHTML = `
+          <div class="text-center py-5 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            <p class="text-xs text-slate-400">Seu catálogo está vazio. Escaneie ou importe uma nota acima para começar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      selectAllBtn.classList.remove('hidden');
+      const allSelected = catalog.every(item => quoteSelection[item.id]?.selected);
+      selectAllBtn.textContent = allSelected ? 'Desmarcar todos' : 'Marcar todos';
+
+      const filtered = query ? catalog.filter(x => x.name.toLowerCase().includes(query)) : catalog;
+
+      listEl.innerHTML = filtered.map(item => {
+        const isSelected = Boolean(quoteSelection[item.id]?.selected);
+        const quoteQty = quoteSelection[item.id]?.qty || 1;
+        const subtotalQuote = item.sellPrice * quoteQty;
+        const cardBorder = isSelected
+          ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/35'
+          : 'border-slate-200/80 dark:border-slate-700/70 bg-slate-50 dark:bg-slate-800/70';
+
+        return `
+          <div class="p-3 rounded-xl border ${cardBorder} transition space-y-2.5">
+            <!-- Linha Superior: Checkbox de Seleção + Nome Clicável (Abre Ficha) + Preço Unitário -->
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" ${isSelected ? 'checked' : ''}
+                onchange="toggleItemForQuote(${item.id}, this.checked)"
+                aria-label="Selecionar ${escapeHTML(item.name)} para orçamento"
+                class="mt-1 w-5 h-5 rounded-md accent-blue-600 cursor-pointer shrink-0" />
+
+              <button type="button" onclick="openItemDetailModal(${item.id})" class="flex-1 text-left min-w-0 group">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate underline decoration-slate-300 dark:decoration-slate-600 underline-offset-2">
+                    ${escapeHTML(item.name)}
+                  </p>
+                </div>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                  Estoque: <strong>${item.qty}</strong> • Unit.: <strong class="text-emerald-600 dark:text-emerald-400">${formatBRL(item.sellPrice)}</strong>
+                </span>
+              </button>
+
+              <button type="button" onclick="deleteStockItem(${item.id})" aria-label="Excluir item" class="p-1.5 text-slate-400 hover:text-rose-500 shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Linha Inferior: Controle Rápido de Quantidade do Orçamento + Subtotal -->
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-700/70">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-semibold uppercase text-slate-400 mr-1">Qtd. Orç.:</span>
+                <button type="button" onclick="changeItemQuoteQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-sm flex items-center justify-center active:scale-95">-</button>
+                <input type="number" inputmode="numeric" min="1" value="${quoteQty}"
+                  onchange="changeItemQuoteQty(${item.id}, this.value, true)"
+                  class="w-12 h-7 text-center rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-extrabold" />
+                <button type="button" onclick="changeItemQuoteQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold text-sm flex items-center justify-center active:scale-95">+</button>
+              </div>
+
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block">Subtotal</span>
+                <strong class="text-xs sm:text-sm font-extrabold ${isSelected ? 'text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-300'}">
+                  ${formatBRL(subtotalQuote)}
+                </strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     // =========================================================================
@@ -1009,55 +2548,364 @@
     }
 
     // =========================================================================
-    // BACKUP E RESTAURAÇÃO DO HISTÓRICO (JSON)
+    // CUSTOMIZADOR & GERADOR DE ORÇAMENTO EM PDF (JSPDF)
     // =========================================================================
-    function exportHistoryBackup() {
-      const history = getHistory();
-      if (history.length === 0) {
-        showToast('Nenhum cálculo salvo para exportar.');
-        return;
-      }
-      const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup-solutionx-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Backup exportado com sucesso!');
+    const PDF_BRAND_KEY = 'ipsx_pdf_brand_v1';
+    let pdfBrandPrefs = {
+      companyName: 'Info Print SolutionX',
+      companyDoc: '',
+      companyPhone: '',
+      companyPix: '',
+      accentColor: '#1d4ed8',
+      logoDataUrl: ''
+    };
+
+    function loadPdfBrandPrefs() {
+      try {
+        const raw = localStorage.getItem(PDF_BRAND_KEY);
+        if (raw) {
+          pdfBrandPrefs = { ...pdfBrandPrefs, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+
+      document.getElementById('pdfCompanyName').value = pdfBrandPrefs.companyName || 'Info Print SolutionX';
+      document.getElementById('pdfCompanyDoc').value = pdfBrandPrefs.companyDoc || '';
+      document.getElementById('pdfCompanyPhone').value = pdfBrandPrefs.companyPhone || '';
+      document.getElementById('pdfCompanyPix').value = pdfBrandPrefs.companyPix || '';
+
+      updateLogoPreviewUI();
+      const colorBtn = document.querySelector(`.pdf-color-dot[data-color="${pdfBrandPrefs.accentColor}"]`);
+      if (colorBtn) setPdfAccentColor(pdfBrandPrefs.accentColor, colorBtn, false);
     }
 
-    function importHistoryBackup(event) {
+    function savePdfBrandPrefs() {
+      pdfBrandPrefs.companyName = document.getElementById('pdfCompanyName').value.trim() || 'Info Print SolutionX';
+      pdfBrandPrefs.companyDoc = document.getElementById('pdfCompanyDoc').value.trim();
+      pdfBrandPrefs.companyPhone = document.getElementById('pdfCompanyPhone').value.trim();
+      pdfBrandPrefs.companyPix = document.getElementById('pdfCompanyPix').value.trim();
+      try {
+        localStorage.setItem(PDF_BRAND_KEY, JSON.stringify(pdfBrandPrefs));
+      } catch (e) {}
+    }
+
+    function setPdfAccentColor(hex, btnEl, persist = true) {
+      pdfBrandPrefs.accentColor = hex;
+      document.querySelectorAll('.pdf-color-dot').forEach(b => {
+        b.classList.remove('ring-2', 'ring-offset-2', 'ring-blue-500');
+      });
+      if (btnEl) {
+        btnEl.classList.add('ring-2', 'ring-offset-2', 'ring-blue-500');
+      }
+      if (persist) savePdfBrandPrefs();
+    }
+
+    function updateLogoPreviewUI() {
+      const img = document.getElementById('pdfLogoPreviewImg');
+      const placeholder = document.getElementById('pdfLogoPlaceholder');
+      const removeBtn = document.getElementById('btnRemovePdfLogo');
+
+      if (pdfBrandPrefs.logoDataUrl) {
+        img.src = pdfBrandPrefs.logoDataUrl;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        removeBtn.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+      }
+    }
+
+    function handlePdfLogoUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
+
       const reader = new FileReader();
       reader.onload = (e) => {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported)) throw new Error('Formato inválido');
-          const current = getHistory();
-          const merged = [...imported, ...current].slice(0, 50);
-          saveHistory(merged);
-          renderHistory();
-          showToast('Backup restaurado com sucesso!');
-        } catch (err) {
-          showToast('Arquivo de backup inválido.');
-        }
-        event.target.value = '';
+        const image = new Image();
+        image.onload = () => {
+          // Redimensiona suavemente para caber no localStorage e no cabeçalho do PDF
+          const canvas = document.createElement('canvas');
+          const maxDim = 240;
+          let w = image.width;
+          let h = image.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, 0, 0, w, h);
+          pdfBrandPrefs.logoDataUrl = canvas.toDataURL('image/png');
+          updateLogoPreviewUI();
+          savePdfBrandPrefs();
+          showToast('Logo salva para seus orçamentos!');
+        };
+        image.src = e.target.result;
       };
-      reader.readAsText(file);
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function removePdfLogo() {
+      pdfBrandPrefs.logoDataUrl = '';
+      updateLogoPreviewUI();
+      savePdfBrandPrefs();
+      showToast('Logo removida.');
+    }
+
+    function openPdfModal(sourceType) {
+      if (sourceType === 'multi') {
+        const catalog = getStockCatalog();
+        const selectedItems = catalog.filter(item => quoteSelection[item.id]?.selected);
+        if (selectedItems.length === 0) {
+          showToast('Marque pelo menos 1 item no catálogo primeiro.');
+          return;
+        }
+        document.getElementById('pdfNotes').value =
+          'Orçamento válido conforme disponibilidade de estoque. Pagamento via Pix, Dinheiro ou Cartão.';
+      } else if (sourceType === 'ti') {
+        calcTi();
+        document.getElementById('pdfNotes').value =
+          'Garantia de serviço técnico especializado. Peças/licenças inclusas conforme especificado acima.';
+      } else {
+        calcProd();
+        document.getElementById('pdfNotes').value =
+          'Pagamento: 50% na aprovação da arte/pedido e 50% na entrega. Parcelamento em até 3x sem juros acima de 10 un.';
+      }
+
+      document.getElementById('pdfQuoteSourceType').value = sourceType;
+      document.getElementById('pdfExtraDiscount').value = 0;
+      document.getElementById('pdfCustomModal').classList.remove('hidden');
+    }
+
+    function closePdfModal() {
+      document.getElementById('pdfCustomModal').classList.add('hidden');
+    }
+
+    function hexToRgbArray(hex) {
+      const clean = (hex || '#1d4ed8').replace('#', '');
+      const num = parseInt(clean, 16);
+      return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+    }
+
+    function generateCustomQuotePdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Biblioteca de PDF carregando. Tente novamente em instantes.');
+        return;
+      }
+
+      savePdfBrandPrefs();
+      const sourceType = document.getElementById('pdfQuoteSourceType').value;
+      const clientName = document.getElementById('pdfClientName').value.trim() || 'Cliente';
+      const clientContact = document.getElementById('pdfClientContact').value.trim();
+      const validity = document.getElementById('pdfValidityDays').value.trim() || '7 dias';
+      const delivery = document.getElementById('pdfDeliveryTime').value.trim() || 'A combinar';
+      const extraDiscount = Math.max(0, parseFloat(document.getElementById('pdfExtraDiscount').value) || 0);
+      const notes = document.getElementById('pdfNotes').value.trim();
+
+      let rows = [];
+      let subtotal = 0;
+
+      if (sourceType === 'prod') {
+        const s = currentProdState;
+        subtotal = s.totalOrder;
+        rows.push([
+          '1',
+          s.name + (s.isWholesale ? ` (Atacado ${s.wholesaleDisc}% OFF)` : ''),
+          `${s.qty} un.`,
+          formatBRL(s.unitSellPrice),
+          formatBRL(s.totalOrder)
+        ]);
+      } else if (sourceType === 'ti') {
+        const s = currentTiState;
+        subtotal = s.finalPrice;
+        rows.push([
+          '1',
+          `${s.desc} (${s.techHours}h técnicas)`,
+          '1 serv.',
+          formatBRL(s.finalPrice),
+          formatBRL(s.finalPrice)
+        ]);
+      } else {
+        const catalog = getStockCatalog();
+        const selected = catalog.filter(item => quoteSelection[item.id]?.selected);
+        selected.forEach((item, idx) => {
+          const q = quoteSelection[item.id]?.qty || 1;
+          const lineTotal = item.sellPrice * q;
+          subtotal += lineTotal;
+          rows.push([
+            String(idx + 1),
+            item.name,
+            `${q} un.`,
+            formatBRL(item.sellPrice),
+            formatBRL(lineTotal)
+          ]);
+        });
+      }
+
+      const finalTotal = Math.max(0, subtotal - extraDiscount);
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const rgb = hexToRgbArray(pdfBrandPrefs.accentColor);
+
+      // Faixa Superior Colorida
+      doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+      doc.rect(0, 0, 210, 36, 'F');
+
+      let textStartX = 14;
+      if (pdfBrandPrefs.logoDataUrl) {
+        try {
+          doc.setFillColor(255, 255, 255);
+          doc.roundedRect(14, 6, 24, 24, 3, 3, 'F');
+          doc.addImage(pdfBrandPrefs.logoDataUrl, 'PNG', 15.5, 7.5, 21, 21);
+          textStartX = 43;
+        } catch (e) {}
+      }
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text(pdfBrandPrefs.companyName, textStartX, 15);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      const subCompany = [
+        pdfBrandPrefs.companyDoc ? `CNPJ/CPF: ${pdfBrandPrefs.companyDoc}` : '',
+        pdfBrandPrefs.companyPhone ? `Contato: ${pdfBrandPrefs.companyPhone}` : ''
+      ].filter(Boolean).join('  •  ') || 'Proposta Comercial & Orçamento';
+      doc.text(subCompany, textStartX, 22);
+
+      if (pdfBrandPrefs.companyPix) {
+        doc.text(`Pix: ${pdfBrandPrefs.companyPix}`, textStartX, 28);
+      }
+
+      // Número e Data do Orçamento à direita
+      const todayStr = new Date().toLocaleDateString('pt-BR');
+      const quoteCode = `#${String(Date.now()).slice(-5)}`;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.text(`ORÇAMENTO ${quoteCode}`, 196, 15, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text(`Emissão: ${todayStr}`, 196, 21, { align: 'right' });
+      doc.text(`Validade: ${validity}`, 196, 27, { align: 'right' });
+
+      // Caixa de Dados do Cliente
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(14, 42, 182, 20, 2.5, 2.5, 'FD');
+
+      doc.setTextColor(71, 85, 105);
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'bold');
+      doc.text('CLIENTE / DESTINATÁRIO', 18, 48);
+      doc.text('PRAZO DE ENTREGA', 145, 48);
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
+      doc.text(clientName, 18, 54);
+      doc.text(delivery, 145, 54);
+
+      if (clientContact) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Contato / Doc.: ${clientContact}`, 18, 59);
+      }
+
+      // Tabela de Itens
+      doc.autoTable({
+        startY: 68,
+        head: [['#', 'Descrição do Item / Serviço', 'Qtd.', 'Valor Unit.', 'Total']],
+        body: rows,
+        theme: 'grid',
+        headStyles: {
+          fillColor: rgb,
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+          fontSize: 9
+        },
+        bodyStyles: {
+          fontSize: 9,
+          textColor: [30, 41, 59]
+        },
+        columnStyles: {
+          0: { cellWidth: 12, halign: 'center' },
+          1: { cellWidth: 'auto' },
+          2: { cellWidth: 22, halign: 'center' },
+          3: { cellWidth: 32, halign: 'right' },
+          4: { cellWidth: 34, halign: 'right', fontStyle: 'bold' }
+        },
+        margin: { left: 14, right: 14 }
+      });
+
+      let finalY = doc.lastAutoTable.finalY + 8;
+
+      // Bloco de Totais
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(120, finalY, 76, extraDiscount > 0 ? 24 : 16, 2.5, 2.5, 'FD');
+
+      let lineY = finalY + 6;
+      if (extraDiscount > 0) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9);
+        doc.setTextColor(71, 85, 105);
+        doc.text('Subtotal:', 125, lineY);
+        doc.text(formatBRL(subtotal), 192, lineY, { align: 'right' });
+
+        lineY += 5.5;
+        doc.setTextColor(225, 29, 72);
+        doc.text('Desconto:', 125, lineY);
+        doc.text(`- ${formatBRL(extraDiscount)}`, 192, lineY, { align: 'right' });
+        lineY += 6.5;
+      } else {
+        lineY = finalY + 10.5;
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+      doc.text('TOTAL GERAL:', 125, lineY);
+      doc.text(formatBRL(finalTotal), 192, lineY, { align: 'right' });
+
+      // Observações e Condições
+      if (notes) {
+        const obsY = finalY + (extraDiscount > 0 ? 32 : 24);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(51, 65, 85);
+        doc.text('Observações e Condições Comerciais:', 14, obsY);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        const splitNotes = doc.splitTextToSize(notes, 182);
+        doc.text(splitNotes, 14, obsY + 5);
+      }
+
+      // Rodapé
+      doc.setFontSize(8);
+      doc.setTextColor(148, 163, 184);
+      doc.text(`Documento gerado por ${pdfBrandPrefs.companyName} • Obrigado pela preferência!`, 105, 287, { align: 'center' });
+
+      const safeClient = clientName.toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'cliente';
+      doc.save(`orcamento-${safeClient}-${quoteCode.replace('#', '')}.pdf`);
+
+      closePdfModal();
+      showToast('PDF baixado com sucesso! Pronto para enviar.');
     }
 
     // =========================================================================
     // HISTÓRICO SALVO (LOCALSTORAGE)
     // =========================================================================
-    const STORAGE_KEY = 'ipsx_calc_history_v2';
+    const HISTORY_STORAGE_KEY = 'ipsx_calc_history_v1';
 
     function getHistory() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
         return raw ? JSON.parse(raw) : [];
       } catch (e) {
         return [];
@@ -1066,7 +2914,7 @@
 
     function saveHistory(items) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(items));
       } catch (e) {
         console.error('Erro ao salvar histórico:', e);
       }
@@ -1074,82 +2922,52 @@
 
     function saveCurrentCalc(type) {
       const history = getHistory();
-      const now = new Date();
-      const timestamp = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' +
-                        now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const now = new Date().toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
 
       if (type === 'prod') {
         calcProd();
-        history.unshift({ id: Date.now(), timestamp, ...currentProdState });
+        const s = currentProdState;
+        history.unshift({
+          id: Date.now(),
+          type: 'prod',
+          title: `${s.name} (${s.qty} un.)`,
+          unitPriceText: `${formatBRL(s.unitSellPrice)}/un.`,
+          totalText: formatBRL(s.totalOrder),
+          profitText: `Lucro: ${formatBRL(s.totalProfit)}`,
+          date: now,
+          raw: s
+        });
       } else {
         calcTi();
-        history.unshift({ id: Date.now(), timestamp, ...currentTiState });
+        const s = currentTiState;
+        history.unshift({
+          id: Date.now(),
+          type: 'ti',
+          title: s.desc,
+          unitPriceText: `${s.techHours}h técnicas`,
+          totalText: formatBRL(s.finalPrice),
+          profitText: `Lucro: ${formatBRL(s.netProfit)}`,
+          date: now,
+          raw: s
+        });
       }
 
-      if (history.length > 25) history.length = 25;
+      if (history.length > 30) history.pop();
       saveHistory(history);
       renderHistory();
-      showToast('Cálculo salvo no histórico!');
-    }
-
-    function loadHistoryItem(id) {
-      const history = getHistory();
-      const item = history.find(x => x.id === id);
-      if (!item) return;
-
-      if (item.type === 'prod') {
-        switchTab('prod');
-        document.getElementById('prodName').value = item.name === 'Item Exclusivo' ? '' : item.name;
-        document.getElementById('prodBaseCost').value = item.baseCost || '';
-        document.getElementById('prodSupplyCost').value = item.supplyCost || '';
-        document.getElementById('prodMachineMins').value = item.machineMins || '';
-        document.getElementById('prodMachineRate').value = item.machineRate ?? 0.35;
-        document.getElementById('prodQty').value = item.qty || 1;
-        document.getElementById('prodMargin').value = item.margin ?? 100;
-        document.getElementById('prodMarketFee').value = item.marketFee ?? 0;
-        document.getElementById('prodFixedFee').value = item.fixedFee ?? 0;
-        document.getElementById('prodWholesaleDisc').value = item.wholesaleDisc ?? 15;
-        document.getElementById('prodDasPct').value = item.dasPct ?? 0;
-        document.getElementById('prodCbsPct').value = item.cbsPct ?? 0;
-        document.getElementById('prodIbsPct').value = item.ibsPct ?? 0;
-        document.getElementById('prodCreditMode').value = item.taxCreditMode || 'pct';
-        document.getElementById('prodTaxCredit').value = item.taxCreditVal ?? 0;
-        if ((item.taxCreditVal ?? 0) > 0 || (item.cbsPct ?? 0) >= 5) {
-          document.getElementById('prodTaxCreditWrap').classList.remove('hidden');
-        }
-        clearPillSelection();
-        clearTaxPills('prod');
-        calcProd();
-      } else {
-        switchTab('ti');
-        document.getElementById('tiDesc').value = item.desc === 'Serviço Técnico / Licença TI' ? '' : item.desc;
-        document.getElementById('tiPartCost').value = item.partCost || '';
-        document.getElementById('tiTechHours').value = item.techHours ?? 1;
-        document.getElementById('tiHourlyRate').value = item.hourlyRate || '';
-        document.getElementById('tiOtherCost').value = item.otherCost || '';
-        document.getElementById('tiMargin').value = item.margin ?? 20;
-        document.getElementById('tiFee').value = item.fee ?? 0;
-        document.getElementById('tiDasPct').value = item.dasPct ?? 0;
-        document.getElementById('tiCbsPct').value = item.cbsPct ?? 0;
-        document.getElementById('tiIbsPct').value = item.ibsPct ?? 0;
-        document.getElementById('tiCreditMode').value = item.taxCreditMode || 'pct';
-        document.getElementById('tiTaxCredit').value = item.taxCreditVal ?? 0;
-        if ((item.taxCreditVal ?? 0) > 0 || (item.cbsPct ?? 0) >= 5) {
-          document.getElementById('tiTaxCreditWrap').classList.remove('hidden');
-        }
-        clearTaxPills('ti');
-        calcTi();
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('Cálculo carregado!');
+      showToast('Salvo no histórico!');
     }
 
     function deleteHistoryItem(id) {
-      const history = getHistory().filter(x => x.id !== id);
-      saveHistory(history);
+      const next = getHistory().filter(item => item.id !== id);
+      saveHistory(next);
       renderHistory();
-      showToast('Item removido.');
+      showToast('Item removido do histórico.');
     }
 
     function clearAllHistory() {
@@ -1161,68 +2979,109 @@
     function renderHistory() {
       const listEl = document.getElementById('historyList');
       const clearBtn = document.getElementById('clearHistoryBtn');
-      const history = getHistory();
+      if (!listEl) return;
 
+      const history = getHistory();
       if (history.length === 0) {
-        clearBtn.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
         listEl.innerHTML = `
-          <div class="text-center py-6 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
-            <p class="text-xs text-slate-400">Nenhum cálculo salvo ainda. Toque em <strong>Salvar Cálculo</strong> para guardar aqui.</p>
+          <div class="text-center py-5 px-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+            <p class="text-xs text-slate-400">Nenhum cálculo salvo ainda. Toque em <strong>Salvar</strong> para guardar aqui.</p>
           </div>
         `;
         return;
       }
 
-      clearBtn.classList.remove('hidden');
+      if (clearBtn) clearBtn.classList.remove('hidden');
+
       listEl.innerHTML = history.map(item => {
-        const isProd = item.type === 'prod';
-        const title = isProd ? item.name : item.desc;
-        const badgeClass = isProd
+        const badgeClass = item.type === 'prod'
           ? 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'
-          : 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300';
-        const badgeLabel = isProd ? `Produção • ${item.qty} un.` : 'Serviço / TI';
-        const mainPrice = isProd ? formatBRL(item.totalOrder) : formatBRL(item.finalPrice);
-        const profitVal = isProd ? formatBRL(item.totalProfit) : formatBRL(item.netProfit);
-        const taxSum = ((item.dasPct || 0) + (item.cbsPct || 0) + (item.ibsPct || 0)).toFixed(1);
+          : 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300';
+        const badgeLabel = item.type === 'prod' ? 'Produção' : 'Serviço TI';
 
         return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70">
-            <button type="button" onclick="loadHistoryItem(${item.id})" class="flex-1 text-left min-w-0">
-              <div class="flex items-center gap-2 mb-1 flex-wrap">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeClass}">${badgeLabel}</span>
-                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-cyan-950/60 text-cyan-300">Imp: ${taxSum}%</span>
-                <span class="text-[10px] text-slate-400">${item.timestamp}</span>
+                <span class="text-[11px] text-slate-400">${escapeHTML(item.date)}</span>
               </div>
-              <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHTML(title)}</p>
-              <div class="flex items-center gap-3 mt-0.5 text-xs">
-                <span class="font-extrabold text-slate-900 dark:text-white">${mainPrice}</span>
-                <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Lucro: ${profitVal}</span>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate mt-1">${escapeHTML(item.title)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                ${escapeHTML(item.unitPriceText)} • <span class="text-emerald-600 dark:text-emerald-400 font-semibold">${escapeHTML(item.profitText)}</span>
+              </p>
+            </div>
+            <div class="text-right shrink-0 flex items-center gap-2">
+              <div>
+                <span class="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white block">${escapeHTML(item.totalText)}</span>
               </div>
-            </button>
-            <button type="button" onclick="deleteHistoryItem(${item.id})" aria-label="Excluir" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
+              <button type="button" onclick="deleteHistoryItem(${item.id})" aria-label="Excluir item" class="p-1.5 text-slate-400 hover:text-rose-500 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
     }
 
-    function escapeHTML(str) {
-      return String(str).replace(/[&<>"']/g, tag => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[tag]));
+    // =========================================================================
+    // BACKUP E RESTAURAÇÃO DO HISTÓRICO (JSON)
+    // =========================================================================
+    function exportHistoryBackup() {
+      const payload = {
+        app: 'InfoPrintSolutionX',
+        exportedAt: new Date().toISOString(),
+        history: getHistory(),
+        stock: getStockCatalog()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-infoprint-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup exportado com sucesso!');
+    }
+
+    function importHistoryBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.history)) {
+            saveHistory(parsed.history);
+            renderHistory();
+          }
+          if (Array.isArray(parsed.stock)) {
+            saveStockCatalog(parsed.stock);
+            renderStockList();
+          }
+          showToast('Backup restaurado com sucesso!');
+        } catch (err) {
+          showToast('Arquivo de backup inválido.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
     }
 
     // Inicialização ao carregar
     window.addEventListener('DOMContentLoaded', () => {
+      loadPdfBrandPrefs();
       calcProd();
       calcTi();
+      renderNfeDraftItems();
+      renderStockList();
+      renderArchivedInvoices();
       renderHistory();
     });
   </script>
