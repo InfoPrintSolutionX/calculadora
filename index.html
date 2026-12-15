@@ -36,6 +36,10 @@
   <style>
     * {
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    button, [role="button"], label[for], input, select {
+      touch-action: manipulation;
     }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -605,14 +609,14 @@
   </main>
 
   <!-- Toast de Notificação (Substitui alert) -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
-    <div id="toastMsg" class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 dark:border-slate-200 flex items-center gap-2 whitespace-nowrap">
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden transition-all duration-200">
+    <div id="toastMsg" class="pointer-events-none bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 dark:border-slate-200 flex items-center gap-2 whitespace-nowrap">
       <span>Copiado com sucesso!</span>
     </div>
   </div>
 
   <!-- Textarea oculto para fallback seguro de área de transferência -->
-  <textarea id="clipboardFallback" class="sr-only" aria-hidden="true"></textarea>
+  <textarea id="clipboardFallback" class="hidden" aria-hidden="true"></textarea>
 
   <script>
     // =========================================================================
@@ -628,14 +632,12 @@
       const toast = document.getElementById('toast');
       const toastMsg = document.getElementById('toastMsg');
       toastMsg.textContent = message;
-      toast.classList.remove('opacity-0', 'translate-y-3');
-      toast.classList.add('opacity-100', 'translate-y-0');
+      toast.classList.remove('hidden');
 
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-3');
-      }, 2800);
+        toast.classList.add('hidden');
+      }, 2400);
     }
 
     function copyTextToClipboard(text, successMsg = 'Copiado para a área de transferência!') {
@@ -1219,4 +1221,10 @@
 
     // Inicialização ao carregar
     window.addEventListener('DOMContentLoaded', () => {
-<!-- ... existing code code ... -->
+      calcProd();
+      calcTi();
+      renderHistory();
+    });
+  </script>
+</body>
+</html>
