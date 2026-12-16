@@ -77,7 +77,8 @@
       color: #0f172a !important;
     }
     body.light-theme .bg-slate-900,
-    body.light-theme .bg-slate-900\/90 {
+    body.light-theme .bg-slate-900\/90,
+    body.light-theme section .bg-slate-900 {
       background-color: #ffffff !important;
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
@@ -85,7 +86,9 @@
     body.light-theme .bg-slate-950,
     body.light-theme .bg-slate-950\/80,
     body.light-theme .bg-slate-950\/70,
-    body.light-theme .bg-slate-950\/60 {
+    body.light-theme .bg-slate-950\/60,
+    body.light-theme section .bg-slate-950,
+    body.light-theme section .bg-slate-950\/80 {
       background-color: #f8fafc !important;
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
@@ -113,8 +116,16 @@
       color: #475569 !important;
     }
     body.light-theme .bg-gradient-to-br.text-white,
-    body.light-theme .bg-gradient-to-br.text-white * {
+    body.light-theme .bg-gradient-to-br.text-white *,
+    body.light-theme [class*="from-blue-600"],
+    body.light-theme [class*="from-blue-600"] *,
+    body.light-theme [class*="from-indigo-600"],
+    body.light-theme [class*="from-indigo-600"] * {
       color: #ffffff !important;
+    }
+    body.light-theme nav button,
+    body.light-theme section button:not(.bg-blue-600):not(.bg-emerald-600):not(.bg-indigo-600) {
+      color: #0f172a !important;
     }
     body.light-theme nav button.bg-blue-600,
     body.light-theme button.bg-blue-600,
@@ -129,6 +140,18 @@
       background-color: #ffffff !important;
       border-color: #94a3b8 !important;
       color: #0f172a !important;
+    }
+    body.light-theme .header-subtle-controls button {
+      color: #334155 !important;
+    }
+    body.light-theme .header-subtle-controls button.bg-blue-600\/80 {
+      color: #ffffff !important;
+    }
+
+    /* Garante que o Modo Escuro sempre tenha fundo escuro limpo mesmo se estilos externos interferirem */
+    body:not(.light-theme) {
+      background-color: #020617 !important;
+      color: #f1f5f9 !important;
     }
 
     /* Evita que valores monetários grandes estourem os cards em telas estreitas */
@@ -196,7 +219,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v4.4</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v4.9</span>
             <span id="accountSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Modo Local</span>
           </div>
           <p id="loggedAccountSubtitle" class="text-xs text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
@@ -227,7 +250,7 @@
         Produção &amp; Serviços
       </button>
       <button type="button" id="tabBtn-catalogo" onclick="switchTab('catalogo')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
-        Catálogo &amp; NF-e
+        NF-e
       </button>
       <button type="button" id="tabBtn-estoque" onclick="switchTab('estoque')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
         Estoque
@@ -260,6 +283,9 @@
               <label class="block text-xs font-semibold text-slate-400 mb-1">Categoria / Modo</label>
               <select id="calcCategory" onchange="onCategoryChange()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-semibold">
                 <option value="3d">Impressão 3D (Filamento)</option>
+                <option value="grafica">Gráfica / Impressão &amp; Papelaria</option>
+                <option value="sublimacao">Sublimação / Brindes / Canecas</option>
+                <option value="laser">Corte &amp; Gravação a Laser / CNC</option>
                 <option value="servico">Serviço / Hora Técnica</option>
               </select>
             </div>
@@ -312,7 +338,21 @@
             <p id="filamentDensityHint" class="text-[11px] text-slate-400"></p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div id="extraMaterialBox" class="hidden p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label id="extraMaterialLabel" class="block text-xs font-semibold text-slate-400 mb-1">Custo de Insumos / Mídia (R$)</label>
+                <input id="extraMaterialCost" type="number" step="0.01" min="0" value="0" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Qtd / Folhas / Unidades</label>
+                <input id="extraMaterialQty" type="number" step="1" min="1" value="1" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+              </div>
+            </div>
+            <p id="extraMaterialHint" class="text-[11px] text-slate-400"></p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-400 mb-1">Horas de Trabalho / Máquina</label>
               <input id="prodHours" type="number" step="0.1" min="0" value="2" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm" />
@@ -322,7 +362,14 @@
               <input id="prodHourCost" type="number" step="0.01" min="0" value="12" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Markup / Lucro (%)</label>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Regra de Lucro</label>
+              <select id="prodProfitMode" onchange="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
+                <option value="markup">Markup (% sobre custo)</option>
+                <option value="margin">Margem (% sobre venda)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Lucro (%)</label>
               <input id="prodMarkup" type="number" step="1" min="0" value="80" oninput="calculateProduction()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
             </div>
           </div>
@@ -334,36 +381,52 @@
 
         <div class="lg:col-span-5 bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3">
           <h3 class="text-sm font-extrabold">Resumo da Produção</h3>
-          <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
+          <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white space-y-1">
             <span class="text-xs uppercase opacity-85 font-semibold">Valor Sugerido de Venda</span>
-            <div id="prodSuggestedPrice" class="text-2xl sm:text-3xl font-extrabold mt-0.5">R$ 0,00</div>
+            <div id="prodSuggestedPrice" class="text-2xl sm:text-3xl font-extrabold">R$ 0,00</div>
           </div>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 min-w-0">
-              <span class="text-slate-400 block">Custo Total</span>
-              <strong id="prodTotalCost" class="text-xs sm:text-sm font-extrabold block">R$ 0,00</strong>
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+              <span class="text-slate-400 block">Custo Total Estimado</span>
+              <strong id="prodTotalCost" class="text-sm font-extrabold">R$ 0,00</strong>
             </div>
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 min-w-0">
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <span class="text-slate-400 block">Lucro Estimado</span>
-              <strong id="prodEstimatedProfit" class="text-xs sm:text-sm font-extrabold text-emerald-400 block">R$ 0,00</strong>
+              <strong id="prodEstimatedProfit" class="text-sm font-extrabold text-emerald-400">R$ 0,00</strong>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 2: CATÁLOGO & NF-E -->
+    <!-- ABA 2: NF-E -->
     <section id="tab-catalogo" class="hidden space-y-5">
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold">Entrada de NF-e &amp; Leitor DANFE</h2>
-            <p class="text-xs text-slate-400">Importe o XML da NF-e ou informe/leia a chave de acesso de 44 dígitos</p>
+            <p class="text-xs text-slate-400">Importe o XML da NF-e, leia o código/chave pela câmera ou informe os 44 dígitos</p>
           </div>
-          <label class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
-            Importar XML NF-e
-            <input type="file" id="xmlFileInput" accept=".xml,text/xml" onchange="handleXmlUpload(event)" class="hidden" />
-          </label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openCameraScanner('nfe')" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">
+              Ler Câmera (Chave/Código)
+            </button>
+            <label class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
+              Importar XML NF-e
+              <input type="file" id="xmlFileInput" accept=".xml,text/xml" onchange="handleXmlUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div id="cameraScannerBox-nfe" class="hidden p-3.5 rounded-xl bg-slate-950 border border-indigo-500/40 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-300">Câmera Ativa — Leitura de Código / Chave NF-e</span>
+            <button type="button" onclick="closeCameraScanner('nfe')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">
+              Fechar Câmera
+            </button>
+          </div>
+          <video id="cameraVideo-nfe" autoplay playsinline muted class="w-full max-h-60 rounded-xl bg-black object-cover"></video>
+          <p id="cameraStatus-nfe" class="text-[11px] text-slate-400">Aponte a câmera para o código de barras ou chave de acesso...</p>
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
@@ -458,7 +521,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
             <div class="sm:col-span-3 min-w-0">
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Código / Barras</label>
-              <input id="manualItemCode" type="text" placeholder="Opcional" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-mono" />
+              <div class="flex gap-1.5">
+                <input id="manualItemCode" type="text" placeholder="Código ou barras" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-mono" />
+                <button type="button" onclick="openCameraScanner('estoque')" title="Ler código de barras pela câmera" class="px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 cursor-pointer transition">
+                  Cam
+                </button>
+              </div>
             </div>
             <div class="sm:col-span-3 min-w-0">
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Quantidade</label>
@@ -477,6 +545,17 @@
                 + Item na Conferência
               </button>
             </div>
+          </div>
+
+          <div id="cameraScannerBox-estoque" class="hidden p-3 rounded-xl bg-slate-900 border border-indigo-500/40 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-300">Leitor de Código de Barras (Câmera)</span>
+              <button type="button" onclick="closeCameraScanner('estoque')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">
+                Fechar
+              </button>
+            </div>
+            <video id="cameraVideo-estoque" autoplay playsinline muted class="w-full max-h-56 rounded-xl bg-black object-cover"></video>
+            <p id="cameraStatus-estoque" class="text-[11px] text-slate-400">Posicione o código de barras na frente da câmera...</p>
           </div>
         </div>
 
@@ -641,21 +720,50 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold">Orçamento &amp; Resumo</h2>
-            <p class="text-xs text-slate-400">Itens adicionados para orçamento e impressão/PDF</p>
+            <p class="text-xs text-slate-400">Itens adicionados para orçamento, regra de lucro, operadora de cartão e impressão/PDF</p>
           </div>
           <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
             Imprimir / Salvar PDF
           </button>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Margem / Markup do Orçamento (%)</label>
-            <input id="quoteMarkupPct" type="number" step="1" min="0" value="50" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold" />
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Regra de Lucro</label>
+            <select id="quoteProfitMode" onchange="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
+              <option value="markup">Markup (% sobre custo)</option>
+              <option value="margin">Margem (% sobre venda)</option>
+            </select>
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Lucro do Orçamento (%)</label>
+            <input id="quoteMarkupPct" type="number" step="1" min="0" value="50" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Operadora de Cartão</label>
+            <select id="quoteCardProvider" onchange="onQuoteCardProviderChange()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
+              <option value="none">Sem cartão / Pix / Dinheiro (0%)</option>
+              <option value="nubank">Nubank (Crédito à vista ~3,49%)</option>
+              <option value="mercadopago">Mercado Pago (~4,99%)</option>
+              <option value="stone">Stone / Ton (~3,19%)</option>
+              <option value="pagseguro">PagSeguro (~4,79%)</option>
+              <option value="custom">Personalizada (%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Taxa da Operadora (%)</label>
+            <input id="quoteCardFeePct" type="number" step="0.01" min="0" max="60" value="0" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-amber-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
             <span class="text-xs text-slate-400 block">Custo dos Itens</span>
             <strong id="quoteCostTotal" class="text-sm font-extrabold">R$ 0,00</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <span class="text-xs text-slate-400 block">Taxa Operadora Cartão</span>
+            <strong id="quoteCardFeeTotal" class="text-sm font-extrabold text-amber-400">R$ 0,00</strong>
           </div>
           <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
             <span class="text-xs text-slate-400 block">Total do Orçamento</span>
@@ -721,10 +829,103 @@
 
     let draftItems = [];
     let quoteCart = [];
+    let activeCameraStream = null;
+    let activeCameraScanLoop = null;
 
-    function formatBRL(val) {
-      const n = Number(val) || 0;
-      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const CARD_PROVIDER_RATES = {
+      none: 0,
+      nubank: 3.49,
+      mercadopago: 4.99,
+      stone: 3.19,
+      pagseguro: 4.79
+    };
+
+    function stopActiveCamera() {
+      if (activeCameraScanLoop) {
+        clearInterval(activeCameraScanLoop);
+        activeCameraScanLoop = null;
+      }
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach((t) => t.stop());
+        activeCameraStream = null;
+      }
+    }
+
+    function closeCameraScanner(target) {
+      stopActiveCamera();
+      const box = document.getElementById(`cameraScannerBox-${target}`);
+      if (box) box.classList.add('hidden');
+    }
+
+    async function openCameraScanner(target) {
+      closeCameraScanner(target === 'nfe' ? 'estoque' : 'nfe');
+      const box = document.getElementById(`cameraScannerBox-${target}`);
+      const video = document.getElementById(`cameraVideo-${target}`);
+      const status = document.getElementById(`cameraStatus-${target}`);
+      if (!box || !video) return;
+
+      box.classList.remove('hidden');
+      if (status) status.textContent = 'Solicitando acesso à câmera...';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (status) status.textContent = 'Câmera não suportada neste navegador/contexto. Digite ou cole o código.';
+        return;
+      }
+
+      try {
+        activeCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.srcObject = activeCameraStream;
+        await video.play();
+
+        if ('BarcodeDetector' in window) {
+          const detector = new window.BarcodeDetector({
+            formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'itf']
+          });
+          if (status) status.textContent = 'Câmera pronta! Aponte para o código de barras ou chave.';
+
+          activeCameraScanLoop = setInterval(async () => {
+            try {
+              if (!video.videoWidth || !video.videoHeight) return;
+              const barcodes = await detector.detect(video);
+              if (barcodes && barcodes.length > 0) {
+                const rawVal = String(barcodes[0].rawValue || '').trim();
+                if (!rawVal) return;
+
+                if (target === 'nfe') {
+                  const digits = rawVal.replace(/\D/g, '');
+                  const keyInput = document.getElementById('nfeAccessKey');
+                  if (keyInput) {
+                    keyInput.value = digits.length >= 44 ? digits.slice(0, 44) : rawVal;
+                    parseAccessKey();
+                  }
+                  showToast('Código/chave lido pela câmera!');
+                } else {
+                  const codeInput = document.getElementById('manualItemCode');
+                  if (codeInput) codeInput.value = rawVal;
+                  showToast(`Código ${rawVal} capturado pela câmera!`);
+                }
+                closeCameraScanner(target);
+              }
+            } catch {}
+          }, 350);
+        } else {
+          if (status) status.textContent = 'Câmera aberta. Seu navegador não possui BarcodeDetector nativo — digite/cole o código lido.';
+        }
+      } catch {
+        if (status) status.textContent = 'Permissão de câmera negada ou indisponível.';
+      }
+    }
+
+    function onQuoteCardProviderChange() {
+      const provider = document.getElementById('quoteCardProvider')?.value || 'none';
+      const feeInput = document.getElementById('quoteCardFeePct');
+      if (provider !== 'custom' && feeInput && Object.prototype.hasOwnProperty.call(CARD_PROVIDER_RATES, provider)) {
+        feeInput.value = String(CARD_PROVIDER_RATES[provider]);
+      }
+      renderQuoteSummary();
     }
 
     function escapeHTML(str) {
@@ -733,6 +934,16 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    // Formata valores numéricos para o padrão monetário brasileiro (R$)
+    function formatBRL(value) {
+      const num = Number(value);
+      const safeNum = Number.isFinite(num) ? num : 0;
+      return safeNum.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
     }
 
     function showToast(msg) {
@@ -1129,9 +1340,39 @@
     function onCategoryChange() {
       const cat = document.getElementById('calcCategory')?.value || '3d';
       const box = document.getElementById('filamentFieldsBox');
+      const extraBox = document.getElementById('extraMaterialBox');
+      const extraLabel = document.getElementById('extraMaterialLabel');
+      const extraHint = document.getElementById('extraMaterialHint');
+
       if (box) {
         box.classList.toggle('hidden', cat !== '3d');
       }
+
+      const categoryConfig = {
+        grafica: {
+          label: 'Custo de Papel / Tinta / Acabamento (R$)',
+          hint: 'Informe o custo unitário do material gráfico e a quantidade de folhas/unidades.'
+        },
+        sublimacao: {
+          label: 'Custo da Caneca / Brinde / Resina (R$)',
+          hint: 'Informe o valor base do item sublimável e a quantidade produzida.'
+        },
+        laser: {
+          label: 'Custo da Chapa MDF / Acrílico / Material (R$)',
+          hint: 'Informe o custo do material por peça/chapa e a quantidade.'
+        }
+      };
+
+      if (extraBox) {
+        if (categoryConfig[cat]) {
+          extraBox.classList.remove('hidden');
+          if (extraLabel) extraLabel.textContent = categoryConfig[cat].label;
+          if (extraHint) extraHint.textContent = categoryConfig[cat].hint;
+        } else {
+          extraBox.classList.add('hidden');
+        }
+      }
+
       calculateProduction();
     }
 
@@ -1139,22 +1380,36 @@
       const cat = document.getElementById('calcCategory')?.value || '3d';
       const hours = Math.max(0, Number(document.getElementById('prodHours')?.value) || 0);
       const hourCost = Math.max(0, Number(document.getElementById('prodHourCost')?.value) || 0);
-      const markup = Math.max(0, Number(document.getElementById('prodMarkup')?.value) || 0);
+      const profitMode = document.getElementById('prodProfitMode')?.value || 'markup';
+      const profitPct = Math.max(0, Number(document.getElementById('prodMarkup')?.value) || 0);
 
       let materialCost = 0;
       if (cat === '3d') {
         const grams = Math.max(0, Number(document.getElementById('filamentGrams')?.value) || 0);
         const priceKg = Math.max(0, Number(document.getElementById('spoolPricePerKg')?.value) || 0);
         materialCost = (grams / 1000) * priceKg;
+      } else if (cat === 'grafica' || cat === 'sublimacao' || cat === 'laser') {
+        const unitMatCost = Math.max(0, Number(document.getElementById('extraMaterialCost')?.value) || 0);
+        const qty = Math.max(1, Number(document.getElementById('extraMaterialQty')?.value) || 1);
+        materialCost = unitMatCost * qty;
       }
 
       const totalCost = materialCost + (hours * hourCost);
-      const suggestedPrice = totalCost * (1 + markup / 100);
+      let suggestedPrice = 0;
+      if (profitMode === 'margin') {
+        const denom = 1 - Math.min(94, profitPct) / 100;
+        suggestedPrice = denom > 0.05 ? totalCost / denom : totalCost * 2;
+      } else {
+        suggestedPrice = totalCost * (1 + profitPct / 100);
+      }
       const profit = suggestedPrice - totalCost;
 
-      document.getElementById('prodTotalCost').textContent = formatBRL(totalCost);
-      document.getElementById('prodSuggestedPrice').textContent = formatBRL(suggestedPrice);
-      document.getElementById('prodEstimatedProfit').textContent = formatBRL(profit);
+      const totalCostEl = document.getElementById('prodTotalCost');
+      const suggestedPriceEl = document.getElementById('prodSuggestedPrice');
+      const profitEl = document.getElementById('prodEstimatedProfit');
+      if (totalCostEl) totalCostEl.textContent = formatBRL(totalCost);
+      if (suggestedPriceEl) suggestedPriceEl.textContent = formatBRL(suggestedPrice);
+      if (profitEl) profitEl.textContent = formatBRL(profit);
       return { totalCost, suggestedPrice };
     }
 
@@ -1642,10 +1897,26 @@
     }
 
     function renderQuoteSummary() {
-      const markup = Math.max(0, Number(document.getElementById('quoteMarkupPct')?.value) || 0);
+      const mode = document.getElementById('quoteProfitMode')?.value || 'markup';
+      const profitPct = Math.max(0, Number(document.getElementById('quoteMarkupPct')?.value) || 0);
+      const cardFeePct = Math.max(0, Math.min(60, Number(document.getElementById('quoteCardFeePct')?.value) || 0));
       const costTotal = quoteCart.reduce((acc, it) => acc + (Number(it.unitCost) || 0) * (Number(it.qty) || 1), 0);
-      const grandTotal = costTotal * (1 + markup / 100);
+
+      let baseWithProfit = 0;
+      if (mode === 'margin') {
+        const denom = 1 - Math.min(94, profitPct) / 100;
+        baseWithProfit = denom > 0.05 ? costTotal / denom : costTotal * 2;
+      } else {
+        baseWithProfit = costTotal * (1 + profitPct / 100);
+      }
+
+      const feeDenom = 1 - Math.min(85, cardFeePct) / 100;
+      const grandTotal = cardFeePct > 0 && feeDenom > 0.05 ? baseWithProfit / feeDenom : baseWithProfit;
+      const cardFeeTotal = Math.max(0, grandTotal - baseWithProfit);
+
       document.getElementById('quoteCostTotal').textContent = formatBRL(costTotal);
+      const feeEl = document.getElementById('quoteCardFeeTotal');
+      if (feeEl) feeEl.textContent = formatBRL(cardFeeTotal);
       document.getElementById('quoteGrandTotal').textContent = formatBRL(grandTotal);
     }
 
