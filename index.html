@@ -109,12 +109,6 @@
           Salva automaticamente na sua conta Google e funciona também offline neste aparelho.
         </p>
       </div>
-
-      <div class="pt-2 border-t border-slate-800/80">
-        <button type="button" onclick="enterLocalSession()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 cursor-pointer transition">
-          Continuar sem conta (apenas neste aparelho)
-        </button>
-      </div>
     </div>
   </div>
 
@@ -318,6 +312,19 @@
             <label class="block text-xs font-semibold text-slate-400 mb-1">Fornecedor / Emitente</label>
             <input id="nfeSupplier" type="text" placeholder="Razão Social do Fornecedor" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-800/80">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Regra de Lucro na Entrada</label>
+              <select id="nfeProfitMode" onchange="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold">
+                <option value="markup">Markup (% sobre custo)</option>
+                <option value="margin">Margem (% sobre venda)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Margem / Markup Padrão (%)</label>
+              <input id="nfeProfitPct" type="number" step="1" min="0" max="500" value="60" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
+            </div>
+          </div>
         </div>
 
         <div id="nfeStatusBanner" class="hidden p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
@@ -390,7 +397,11 @@
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Custo Unit. (R$)</label>
               <input id="manualItemCost" type="number" step="0.01" min="0" value="0" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
             </div>
-            <div class="sm:col-span-3">
+            <div class="sm:col-span-3 min-w-0">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Lucro (%)</label>
+              <input id="manualItemProfitPct" type="number" step="1" min="0" max="500" placeholder="Usa padrão" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
+            </div>
+            <div class="sm:col-span-12">
               <button type="button" onclick="addManualDraftItem()" class="w-full px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
                 + Item na Conferência
               </button>
@@ -1099,6 +1110,21 @@
       }
     }
 
+    function computeDraftItemSellPrice(unitCost, customPct) {
+      const cost = Math.max(0, Number(unitCost) || 0);
+      const mode = document.getElementById('nfeProfitMode')?.value || 'markup';
+      const defaultPct = Math.max(0, Number(document.getElementById('nfeProfitPct')?.value) || 0);
+      const pct = (customPct !== undefined && customPct !== null && customPct !== '')
+        ? Math.max(0, Number(customPct) || 0)
+        : defaultPct;
+
+      if (mode === 'margin') {
+        const denom = 1 - Math.min(94, pct) / 100;
+        return denom > 0.05 ? cost / denom : cost * 2;
+      }
+      return cost * (1 + pct / 100);
+    }
+
     function handleXmlUpload(event) {
       const file = event.target?.files?.[0];
       if (!file) return;
@@ -1165,15 +1191,15 @@
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-blue-300">Itens da Nota (${draftItems.length})</span>
             <button type="button" onclick="switchTab('estoque')" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">
-              Revisar &amp; Confirmar na Aba Estoque →
-            </button>
-          </div>
-          ${draftItems.map((it) => `
+          ${draftItems.map((it) => {
+            const sellPrice = computeDraftItemSellPrice(it.unitCost, it.profitPct);
+            return `
             <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-slate-800/80">
               <span class="truncate font-semibold">${escapeHTML(it.name)} <span class="text-slate-400">(${it.qty} ${escapeHTML(it.unit)})</span></span>
-              <strong class="text-slate-200 shrink-0">${formatBRL(it.unitCost)}/un</strong>
+              <strong class="text-emerald-400 shrink-0">Custo ${formatBRL(it.unitCost)} → Venda ${formatBRL(sellPrice)}</strong>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
     }
@@ -1201,6 +1227,8 @@
       const code = (document.getElementById('manualItemCode')?.value || '').trim();
       const qty = Math.max(0.01, Number(document.getElementById('manualItemQty')?.value) || 1);
       const unitCost = Math.max(0, Number(document.getElementById('manualItemCost')?.value) || 0);
+      const rawProfit = document.getElementById('manualItemProfitPct')?.value;
+      const profitPct = rawProfit !== '' && rawProfit !== undefined ? Math.max(0, Number(rawProfit) || 0) : '';
 
       draftItems.push({
         code,
@@ -1210,6 +1238,7 @@
         unitDesc,
         qty,
         unitCost,
+        profitPct,
         totalCost: qty * unitCost
       });
 
@@ -1217,6 +1246,7 @@
       if (document.getElementById('manualItemCode')) document.getElementById('manualItemCode').value = '';
       document.getElementById('manualItemQty').value = '1';
       document.getElementById('manualItemCost').value = '0';
+      if (document.getElementById('manualItemProfitPct')) document.getElementById('manualItemProfitPct').value = '';
 
       renderDraftItems();
       renderNfePreview();
@@ -1242,24 +1272,28 @@
       if (!list) return;
 
       if (!draftItems.length) {
-        list.innerHTML = `<div class="p-3 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item na conferência no momento.</div>`;
+        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item na conferência no momento.</div>`;
         return;
       }
 
-      list.innerHTML = draftItems.map((it, idx) => `
+      list.innerHTML = draftItems.map((it, idx) => {
+        const sellPrice = computeDraftItemSellPrice(it.unitCost, it.profitPct);
+        return `
         <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${escapeHTML(it.name)}</div>
             <div class="text-slate-400">
               Embalagem: <strong>${escapeHTML(it.unit)}</strong>${it.unitDesc ? ` (${escapeHTML(it.unitDesc)})` : ''}
               • Qtd: <strong>${it.qty}</strong> • Custo un.: <strong>${formatBRL(it.unitCost)}</strong>
+              • Venda est.: <strong class="text-emerald-400">${formatBRL(sellPrice)}</strong>
             </div>
           </div>
           <button type="button" onclick="removeDraftItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold cursor-pointer">
             Remover
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function confirmStockEntry() {
@@ -1272,6 +1306,7 @@
       const stock = getStockCatalog();
 
       draftItems.forEach((it) => {
+        const sellPrice = computeDraftItemSellPrice(it.unitCost, it.profitPct);
         stock.unshift({
           id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           code: it.code || '',
@@ -1281,7 +1316,7 @@
           unitDesc: it.unitDesc || '',
           qty: Number(it.qty) || 1,
           unitCost: Number(it.unitCost) || 0,
-          sellPrice: Number(it.unitCost) || 0,
+          sellPrice,
           lastInvoiceNumber: nfeNum,
           supplier
         });
@@ -1560,7 +1595,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const existingSession = getAuthSession();
-      if (existingSession) {
+      if (existingSession && existingSession.provider === 'google') {
         closeAccountLoginScreen();
       } else {
         openAccountLoginScreen();
