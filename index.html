@@ -20,6 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     /* Ajustes visuais complementares e simulação de modo celular */
     body.view-mobile-mode .app-shell {
@@ -80,7 +81,44 @@
   </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
-  <div class="app-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 transition-all duration-200">
+  <!-- TELA DE LOGIN & SINCRONIZAÇÃO NA CONTA -->
+  <div id="authLoginOverlay" class="no-print fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 my-auto text-center">
+      <div class="flex flex-col items-center gap-2.5">
+        <div class="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-lg shadow-lg shadow-blue-600/30">
+          IX
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-white">Info Print SolutionX</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Sincronize seu estoque, notas e preços no Site e no App</p>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-1">
+        <button type="button" onclick="startGoogleDriveLogin()" class="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-3 shadow-md cursor-pointer transition">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Entrar com Conta Google</span>
+        </button>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Salva automaticamente na sua conta Google e funciona também offline neste aparelho.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800/80">
+        <button type="button" onclick="enterLocalSession()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/60 cursor-pointer transition">
+          Continuar sem conta (apenas neste aparelho)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mainAppContainer" class="app-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 transition-all duration-200">
     <!-- Toast de Notificação -->
     <div id="toastBanner" class="no-print hidden fixed bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm font-semibold shadow-2xl"></div>
 
@@ -94,8 +132,9 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v3.6</span>
+            <span id="accountSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Modo Local</span>
           </div>
-          <p class="text-xs text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
+          <p id="loggedAccountSubtitle" class="text-xs text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
         </div>
       </div>
 
@@ -107,6 +146,12 @@
         </div>
         <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="px-2.5 py-1 rounded-lg bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800/80 text-[11px] font-medium text-slate-400 hover:text-slate-200 cursor-pointer transition">
           Modo Claro
+        </button>
+        <button type="button" id="syncNowBtn" onclick="syncCloudNow()" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] font-semibold text-emerald-300 cursor-pointer transition">
+          Sincronizar
+        </button>
+        <button type="button" onclick="openAccountLoginScreen()" class="px-2.5 py-1 rounded-lg bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800/80 text-[11px] font-medium text-slate-400 hover:text-slate-200 cursor-pointer transition">
+          Conta
         </button>
       </div>
     </header>
@@ -542,9 +587,22 @@
 
     <!-- ABA 4: HISTÓRICO & BACKUP -->
     <section id="tab-historico" class="hidden space-y-4">
-      <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3">
-        <h2 class="text-sm sm:text-base font-extrabold">Histórico de Notas &amp; Backup Local</h2>
-        <p class="text-xs text-slate-400">Notas confirmadas e dados salvos neste navegador</p>
+      <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">Histórico de Notas &amp; Backup da Conta</h2>
+            <p class="text-xs text-slate-400">Exporte ou importe o arquivo JSON da sua conta para levar seus dados entre dispositivos</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
+              Exportar Dados (.json)
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer transition">
+              Importar Dados (.json)
+              <input type="file" accept=".json,application/json" onchange="importBackupJson(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
         <div id="historyInvoicesList" class="space-y-2"></div>
       </div>
     </section>
@@ -554,8 +612,17 @@
     const STORAGE_KEYS = {
       stock: 'ipsx_stock_v36',
       invoices: 'ipsx_invoices_v36',
-      theme: 'ipsx_theme_v36'
+      theme: 'ipsx_theme_v36',
+      auth: 'ipsx_auth_session_v36',
+      googleClientId: 'ipsx_google_client_id_v36'
     };
+
+    const DRIVE_BACKUP_FILENAME = 'infoprint_solutionx_db.json';
+    // Cole aqui o seu Google OAuth Client ID quando gerar no Google Cloud Console:
+    const DEFAULT_GOOGLE_CLIENT_ID = '717130881956-gg2hqa40s3abl907i4giqiveb3npuum0.apps.googleusercontent.com';
+    let googleAccessToken = '';
+    let googleDriveFileId = '';
+    let cloudSyncTimer = null;
 
     const FILAMENT_DENSITY = {
       'PLA': 1.24,
@@ -605,6 +672,7 @@
 
     function saveStockCatalog(list) {
       localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(list));
+      scheduleCloudAutoSync();
     }
 
     function getSavedInvoices() {
@@ -617,6 +685,260 @@
 
     function saveInvoices(list) {
       localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(list));
+      scheduleCloudAutoSync();
+    }
+
+    function getAuthSession() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.auth) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAuthSession(session) {
+      if (session) {
+        localStorage.setItem(STORAGE_KEYS.auth, JSON.stringify(session));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.auth);
+      }
+      updateAccountHeaderUI();
+    }
+
+    function updateAccountHeaderUI() {
+      const session = getAuthSession();
+      const badge = document.getElementById('accountSyncBadge');
+      const sub = document.getElementById('loggedAccountSubtitle');
+      const syncBtn = document.getElementById('syncNowBtn');
+      if (!badge || !sub) return;
+
+      if (!session) {
+        badge.textContent = 'Desconectado';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        sub.textContent = 'Calculadora de Precificação, Estoque, NF-e & Orçamentos';
+        if (syncBtn) syncBtn.classList.add('hidden');
+        return;
+      }
+
+      if (session.provider === 'google') {
+        badge.textContent = googleAccessToken ? 'Google Drive • Sincronizado' : 'Conta Google';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        sub.textContent = `${session.name || 'Conta Google'}${session.email ? ' • ' + session.email : ''}`;
+        if (syncBtn) syncBtn.classList.remove('hidden');
+      } else {
+        badge.textContent = 'Modo Local';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30';
+        sub.textContent = `Perfil: ${session.name || 'Acesso Local'}`;
+        if (syncBtn) syncBtn.classList.add('hidden');
+      }
+    }
+
+    function openAccountLoginScreen() {
+      const overlay = document.getElementById('authLoginOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+    }
+
+    function closeAccountLoginScreen() {
+      const overlay = document.getElementById('authLoginOverlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function enterLocalSession() {
+      const profileName = 'Info Print SolutionX';
+      googleAccessToken = '';
+      saveAuthSession({
+        provider: 'local',
+        name: profileName,
+        email: '',
+        loggedAt: new Date().toISOString()
+      });
+      closeAccountLoginScreen();
+      showToast('Acesso local ativo neste aparelho.');
+    }
+
+    function startGoogleDriveLogin() {
+      const clientId = (DEFAULT_GOOGLE_CLIENT_ID || localStorage.getItem(STORAGE_KEYS.googleClientId) || '').trim();
+      if (!clientId) {
+        showToast('Cole seu Google Client ID em DEFAULT_GOOGLE_CLIENT_ID no código para ativar o login Google.');
+        return;
+      }
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Biblioteca Google ainda carregando. Tente novamente em instantes.');
+        return;
+      }
+
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+        callback: async (tokenResponse) => {
+          if (!tokenResponse || !tokenResponse.access_token) {
+            showToast('Não foi possível concluir o login com Google.');
+            return;
+          }
+          googleAccessToken = tokenResponse.access_token;
+          await fetchGoogleUserAndPullDrive();
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    async function fetchGoogleUserAndPullDrive() {
+      try {
+        const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const profile = userRes.ok ? await userRes.json() : {};
+        saveAuthSession({
+          provider: 'google',
+          name: profile.name || 'Conta Google',
+          email: profile.email || '',
+          loggedAt: new Date().toISOString()
+        });
+        closeAccountLoginScreen();
+        showToast('Conectado ao Google! Carregando dados da sua conta...');
+        await pullDatabaseFromGoogleDrive();
+      } catch {
+        showToast('Conectado, mas houve falha ao ler o perfil Google.');
+      }
+    }
+
+    async function pullDatabaseFromGoogleDrive() {
+      if (!googleAccessToken) return;
+      try {
+        const query = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
+        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const searchData = await searchRes.json();
+        const file = searchData.files && searchData.files[0];
+
+        if (!file) {
+          await pushDatabaseToGoogleDrive();
+          return;
+        }
+
+        googleDriveFileId = file.id;
+        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (!fileRes.ok) return;
+        const payload = await fileRes.json();
+
+        if (Array.isArray(payload.stock)) {
+          localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(payload.stock));
+        }
+        if (Array.isArray(payload.invoices)) {
+          localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(payload.invoices));
+        }
+
+        renderStockCatalog();
+        populatePricingProductSelect();
+        renderHistoryInvoices();
+        updateAccountHeaderUI();
+        showToast('Dados sincronizados da sua conta Google!');
+      } catch {
+        showToast('Erro ao baixar dados do Google Drive.');
+      }
+    }
+
+    async function pushDatabaseToGoogleDrive() {
+      if (!googleAccessToken) return;
+      const badge = document.getElementById('accountSyncBadge');
+      if (badge) badge.textContent = 'Google Drive • Salvando...';
+
+      const payload = JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        stock: getStockCatalog(),
+        invoices: getSavedInvoices()
+      });
+
+      try {
+        if (!googleDriveFileId) {
+          const metaRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${googleAccessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              name: DRIVE_BACKUP_FILENAME,
+              parents: ['appDataFolder']
+            })
+          });
+          const meta = await metaRes.json();
+          googleDriveFileId = meta.id || '';
+        }
+
+        if (!googleDriveFileId) return;
+
+        await fetch(`https://www.googleapis.com/upload/drive/v3/files/${googleDriveFileId}?uploadType=media`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${googleAccessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: payload
+        });
+
+        updateAccountHeaderUI();
+      } catch {
+        if (badge) badge.textContent = 'Google Drive • Pendente';
+      }
+    }
+
+    function scheduleCloudAutoSync() {
+      if (!googleAccessToken) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        pushDatabaseToGoogleDrive();
+      }, 900);
+    }
+
+    function syncCloudNow() {
+      if (!googleAccessToken) {
+        openAccountLoginScreen();
+        return;
+      }
+      pushDatabaseToGoogleDrive().then(() => showToast('Sincronização com Google Drive concluída!'));
+    }
+
+    function exportBackupJson() {
+      const data = {
+        app: 'Info Print SolutionX',
+        exportedAt: new Date().toISOString(),
+        stock: getStockCatalog(),
+        invoices: getSavedInvoices()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `infoprint_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Arquivo de backup da conta baixado!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(String(e.target.result || '{}'));
+          if (Array.isArray(data.stock)) saveStockCatalog(data.stock);
+          if (Array.isArray(data.invoices)) saveInvoices(data.invoices);
+          renderStockCatalog();
+          populatePricingProductSelect();
+          renderHistoryInvoices();
+          showToast('Dados restaurados com sucesso!');
+        } catch {
+          showToast('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
     }
 
     function toggleTheme() {
@@ -1237,6 +1559,13 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      const existingSession = getAuthSession();
+      if (existingSession) {
+        closeAccountLoginScreen();
+      } else {
+        openAccountLoginScreen();
+      }
+      updateAccountHeaderUI();
       onFilamentSpecChange();
       onManualUnitChange();
       onCategoryChange();
