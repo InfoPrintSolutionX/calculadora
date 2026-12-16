@@ -22,17 +22,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    /* Ajustes visuais complementares e simulação de modo celular */
+    /* Simulação de modo celular */
     body.view-mobile-mode .app-shell {
       max-width: 460px;
     }
-    /* Força empilhamento em coluna única dentro da simulação mobile para não espremer grids */
     body.view-mobile-mode .grid,
     body.view-mobile-mode nav {
       grid-template-columns: minmax(0, 1fr) !important;
       gap: 0.75rem !important;
     }
-    /* Padroniza largura, altura e alinhamento das caixas e botões no modo celular */
     body.view-mobile-mode section > div,
     body.view-mobile-mode section .grid > div {
       width: 100% !important;
@@ -47,7 +45,6 @@
       min-height: 44px !important;
       box-sizing: border-box !important;
     }
-    /* Mantém os controles discretos de visualização e tema compactos mesmo no modo celular */
     body.view-mobile-mode .header-subtle-controls,
     body.view-mobile-mode .header-subtle-controls > div {
       display: flex !important;
@@ -148,13 +145,11 @@
       color: #ffffff !important;
     }
 
-    /* Garante que o Modo Escuro sempre tenha fundo escuro limpo mesmo se estilos externos interferirem */
     body:not(.light-theme) {
       background-color: #020617 !important;
       color: #f1f5f9 !important;
     }
 
-    /* Evita que valores monetários grandes estourem os cards em telas estreitas */
     #prodSuggestedPrice,
     #prodTotalCost,
     #prodEstimatedProfit,
@@ -167,6 +162,7 @@
       overflow-wrap: anywhere;
       word-break: break-word;
     }
+
     @media print {
       .no-print {
         display: none !important;
@@ -175,7 +171,7 @@
   </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
-  <!-- TELA DE LOGIN & SINCRONIZAÇÃO NA CONTA -->
+  <!-- TELA DE LOGIN SOMENTE COM CONTA GOOGLE -->
   <div id="authLoginOverlay" class="no-print fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 my-auto text-center">
       <div class="flex flex-col items-center gap-2.5">
@@ -184,7 +180,7 @@
         </div>
         <div>
           <h1 class="text-lg font-extrabold tracking-tight text-white">Info Print SolutionX</h1>
-          <p class="text-xs text-slate-400 mt-0.5">Sincronize seu estoque, notas e preços no Site e no App</p>
+          <p class="text-xs text-slate-400 mt-0.5">Sincronize seu estoque, notas e preços com sua conta Google</p>
         </div>
       </div>
 
@@ -200,7 +196,7 @@
         </button>
 
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Salva automaticamente na sua conta Google e funciona também offline neste aparelho.
+          Salva automaticamente na sua conta Google e mantém cache local neste aparelho.
         </p>
       </div>
     </div>
@@ -219,8 +215,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v4.9</span>
-            <span id="accountSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Modo Local</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v6.5</span>
+            <span id="accountSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Conta Google</span>
           </div>
           <p id="loggedAccountSubtitle" class="text-xs text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
         </div>
@@ -446,17 +442,39 @@
             <label class="block text-xs font-semibold text-slate-400 mb-1">Fornecedor / Emitente</label>
             <input id="nfeSupplier" type="text" placeholder="Razão Social do Fornecedor" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-800/80">
+
+          <!-- Custos adicionais e impostos da NF-e -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
             <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Regra de Lucro na Entrada</label>
-              <select id="nfeProfitMode" onchange="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold">
-                <option value="markup">Markup (% sobre custo)</option>
-                <option value="margin">Margem (% sobre venda)</option>
-              </select>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Frete (R$)</label>
+              <input id="nfeFreight" type="number" step="0.01" min="0" value="0" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Margem / Markup Padrão (%)</label>
-              <input id="nfeProfitPct" type="number" step="1" min="0" max="500" value="60" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Seguro (R$)</label>
+              <input id="nfeInsurance" type="number" step="0.01" min="0" value="0" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Outras Despesas (R$)</label>
+              <input id="nfeOtherCosts" type="number" step="0.01" min="0" value="0" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">ICMS (R$)</label>
+              <input id="nfeTaxIcms" type="number" step="0.01" min="0" value="0" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">IPI (R$)</label>
+              <input id="nfeTaxIpi" type="number" step="0.01" min="0" value="0" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">PIS (R$)</label>
+              <input id="nfeTaxPis" type="number" step="0.01" min="0" value="0" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">COFINS (R$)</label>
+              <input id="nfeTaxCofins" type="number" step="0.01" min="0" value="0" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
             </div>
           </div>
         </div>
@@ -472,7 +490,7 @@
       </div>
     </section>
 
-    <!-- ABA 2B: ESTOQUE (CADASTRO AVULSO COM EMBALAGENS DE 2 LETRAS + FILTROS + CATÁLOGO) -->
+    <!-- ABA 2B: ESTOQUE -->
     <section id="tab-estoque" class="hidden space-y-5">
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -485,7 +503,6 @@
           </span>
         </div>
 
-        <!-- Cadastro Avulso de Item -->
         <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-200">Cadastro Avulso de Item</span>
@@ -519,7 +536,7 @@
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-            <div class="sm:col-span-3 min-w-0">
+            <div class="sm:col-span-4 min-w-0">
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Código / Barras</label>
               <div class="flex gap-1.5">
                 <input id="manualItemCode" type="text" placeholder="Código ou barras" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-mono" />
@@ -528,17 +545,13 @@
                 </button>
               </div>
             </div>
-            <div class="sm:col-span-3 min-w-0">
+            <div class="sm:col-span-4 min-w-0">
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Quantidade</label>
               <input id="manualItemQty" type="number" step="1" min="1" value="1" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
             </div>
-            <div class="sm:col-span-3 min-w-0">
+            <div class="sm:col-span-4 min-w-0">
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Custo Unit. (R$)</label>
               <input id="manualItemCost" type="number" step="0.01" min="0" value="0" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
-            </div>
-            <div class="sm:col-span-3 min-w-0">
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Lucro (%)</label>
-              <input id="manualItemProfitPct" type="number" step="1" min="0" max="500" placeholder="Usa padrão" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
             </div>
             <div class="sm:col-span-12">
               <button type="button" onclick="addManualDraftItem()" class="w-full px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
@@ -571,7 +584,6 @@
         </div>
       </div>
 
-      <!-- Catálogo & Estoque Atual -->
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm sm:text-base font-extrabold">Catálogo &amp; Estoque Atual</h3>
@@ -587,7 +599,7 @@
       </div>
     </section>
 
-    <!-- ABA 2C: PRECIFICAR PRODUTO GERAL (CUSTOS, IMPOSTOS, LUCRO & TAXAS) -->
+    <!-- ABA 2C: PRECIFICAR PRODUTO GERAL -->
     <section id="tab-precificar" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-7 bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
@@ -622,7 +634,7 @@
                 <input id="pricingItemUnit" type="text" value="UN" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold" />
               </div>
               <div class="sm:col-span-3 min-w-0">
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1" title="Quantidade de itens/embalagens que você está precificando neste cálculo (ex.: 1 unidade ou um lote de 10)">Qtd do Lote / Item</label>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Qtd do Lote / Item</label>
                 <input id="pricingItemQty" type="number" step="1" min="1" value="1" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold" />
                 <span class="block text-[10px] text-slate-500 mt-1">Ex.: 1 un. ou lote de 10</span>
               </div>
@@ -677,8 +689,8 @@
           </div>
 
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
-            <button type="button" onclick="applyGeneralPricingToStock()" class="w-full p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
-              Atualizar / Salvar Preço no Estoque
+            <button type="button" onclick="sendGeneralPricingToQuote()" class="w-full p-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+              + Enviar Item para o Orçamento / PDF
             </button>
           </div>
         </div>
@@ -800,15 +812,14 @@
 
   <script>
     const STORAGE_KEYS = {
-      stock: 'ipsx_stock_v36',
-      invoices: 'ipsx_invoices_v36',
-      theme: 'ipsx_theme_v36',
-      auth: 'ipsx_auth_session_v36',
-      googleClientId: 'ipsx_google_client_id_v36'
+      stock: 'ipsx_stock_v65',
+      invoices: 'ipsx_invoices_v65',
+      theme: 'ipsx_theme_v65',
+      auth: 'ipsx_auth_session_v65',
+      googleClientId: 'ipsx_google_client_id_v65'
     };
 
     const DRIVE_BACKUP_FILENAME = 'infoprint_solutionx_db.json';
-    // Cole aqui o seu Google OAuth Client ID quando gerar no Google Cloud Console:
     const DEFAULT_GOOGLE_CLIENT_ID = '717130881956-gg2hqa40s3abl907i4giqiveb3npuum0.apps.googleusercontent.com';
     let googleAccessToken = '';
     let googleDriveFileId = '';
@@ -853,15 +864,15 @@
 
     function closeCameraScanner(target) {
       stopActiveCamera();
-      const box = document.getElementById(`cameraScannerBox-${target}`);
+      const box = document.getElementById('cameraScannerBox-' + target);
       if (box) box.classList.add('hidden');
     }
 
     async function openCameraScanner(target) {
       closeCameraScanner(target === 'nfe' ? 'estoque' : 'nfe');
-      const box = document.getElementById(`cameraScannerBox-${target}`);
-      const video = document.getElementById(`cameraVideo-${target}`);
-      const status = document.getElementById(`cameraStatus-${target}`);
+      const box = document.getElementById('cameraScannerBox-' + target);
+      const video = document.getElementById('cameraVideo-' + target);
+      const status = document.getElementById('cameraStatus-' + target);
       if (!box || !video) return;
 
       box.classList.remove('hidden');
@@ -905,7 +916,7 @@
                 } else {
                   const codeInput = document.getElementById('manualItemCode');
                   if (codeInput) codeInput.value = rawVal;
-                  showToast(`Código ${rawVal} capturado pela câmera!`);
+                  showToast('Código ' + rawVal + ' capturado pela câmera!');
                 }
                 closeCameraScanner(target);
               }
@@ -936,7 +947,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Formata valores numéricos para o padrão monetário brasileiro (R$)
     function formatBRL(value) {
       const num = Number(value);
       const safeNum = Number.isFinite(num) ? num : 0;
@@ -1006,24 +1016,17 @@
       if (!badge || !sub) return;
 
       if (!session) {
-        badge.textContent = 'Desconectado';
+        badge.textContent = 'Conta Google';
         badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
         sub.textContent = 'Calculadora de Precificação, Estoque, NF-e & Orçamentos';
         if (syncBtn) syncBtn.classList.add('hidden');
         return;
       }
 
-      if (session.provider === 'google') {
-        badge.textContent = googleAccessToken ? 'Google Drive • Sincronizado' : 'Conta Google';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-        sub.textContent = `${session.name || 'Conta Google'}${session.email ? ' • ' + session.email : ''}`;
-        if (syncBtn) syncBtn.classList.remove('hidden');
-      } else {
-        badge.textContent = 'Modo Local';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30';
-        sub.textContent = `Perfil: ${session.name || 'Acesso Local'}`;
-        if (syncBtn) syncBtn.classList.add('hidden');
-      }
+      badge.textContent = googleAccessToken ? 'Google Drive • Sincronizado' : 'Conta Google';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      sub.textContent = (session.name || 'Conta Google') + (session.email ? ' • ' + session.email : '');
+      if (syncBtn) syncBtn.classList.remove('hidden');
     }
 
     function openAccountLoginScreen() {
@@ -1036,23 +1039,10 @@
       if (overlay) overlay.classList.add('hidden');
     }
 
-    function enterLocalSession() {
-      const profileName = 'Info Print SolutionX';
-      googleAccessToken = '';
-      saveAuthSession({
-        provider: 'local',
-        name: profileName,
-        email: '',
-        loggedAt: new Date().toISOString()
-      });
-      closeAccountLoginScreen();
-      showToast('Acesso local ativo neste aparelho.');
-    }
-
     function startGoogleDriveLogin() {
       const clientId = (DEFAULT_GOOGLE_CLIENT_ID || localStorage.getItem(STORAGE_KEYS.googleClientId) || '').trim();
       if (!clientId) {
-        showToast('Cole seu Google Client ID em DEFAULT_GOOGLE_CLIENT_ID no código para ativar o login Google.');
+        showToast('Configure o Google Client ID para ativar o login Google.');
         return;
       }
 
@@ -1080,7 +1070,7 @@
     async function fetchGoogleUserAndPullDrive() {
       try {
         const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
+          headers: { Authorization: 'Bearer ' + googleAccessToken }
         });
         const profile = userRes.ok ? await userRes.json() : {};
         saveAuthSession({
@@ -1100,9 +1090,9 @@
     async function pullDatabaseFromGoogleDrive() {
       if (!googleAccessToken) return;
       try {
-        const query = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
-        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        const query = encodeURIComponent("name='" + DRIVE_BACKUP_FILENAME + "' and trashed=false");
+        const searchRes = await fetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + query + '&fields=files(id,name,modifiedTime)', {
+          headers: { Authorization: 'Bearer ' + googleAccessToken }
         });
         const searchData = await searchRes.json();
         const file = searchData.files && searchData.files[0];
@@ -1113,8 +1103,8 @@
         }
 
         googleDriveFileId = file.id;
-        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        const fileRes = await fetch('https://www.googleapis.com/drive/v3/files/' + file.id + '?alt=media', {
+          headers: { Authorization: 'Bearer ' + googleAccessToken }
         });
         if (!fileRes.ok) return;
         const payload = await fileRes.json();
@@ -1152,7 +1142,7 @@
           const metaRes = await fetch('https://www.googleapis.com/drive/v3/files', {
             method: 'POST',
             headers: {
-              Authorization: `Bearer ${googleAccessToken}`,
+              Authorization: 'Bearer ' + googleAccessToken,
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
@@ -1166,10 +1156,10 @@
 
         if (!googleDriveFileId) return;
 
-        await fetch(`https://www.googleapis.com/upload/drive/v3/files/${googleDriveFileId}?uploadType=media`, {
+        await fetch('https://www.googleapis.com/upload/drive/v3/files/' + googleDriveFileId + '?uploadType=media', {
           method: 'PATCH',
           headers: {
-            Authorization: `Bearer ${googleAccessToken}`,
+            Authorization: 'Bearer ' + googleAccessToken,
             'Content-Type': 'application/json'
           },
           body: payload
@@ -1208,7 +1198,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `infoprint_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = 'infoprint_backup_' + new Date().toISOString().slice(0, 10) + '.json';
       a.click();
       URL.revokeObjectURL(url);
       showToast('Arquivo de backup da conta baixado!');
@@ -1271,8 +1261,8 @@
     function switchTab(tabId) {
       const tabs = ['producao', 'catalogo', 'estoque', 'precificar', 'orcamento', 'historico'];
       tabs.forEach((t) => {
-        const sec = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`tabBtn-${t}`);
+        const sec = document.getElementById('tab-' + t);
+        const btn = document.getElementById('tabBtn-' + t);
         if (!sec || !btn) return;
         if (t === tabId) {
           sec.classList.remove('hidden');
@@ -1312,7 +1302,7 @@
       const dia = document.getElementById('filamentDiameter')?.value || '1.75';
       const hint = document.getElementById('filamentDensityHint');
       if (hint) {
-        hint.textContent = `${mat} ${dia} mm • Rendimento aproximado: ${gpm.toFixed(2)} g por metro`;
+        hint.textContent = mat + ' ' + dia + ' mm • Rendimento aproximado: ' + gpm.toFixed(2) + ' g por metro';
       }
       syncFilamentMetersFromGrams();
     }
@@ -1423,7 +1413,7 @@
         qty: 1,
         unitCost: calc.totalCost
       });
-      showToast(`"${name}" adicionado ao orçamento!`);
+      showToast('"' + name + '" adicionado ao orçamento!');
       switchTab('orcamento');
     }
 
@@ -1439,19 +1429,17 @@
       }
     }
 
-    function computeDraftItemSellPrice(unitCost, customPct) {
-      const cost = Math.max(0, Number(unitCost) || 0);
-      const mode = document.getElementById('nfeProfitMode')?.value || 'markup';
-      const defaultPct = Math.max(0, Number(document.getElementById('nfeProfitPct')?.value) || 0);
-      const pct = (customPct !== undefined && customPct !== null && customPct !== '')
-        ? Math.max(0, Number(customPct) || 0)
-        : defaultPct;
-
-      if (mode === 'margin') {
-        const denom = 1 - Math.min(94, pct) / 100;
-        return denom > 0.05 ? cost / denom : cost * 2;
-      }
-      return cost * (1 + pct / 100);
+    function getNfeExtrasAndTaxes() {
+      const freight = Math.max(0, Number(document.getElementById('nfeFreight')?.value) || 0);
+      const insurance = Math.max(0, Number(document.getElementById('nfeInsurance')?.value) || 0);
+      const otherCosts = Math.max(0, Number(document.getElementById('nfeOtherCosts')?.value) || 0);
+      const icms = Math.max(0, Number(document.getElementById('nfeTaxIcms')?.value) || 0);
+      const ipi = Math.max(0, Number(document.getElementById('nfeTaxIpi')?.value) || 0);
+      const pis = Math.max(0, Number(document.getElementById('nfeTaxPis')?.value) || 0);
+      const cofins = Math.max(0, Number(document.getElementById('nfeTaxCofins')?.value) || 0);
+      const taxesTotal = icms + ipi + pis + cofins;
+      const extrasTotal = freight + insurance + otherCosts + taxesTotal;
+      return { freight, insurance, otherCosts, icms, ipi, pis, cofins, taxesTotal, extrasTotal };
     }
 
     function handleXmlUpload(event) {
@@ -1473,6 +1461,25 @@
           if (serie) document.getElementById('nfeSeries').value = serie;
           if (xNome) document.getElementById('nfeSupplier').value = xNome;
           if (chNFe) document.getElementById('nfeAccessKey').value = chNFe;
+
+          const totalNode = xmlDoc.querySelector('total ICMSTot');
+          if (totalNode) {
+            const vFrete = Number(totalNode.querySelector('vFrete')?.textContent) || 0;
+            const vSeg = Number(totalNode.querySelector('vSeg')?.textContent) || 0;
+            const vOutro = Number(totalNode.querySelector('vOutro')?.textContent) || 0;
+            const vICMS = Number(totalNode.querySelector('vICMS')?.textContent) || 0;
+            const vIPI = Number(totalNode.querySelector('vIPI')?.textContent) || 0;
+            const vPIS = Number(totalNode.querySelector('vPIS')?.textContent) || 0;
+            const vCOFINS = Number(totalNode.querySelector('vCOFINS')?.textContent) || 0;
+
+            if (document.getElementById('nfeFreight')) document.getElementById('nfeFreight').value = String(vFrete);
+            if (document.getElementById('nfeInsurance')) document.getElementById('nfeInsurance').value = String(vSeg);
+            if (document.getElementById('nfeOtherCosts')) document.getElementById('nfeOtherCosts').value = String(vOutro);
+            if (document.getElementById('nfeTaxIcms')) document.getElementById('nfeTaxIcms').value = String(vICMS);
+            if (document.getElementById('nfeTaxIpi')) document.getElementById('nfeTaxIpi').value = String(vIPI);
+            if (document.getElementById('nfeTaxPis')) document.getElementById('nfeTaxPis').value = String(vPIS);
+            if (document.getElementById('nfeTaxCofins')) document.getElementById('nfeTaxCofins').value = String(vCOFINS);
+          }
 
           const detNodes = Array.from(xmlDoc.querySelectorAll('det'));
           draftItems = detNodes.map((det) => {
@@ -1500,7 +1507,7 @@
 
           renderDraftItems();
           renderNfePreview();
-          showToast(`${draftItems.length} item(ns) importados do XML. Confira e envie ao Estoque.`);
+          showToast(draftItems.length + ' item(ns) importados do XML. Confira e envie ao Estoque.');
         } catch {
           showToast('Não foi possível ler o arquivo XML.');
         }
@@ -1515,22 +1522,43 @@
         box.innerHTML = '';
         return;
       }
-      box.innerHTML = `
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-blue-300">Itens da Nota (${draftItems.length})</span>
-            <button type="button" onclick="switchTab('estoque')" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">
-          ${draftItems.map((it) => {
-            const sellPrice = computeDraftItemSellPrice(it.unitCost, it.profitPct);
-            return `
-            <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-slate-800/80">
-              <span class="truncate font-semibold">${escapeHTML(it.name)} <span class="text-slate-400">(${it.qty} ${escapeHTML(it.unit)})</span></span>
-              <strong class="text-emerald-400 shrink-0">Custo ${formatBRL(it.unitCost)} → Venda ${formatBRL(sellPrice)}</strong>
-            </div>
-          `;
-          }).join('')}
-        </div>
-      `;
+
+      const subtotalProducts = draftItems.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.unitCost) || 0), 0);
+      const extraInfo = getNfeExtrasAndTaxes();
+      const grandTotalNota = subtotalProducts + extraInfo.extrasTotal;
+
+      const itemsHtml = draftItems.map((it) => {
+        const qty = Number(it.qty) || 1;
+        const baseLine = qty * (Number(it.unitCost) || 0);
+        const ratio = subtotalProducts > 0 ? baseLine / subtotalProducts : 1 / draftItems.length;
+        const lineFinal = baseLine + extraInfo.extrasTotal * ratio;
+        const unitFinal = qty > 0 ? lineFinal / qty : lineFinal;
+        return [
+          '<div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-slate-800/80">',
+          '<span class="truncate font-semibold">' + escapeHTML(it.name) + ' <span class="text-slate-400">(' + qty + ' ' + escapeHTML(it.unit) + ')</span></span>',
+          '<strong class="text-slate-200 shrink-0">Unit. ' + formatBRL(unitFinal) + ' • Total ' + formatBRL(lineFinal) + '</strong>',
+          '</div>'
+        ].join('');
+      }).join('');
+
+      box.innerHTML = [
+        '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">',
+        '<div class="flex items-center justify-between gap-2">',
+        '<span class="text-xs font-extrabold text-blue-300">Itens da Nota (' + draftItems.length + ')</span>',
+        '<button type="button" onclick="switchTab(\'estoque\')" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">Conferir no Estoque →</button>',
+        '</div>',
+        itemsHtml,
+        '<div class="pt-2.5 border-t border-slate-800 space-y-1.5 text-xs">',
+        '<div class="font-extrabold text-amber-300 uppercase tracking-wide text-[11px]">Detalhamento de Custos e Impostos da NF-e</div>',
+        '<div class="flex items-center justify-between text-slate-300"><span>Subtotal dos Produtos</span><span class="font-bold">' + formatBRL(subtotalProducts) + '</span></div>',
+        '<div class="flex items-center justify-between text-slate-300"><span>Frete</span><span class="font-bold">' + formatBRL(extraInfo.freight) + '</span></div>',
+        '<div class="flex items-center justify-between text-slate-300"><span>Seguro</span><span class="font-bold">' + formatBRL(extraInfo.insurance) + '</span></div>',
+        '<div class="flex items-center justify-between text-slate-300"><span>Outras Despesas</span><span class="font-bold">' + formatBRL(extraInfo.otherCosts) + '</span></div>',
+        '<div class="flex items-center justify-between text-amber-300"><span>Impostos (ICMS ' + formatBRL(extraInfo.icms) + ' • IPI ' + formatBRL(extraInfo.ipi) + ' • PIS ' + formatBRL(extraInfo.pis) + ' • COFINS ' + formatBRL(extraInfo.cofins) + ')</span><span class="font-extrabold">' + formatBRL(extraInfo.taxesTotal) + '</span></div>',
+        '<div class="flex items-center justify-between pt-1.5 border-t border-slate-800 text-sm font-extrabold text-emerald-400"><span>Custo Total da Nota</span><span>' + formatBRL(grandTotalNota) + '</span></div>',
+        '</div>',
+        '</div>'
+      ].join('');
     }
 
     function onManualUnitChange() {
@@ -1541,8 +1569,7 @@
       const sel = document.getElementById('manualItemUnit');
       const badge = document.getElementById('manualUnitDescBadge');
       if (!badge) return;
-      const code = (sel?.value || 'CX').toUpperCase();
-      badge.textContent = code;
+      badge.textContent = (sel?.value || 'CX').toUpperCase();
     }
 
     function addManualDraftItem() {
@@ -1552,22 +1579,18 @@
         return;
       }
       const unit = (document.getElementById('manualItemUnit')?.value || 'CX').trim().toUpperCase();
-      const unitDesc = '';
       const code = (document.getElementById('manualItemCode')?.value || '').trim();
       const qty = Math.max(0.01, Number(document.getElementById('manualItemQty')?.value) || 1);
       const unitCost = Math.max(0, Number(document.getElementById('manualItemCost')?.value) || 0);
-      const rawProfit = document.getElementById('manualItemProfitPct')?.value;
-      const profitPct = rawProfit !== '' && rawProfit !== undefined ? Math.max(0, Number(rawProfit) || 0) : '';
 
       draftItems.push({
         code,
         barcode: code,
         name,
         unit,
-        unitDesc,
+        unitDesc: '',
         qty,
         unitCost,
-        profitPct,
         totalCost: qty * unitCost
       });
 
@@ -1575,7 +1598,6 @@
       if (document.getElementById('manualItemCode')) document.getElementById('manualItemCode').value = '';
       document.getElementById('manualItemQty').value = '1';
       document.getElementById('manualItemCost').value = '0';
-      if (document.getElementById('manualItemProfitPct')) document.getElementById('manualItemProfitPct').value = '';
 
       renderDraftItems();
       renderNfePreview();
@@ -1597,31 +1619,32 @@
     function renderDraftItems() {
       const list = document.getElementById('draftItemsList');
       const badge = document.getElementById('draftCountBadge');
-      if (badge) badge.textContent = `${draftItems.length} item(ns) na conferência`;
+      if (badge) badge.textContent = draftItems.length + ' item(ns) na conferência';
       if (!list) return;
 
       if (!draftItems.length) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item na conferência no momento.</div>`;
+        list.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item na conferência no momento.</div>';
         return;
       }
 
+      const subtotalProducts = draftItems.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.unitCost) || 0), 0);
+      const extraInfo = getNfeExtrasAndTaxes();
+
       list.innerHTML = draftItems.map((it, idx) => {
-        const sellPrice = computeDraftItemSellPrice(it.unitCost, it.profitPct);
-        return `
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold truncate">${escapeHTML(it.name)}</div>
-            <div class="text-slate-400">
-              Embalagem: <strong>${escapeHTML(it.unit)}</strong>${it.unitDesc ? ` (${escapeHTML(it.unitDesc)})` : ''}
-              • Qtd: <strong>${it.qty}</strong> • Custo un.: <strong>${formatBRL(it.unitCost)}</strong>
-              • Venda est.: <strong class="text-emerald-400">${formatBRL(sellPrice)}</strong>
-            </div>
-          </div>
-          <button type="button" onclick="removeDraftItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold cursor-pointer">
-            Remover
-          </button>
-        </div>
-      `;
+        const qty = Number(it.qty) || 1;
+        const baseLine = qty * (Number(it.unitCost) || 0);
+        const ratio = subtotalProducts > 0 ? baseLine / subtotalProducts : 1 / draftItems.length;
+        const unitAllocatedCost = qty > 0 ? (baseLine + extraInfo.extrasTotal * ratio) / qty : (Number(it.unitCost) || 0);
+
+        return [
+          '<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">',
+          '<div class="min-w-0">',
+          '<div class="font-bold truncate">' + escapeHTML(it.name) + '</div>',
+          '<div class="text-slate-400">Embalagem: <strong>' + escapeHTML(it.unit) + '</strong> • Qtd: <strong>' + qty + '</strong> • Custo un. c/ rateio: <strong class="text-slate-200">' + formatBRL(unitAllocatedCost) + '</strong></div>',
+          '</div>',
+          '<button type="button" onclick="removeDraftItem(' + idx + ')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold cursor-pointer">Remover</button>',
+          '</div>'
+        ].join('');
       }).join('');
     }
 
@@ -1632,10 +1655,16 @@
       }
       const nfeNum = (document.getElementById('nfeNumber')?.value || '').trim();
       const supplier = (document.getElementById('nfeSupplier')?.value || '').trim() || 'Entrada Avulsa';
+      const subtotalProducts = draftItems.reduce((acc, it) => acc + (Number(it.qty) || 1) * (Number(it.unitCost) || 0), 0);
+      const extraInfo = getNfeExtrasAndTaxes();
       const stock = getStockCatalog();
 
       draftItems.forEach((it) => {
-        const sellPrice = computeDraftItemSellPrice(it.unitCost, it.profitPct);
+        const qty = Number(it.qty) || 1;
+        const baseLine = qty * (Number(it.unitCost) || 0);
+        const ratio = subtotalProducts > 0 ? baseLine / subtotalProducts : 1 / draftItems.length;
+        const unitAllocatedCost = qty > 0 ? (baseLine + extraInfo.extrasTotal * ratio) / qty : (Number(it.unitCost) || 0);
+
         stock.unshift({
           id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           code: it.code || '',
@@ -1643,9 +1672,8 @@
           name: it.name,
           unit: it.unit || 'UN',
           unitDesc: it.unitDesc || '',
-          qty: Number(it.qty) || 1,
-          unitCost: Number(it.unitCost) || 0,
-          sellPrice,
+          qty,
+          unitCost: unitAllocatedCost,
           lastInvoiceNumber: nfeNum,
           supplier
         });
@@ -1659,6 +1687,7 @@
           number: nfeNum,
           supplier,
           itemsCount: draftItems.length,
+          totalCost: subtotalProducts + extraInfo.extrasTotal,
           date: new Date().toLocaleDateString('pt-BR')
         });
         saveInvoices(invoices);
@@ -1674,10 +1703,10 @@
       const statusBanner = document.getElementById('nfeStatusBanner');
       const statusText = document.getElementById('nfeStatusText');
       if (statusBanner && statusText) {
-        statusText.textContent = `${count} item(ns) inseridos com sucesso e já disponíveis na aba Estoque!`;
+        statusText.textContent = count + ' item(ns) inseridos com sucesso e já disponíveis na aba Estoque!';
         statusBanner.classList.remove('hidden');
       }
-      showToast(`${count} item(ns) inseridos na aba Estoque!`);
+      showToast(count + ' item(ns) inseridos na aba Estoque!');
     }
 
     function renderStockCatalog() {
@@ -1692,37 +1721,39 @@
           String(it.name || '').toLowerCase().includes(q) ||
           String(it.code || '').toLowerCase().includes(q) ||
           String(it.barcode || '').toLowerCase().includes(q) ||
-          String(it.unit || '').toLowerCase().includes(q) ||
-          String(it.unitDesc || '').toLowerCase().includes(q);
+          String(it.unit || '').toLowerCase().includes(q);
         const matchNf = !nfFilter || String(it.lastInvoiceNumber || '').toLowerCase().includes(nfFilter);
         return matchText && matchNf;
       });
 
-      if (badge) badge.textContent = `${filtered.length} item(ns)`;
+      if (badge) badge.textContent = filtered.length + ' item(ns)';
       if (!list) return;
 
       if (!filtered.length) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item encontrado no estoque.</div>`;
+        list.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item encontrado no estoque.</div>';
         return;
       }
 
-      list.innerHTML = filtered.map((it) => `
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div class="min-w-0">
-            <div class="font-bold text-xs sm:text-sm truncate">${escapeHTML(it.name)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">
-              Saldo: <strong class="text-slate-200">${it.qty} ${escapeHTML(it.unit || 'UN')}</strong>
-              ${it.unitDesc ? `(${escapeHTML(it.unitDesc)})` : ''}
-              • Custo: <strong class="text-slate-200">${formatBRL(it.unitCost)}</strong>
-              • Venda: <strong class="text-emerald-400">${formatBRL(it.sellPrice || it.unitCost)}</strong>
-              ${it.lastInvoiceNumber ? ` • NF ${escapeHTML(it.lastInvoiceNumber)}` : ''}
-            </div>
-          </div>
-          <button type="button" onclick="sendStockItemToPricing('${escapeHTML(it.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">
-            Precificar Item
-          </button>
-        </div>
-      `).join('');
+      list.innerHTML = filtered.map((it) => {
+        const qty = Number(it.qty) || 0;
+        const unitCost = Number(it.unitCost) || 0;
+        const totalItemCost = qty * unitCost;
+        return [
+          '<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3">',
+          '<div class="min-w-0">',
+          '<div class="font-bold text-xs sm:text-sm truncate">' + escapeHTML(it.name) + '</div>',
+          '<div class="text-[11px] text-slate-400 mt-0.5">',
+          'Saldo: <strong class="text-slate-200">' + qty + ' ' + escapeHTML(it.unit || 'UN') + '</strong>',
+          ' • Custo Unit.: <strong class="text-slate-200">' + formatBRL(unitCost) + '</strong>',
+          ' • Total Custo: <strong class="text-blue-400">' + formatBRL(totalItemCost) + '</strong>',
+          (it.code ? ' • Cód: ' + escapeHTML(it.code) : ''),
+          (it.lastInvoiceNumber ? ' • NF ' + escapeHTML(it.lastInvoiceNumber) : ''),
+          '</div>',
+          '</div>',
+          '<button type="button" onclick="sendStockItemToPricing(\'' + escapeHTML(it.id) + '\')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">Precificar Item</button>',
+          '</div>'
+        ].join('');
+      }).join('');
     }
 
     function sendStockItemToPricing(id) {
@@ -1742,7 +1773,7 @@
       const options = ['<option value="">-- Escolha um produto salvo no estoque ou preencha abaixo --</option>'];
       stock.forEach((it) => {
         const selectedAttr = it.id === prevVal ? ' selected' : '';
-        options.push(`<option value="${escapeHTML(it.id)}"${selectedAttr}>${escapeHTML(it.name)} (${escapeHTML(it.unit || 'UN')} • Custo: ${formatBRL(it.unitCost)})</option>`);
+        options.push('<option value="' + escapeHTML(it.id) + '"' + selectedAttr + '>' + escapeHTML(it.name) + ' (' + escapeHTML(it.unit || 'UN') + ' • Custo: ' + formatBRL(it.unitCost) + ')</option>');
       });
       sel.innerHTML = options.join('');
     }
@@ -1758,7 +1789,7 @@
       document.getElementById('pricingItemQty').value = '1';
       document.getElementById('pricingBaseCost').value = Number(item.unitCost || 0).toFixed(2);
       calculateGeneralPricing();
-      showToast(`"${item.name}" carregado para precificação.`);
+      showToast('"' + item.name + '" carregado para precificação.');
     }
 
     function resetPricingForm() {
@@ -1810,59 +1841,13 @@
       const unitPrice = finalPrice / qty;
 
       document.getElementById('gpFinalPrice').textContent = formatBRL(finalPrice);
-      document.getElementById('gpUnitPrice').textContent = `Unitário (${qty}x): ${formatBRL(unitPrice)}`;
+      document.getElementById('gpUnitPrice').textContent = 'Unitário (' + qty + 'x): ' + formatBRL(unitPrice);
       document.getElementById('gpTotalCost').textContent = formatBRL(totalCost);
       document.getElementById('gpNetProfit').textContent = formatBRL(netProfit);
       document.getElementById('gpTaxesAndFees').textContent = formatBRL(taxesAndFees);
-      document.getElementById('gpRealMargin').textContent = `${realMargin.toFixed(1)}%`;
+      document.getElementById('gpRealMargin').textContent = realMargin.toFixed(1) + '%';
 
       return { qty, totalCost, finalPrice, unitPrice, netProfit, taxesAndFees, realMargin };
-    }
-
-    function applyGeneralPricingToStock() {
-      const calc = calculateGeneralPricing();
-      const name = (document.getElementById('pricingItemName')?.value || '').trim();
-      const unit = (document.getElementById('pricingItemUnit')?.value || 'UN').trim().toUpperCase();
-      const selectedId = document.getElementById('pricingProductSelect')?.value || '';
-
-      if (!name && !selectedId) {
-        showToast('Selecione um produto ou informe o nome do produto.');
-        return;
-      }
-
-      const stock = getStockCatalog();
-      let idx = selectedId ? stock.findIndex((s) => s.id === selectedId) : -1;
-      if (idx < 0 && name) {
-        idx = stock.findIndex((s) => s.name.toLowerCase() === name.toLowerCase());
-      }
-
-      if (idx >= 0) {
-        stock[idx].sellPrice = calc.unitPrice;
-        stock[idx].unitCost = calc.totalCost / calc.qty;
-        stock[idx].unit = unit || stock[idx].unit;
-        saveStockCatalog(stock);
-        renderStockCatalog();
-        populatePricingProductSelect();
-        showToast(`Preço de venda (${formatBRL(calc.unitPrice)}) atualizado no estoque!`);
-      } else {
-        stock.unshift({
-          id: 'item_' + Date.now(),
-          code: '',
-          barcode: '',
-          name,
-          unit,
-          unitDesc: '',
-          qty: calc.qty,
-          unitCost: calc.totalCost / calc.qty,
-          sellPrice: calc.unitPrice,
-          lastInvoiceNumber: '',
-          supplier: 'Precificação Geral'
-        });
-        saveStockCatalog(stock);
-        renderStockCatalog();
-        populatePricingProductSelect();
-        showToast(`"${name}" salvo no estoque com preço de ${formatBRL(calc.unitPrice)}!`);
-      }
     }
 
     function sendGeneralPricingToQuote() {
@@ -1885,15 +1870,15 @@
       const list = document.getElementById('quoteCartList');
       if (!list) return;
       if (!quoteCart.length) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item adicionado ao orçamento ainda.</div>`;
+        list.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item adicionado ao orçamento ainda.</div>';
         return;
       }
-      list.innerHTML = quoteCart.map((it) => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-          <span class="font-bold">${escapeHTML(it.name)} <span class="text-slate-400">(${it.qty} ${escapeHTML(it.unit)})</span></span>
-          <strong class="text-slate-200">${formatBRL(it.unitCost * it.qty)}</strong>
-        </div>
-      `).join('');
+      list.innerHTML = quoteCart.map((it) => (
+        '<div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">' +
+        '<span class="font-bold">' + escapeHTML(it.name) + ' <span class="text-slate-400">(' + it.qty + ' ' + escapeHTML(it.unit) + ')</span></span>' +
+        '<strong class="text-slate-200">' + formatBRL(it.unitCost * it.qty) + '</strong>' +
+        '</div>'
+      )).join('');
     }
 
     function renderQuoteSummary() {
@@ -1925,17 +1910,15 @@
       if (!box) return;
       const invoices = getSavedInvoices();
       if (!invoices.length) {
-        box.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhuma nota registrada ainda.</div>`;
+        box.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhuma nota registrada ainda.</div>';
         return;
       }
-      box.innerHTML = invoices.map((inv) => `
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between gap-2">
-          <div>
-            <strong>NF ${escapeHTML(inv.number)}</strong> • ${escapeHTML(inv.supplier)}
-          </div>
-          <span class="text-slate-400">${inv.itemsCount} item(ns) • ${escapeHTML(inv.date)}</span>
-        </div>
-      `).join('');
+      box.innerHTML = invoices.map((inv) => (
+        '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between gap-2">' +
+        '<div><strong>NF ' + escapeHTML(inv.number) + '</strong> • ' + escapeHTML(inv.supplier) + '</div>' +
+        '<span class="text-slate-400">' + inv.itemsCount + ' item(ns) • ' + escapeHTML(inv.date) + '</span>' +
+        '</div>'
+      )).join('');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
