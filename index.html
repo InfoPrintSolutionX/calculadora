@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    /* Simulação de modo celular com empilhamento seguro */
+    /* Simulação de modo celular */
     body.view-mobile-mode .app-shell {
       max-width: 460px;
     }
@@ -41,8 +41,9 @@
     body.view-mobile-mode input,
     body.view-mobile-mode select,
     body.view-mobile-mode button {
-      min-height: 42px;
-      box-sizing: border-box;
+      width: 100% !important;
+      min-height: 44px !important;
+      box-sizing: border-box !important;
     }
     body.view-mobile-mode .header-subtle-controls,
     body.view-mobile-mode .header-subtle-controls > div {
@@ -59,7 +60,7 @@
       font-size: 11px !important;
     }
 
-    /* Suporte completo ao Modo Claro em Auto, Celular e PC */
+    /* Suporte ao Modo Claro em Auto, Celular e PC */
     body.light-theme {
       background-color: #f1f5f9 !important;
       color: #0f172a !important;
@@ -111,25 +112,25 @@
     body.light-theme .text-slate-500 {
       color: #475569 !important;
     }
-    /* Preserva textos brancos sobre fundos coloridos e botões ativos */
     body.light-theme .bg-gradient-to-br.text-white,
     body.light-theme .bg-gradient-to-br.text-white *,
     body.light-theme [class*="from-blue-600"],
     body.light-theme [class*="from-blue-600"] *,
     body.light-theme [class*="from-indigo-600"],
-    body.light-theme [class*="from-indigo-600"] *,
+    body.light-theme [class*="from-indigo-600"] * {
+      color: #ffffff !important;
+    }
+    body.light-theme nav button,
+    body.light-theme section button:not(.bg-blue-600):not(.bg-emerald-600):not(.bg-indigo-600) {
+      color: #0f172a !important;
+    }
     body.light-theme nav button.bg-blue-600,
     body.light-theme button.bg-blue-600,
     body.light-theme button.bg-emerald-600,
     body.light-theme button.bg-indigo-600,
-    body.light-theme button.bg-amber-600,
     body.light-theme label.bg-blue-600,
     body.light-theme .header-subtle-controls button.bg-blue-600\/80 {
       color: #ffffff !important;
-    }
-    body.light-theme nav button:not(.bg-blue-600),
-    body.light-theme section button:not(.bg-blue-600):not(.bg-emerald-600):not(.bg-indigo-600):not(.bg-amber-600) {
-      color: #0f172a !important;
     }
     body.light-theme input,
     body.light-theme select {
@@ -137,16 +138,49 @@
       border-color: #94a3b8 !important;
       color: #0f172a !important;
     }
-    body.light-theme .header-subtle-controls button {
-      color: #334155 !important;
-    }
-    body.light-theme .header-subtle-controls button.bg-blue-600\/80 {
-      color: #ffffff !important;
-    }
 
     body:not(.light-theme) {
       background-color: #020617 !important;
       color: #f1f5f9 !important;
+    }
+
+    /* Temas de cor por operadora de cartão no painel da aba Orçamento */
+    .provider-theme-panel {
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .provider-theme-none {
+      background-color: rgba(15, 23, 42, 0.85);
+      border-color: #1e293b;
+    }
+    .provider-theme-nubank {
+      background: linear-gradient(135deg, rgba(130, 10, 209, 0.22), rgba(74, 6, 124, 0.28)) !important;
+      border-color: #a855f7 !important;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25);
+    }
+    .provider-theme-mercadopago {
+      background: linear-gradient(135deg, rgba(0, 158, 227, 0.22), rgba(2, 132, 199, 0.24)) !important;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .provider-theme-stone {
+      background: linear-gradient(135deg, rgba(0, 168, 104, 0.22), rgba(5, 150, 105, 0.24)) !important;
+      border-color: #34d399 !important;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
+    }
+    .provider-theme-pagseguro {
+      background: linear-gradient(135deg, rgba(154, 205, 50, 0.20), rgba(16, 185, 129, 0.20)) !important;
+      border-color: #a3e635 !important;
+      box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.25);
+    }
+    .provider-theme-infinitepay {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.85)) !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
+    .provider-theme-custom {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.20), rgba(217, 119, 6, 0.22)) !important;
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.25);
     }
 
     #prodSuggestedPrice,
@@ -194,7 +228,7 @@
         </button>
 
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Salva automaticamente na sua conta Google e mantém backup local neste aparelho.
+          Salva automaticamente na sua conta Google e mantém cache local neste aparelho.
         </p>
       </div>
     </div>
@@ -213,7 +247,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v6.6</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v6.7</span>
             <span id="accountSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Conta Google</span>
           </div>
           <p id="loggedAccountSubtitle" class="text-xs text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
@@ -267,7 +301,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm sm:text-base font-extrabold">Calculadora de Produção &amp; Serviços</h2>
-              <p class="text-xs text-slate-400">Calcule custos de material, tempo de máquina e serviço</p>
+              <p class="text-xs text-slate-400">Calcule custos de material, energia, tempo de máquina e serviço</p>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">Produção</span>
           </div>
@@ -393,17 +427,20 @@
       </div>
     </section>
 
-    <!-- ABA 2: NF-E (IMPOSTOS 2026 + CÂMERA SENSÍVEL + SEFAZ) -->
+    <!-- ABA 2: NF-E -->
     <section id="tab-catalogo" class="hidden space-y-5">
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-extrabold">Entrada de NF-e, Impostos 2026 &amp; Leitor DANFE</h2>
-            <p class="text-xs text-slate-400">Importe XML, leia a chave pela câmera, abra a SEFAZ com a chave copiada e escolha os impostos de 2026</p>
+            <h2 class="text-sm sm:text-base font-extrabold">Entrada de NF-e &amp; Leitor DANFE</h2>
+            <p class="text-xs text-slate-400">Importe o XML da NF-e, leia pela câmera com alta sensibilidade ou consulte na SEFAZ</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="openCameraScanner('nfe')" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">
-              Ler Câmera (Chave/Código)
+              Ler Câmera (Alta Sensibilidade)
+            </button>
+            <button type="button" onclick="openSefazPortalAndCopyKey()" class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer transition">
+              Abrir SEFAZ (Copiar Chave)
             </button>
             <label class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
               Importar XML NF-e
@@ -414,25 +451,18 @@
 
         <div id="cameraScannerBox-nfe" class="hidden p-3.5 rounded-xl bg-slate-950 border border-indigo-500/40 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-indigo-300">Câmera Sensível Ativa — Leitura de Chave / Código</span>
+            <span class="text-xs font-bold text-indigo-300">Câmera Ativa (Modo Alta Sensibilidade) — Leitura de Chave / Código</span>
             <button type="button" onclick="closeCameraScanner('nfe')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">
               Fechar Câmera
             </button>
           </div>
           <video id="cameraVideo-nfe" autoplay playsinline muted class="w-full max-h-60 rounded-xl bg-black object-cover"></video>
-          <p id="cameraStatus-nfe" class="text-[11px] text-slate-400">Aproxime o código de barras ou QR do DANFE...</p>
+          <p id="cameraStatus-nfe" class="text-[11px] text-slate-400">Aponte a câmera para o código de barras ou chave de acesso...</p>
         </div>
 
         <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="nfeAccessKey" class="block text-xs font-bold text-slate-300">Chave de Acesso (44 dígitos)</label>
-            <button type="button" onclick="openSefazWithCopiedKey()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer transition">
-              Abrir SEFAZ (Copiar Chave)
-            </button>
-          </div>
+          <label for="nfeAccessKey" class="block text-xs font-bold text-slate-300">Chave de Acesso (44 dígitos)</label>
           <input id="nfeAccessKey" type="text" maxlength="44" oninput="parseAccessKey()" placeholder="Cole ou digite a chave de 44 dígitos do DANFE" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-mono" />
-          <p id="sefazCopyHint" class="text-[11px] text-slate-400">Ao clicar em <strong>Abrir SEFAZ</strong>, os números da chave vão copiados para colar direto na consulta.</p>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-400 mb-1">Número NF-e</label>
@@ -443,117 +473,65 @@
               <input id="nfeSeries" type="text" value="1" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
             </div>
           </div>
-
           <div>
             <label class="block text-xs font-semibold text-slate-400 mb-1">Fornecedor / Emitente</label>
             <input id="nfeSupplier" type="text" placeholder="Razão Social do Fornecedor" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
           </div>
 
-          <!-- Custos Acessórios da Nota -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Frete (R$)</label>
-              <input id="nfeFreight" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Seguro (R$)</label>
-              <input id="nfeInsurance" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Outras Despesas (R$)</label>
-              <input id="nfeOtherCosts" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
-            </div>
-          </div>
-
-          <!-- Seletor de Impostos Vigentes & Reforma Tributária 2026 -->
-          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-amber-300">Impostos da NF-e (Transição &amp; Reforma 2026)</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/30">2026</span>
-            </div>
-
+          <!-- Custos e Impostos da NF-e (2026) -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-2.5">
+            <span class="block text-xs font-extrabold text-amber-300">Custos Acessórios &amp; Impostos da NF-e (2026)</span>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label for="nfeTaxTypeSelect" class="block text-[11px] font-semibold text-slate-400 mb-1">Tipo de Imposto (2026)</label>
-                <select id="nfeTaxTypeSelect" onchange="onNfeTaxTypeSelected()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold">
-                  <option value="">-- Selecionar tributo para preencher --</option>
-                  <optgroup label="Reforma Tributária / DANFE 2026">
-                    <option value="cbs_teste">CBS — Contrib. Bens e Serviços (Teste 2026: 0,90%)</option>
-                    <option value="ibs_uf_teste">IBS Estadual — Teste 2026 (0,10%)</option>
-                    <option value="ibs_mun">IBS Municipal (2026)</option>
-                    <option value="is_seletivo">IS — Imposto Seletivo (2026)</option>
-                  </optgroup>
-                  <optgroup label="Tributos em Transição / Vigentes (2026)">
-                    <option value="icms">ICMS — Operação Própria</option>
-                    <option value="icms_st">ICMS-ST — Substituição Tributária</option>
-                    <option value="fcp">FCP — Fundo de Combate à Pobreza</option>
-                    <option value="difal">DIFAL — Diferencial de Alíquota</option>
-                    <option value="ipi">IPI — Imp. Produtos Industrializados</option>
-                    <option value="pis">PIS — Programa de Integração Social</option>
-                    <option value="cofins">COFINS — Financiamento Seguridade</option>
-                    <option value="issqn">ISSQN — Serviços</option>
-                    <option value="ii">II — Imposto de Importação</option>
-                  </optgroup>
-                </select>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Frete (R$)</label>
+                <input id="nfeFreight" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Alíquota / Referência (%)</label>
-                <input id="nfeTaxRateInput" type="number" step="0.01" min="0" max="100" value="0" oninput="applySelectedTaxRateToField()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold" />
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Seguro (R$)</label>
+                <input id="nfeInsurance" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Valor Calculado / Manual (R$)</label>
-                <input id="nfeTaxAmountInput" type="number" step="0.01" min="0" value="0" oninput="applySelectedTaxAmountToField()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-amber-300" />
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Outras Despesas (R$)</label>
+                <input id="nfeOtherCosts" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
             </div>
 
-            <!-- Campos Individuais de 2026 -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">CBS 2026 (R$)</label>
-                <input id="nfeTaxCbs" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">ICMS (R$)</label>
+                <input id="nfeTaxIcms" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">IBS UF 2026 (R$)</label>
-                <input id="nfeTaxIbsUf" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">IPI (R$)</label>
+                <input id="nfeTaxIpi" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">IBS Mun. 2026 (R$)</label>
-                <input id="nfeTaxIbsMun" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">PIS (R$)</label>
+                <input id="nfeTaxPis" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">IS Seletivo (R$)</label>
-                <input id="nfeTaxIs" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">ICMS / ST / FCP (R$)</label>
-                <input id="nfeTaxIcms" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">IPI / DIFAL (R$)</label>
-                <input id="nfeTaxIpi" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">PIS / ISSQN (R$)</label>
-                <input id="nfeTaxPis" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
-              </div>
-              <div>
-                <label class="block text-[10px] font-semibold text-slate-400 mb-1">COFINS / II (R$)</label>
-                <input id="nfeTaxCofins" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">COFINS (R$)</label>
+                <input id="nfeTaxCofins" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
             </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-800/80">
-            <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Regra de Lucro na Entrada</label>
-              <select id="nfeProfitMode" onchange="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold">
-                <option value="markup">Markup (% sobre custo)</option>
-                <option value="margin">Margem (% sobre venda)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">Margem / Markup Padrão (%)</label>
-              <input id="nfeProfitPct" type="number" step="1" min="0" max="500" value="60" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">CBS 2026 (R$)</label>
+                <input id="nfeTaxCbs" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">IBS Estadual 2026 (R$)</label>
+                <input id="nfeTaxIbsUf" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">IBS Municipal 2026 (R$)</label>
+                <input id="nfeTaxIbsMun" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Imposto Seletivo IS (R$)</label>
+                <input id="nfeTaxIs" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
+              </div>
             </div>
           </div>
         </div>
@@ -569,13 +547,13 @@
       </div>
     </section>
 
-    <!-- ABA 3: ESTOQUE (FOCADO EM DADOS DO PRODUTO, QUANTIDADE E CUSTOS) -->
+    <!-- ABA 3: ESTOQUE (FOCADO EM PRODUTOS, QUANTIDADE E CUSTOS) -->
     <section id="tab-estoque" class="hidden space-y-5">
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold">Conferência &amp; Cadastro Avulso no Estoque</h2>
-            <p class="text-xs text-slate-400">Adicione itens com siglas de embalagem de 2 letras, quantidade e custos</p>
+            <p class="text-xs text-slate-400">Gerencie quantidades, embalagens e custos de aquisição dos itens</p>
           </div>
           <span id="draftCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
             0 item(ns) na conferência
@@ -663,10 +641,9 @@
         </div>
       </div>
 
-      <!-- Catálogo & Estoque Atual -->
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm sm:text-base font-extrabold">Estoque Atual</h3>
+          <h3 class="text-sm sm:text-base font-extrabold">Catálogo &amp; Estoque Atual</h3>
           <span id="stockCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0 item(ns)</span>
         </div>
 
@@ -686,7 +663,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm sm:text-base font-extrabold">Precificação Geral de Produto</h2>
-              <p class="text-xs text-slate-400">Calcule o preço final com custos, impostos, operadora/juros e regra de lucro</p>
+              <p class="text-xs text-slate-400">Calcule o preço final com custos, impostos e regra de lucro</p>
             </div>
             <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Custo + Impostos + Lucro</span>
           </div>
@@ -743,14 +720,14 @@
           </div>
 
           <div class="space-y-2.5">
-            <span class="text-xs font-extrabold text-slate-200 block">3. Impostos, Taxas &amp; Lucro</span>
+            <span class="text-xs font-extrabold text-slate-200 block">3. Impostos &amp; Lucro</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Impostos Nota/Fiscal (%)</label>
                 <input id="pricingTaxPct" type="number" step="0.1" min="0" max="90" value="6" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Taxa Pagto / Juros (%)</label>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Outras Taxas (%)</label>
                 <input id="pricingFeePct" type="number" step="0.01" min="0" max="90" value="0" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
@@ -773,54 +750,11 @@
                 <input id="pricingProfitPct" type="number" step="0.5" min="0" max="500" value="60" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
               </div>
             </div>
-
-            <!-- Operadora de Cartão, Modalidade (Maquininha / Tap to Pay / Link) e Parcelas -->
-            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[11px] font-extrabold text-amber-300">Operadora de Cartão &amp; Juros (Maquininha / Tap to Pay / Link)</span>
-                <span id="pricingCardFeeSummary" class="text-[11px] text-slate-400">Taxa aplicada: 0,00%</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Operadora</label>
-                  <select id="pricingCardProvider" onchange="onPricingCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-semibold">
-                    <option value="none">Sem cartão / Pix (0%)</option>
-                    <option value="nubank">Nubank</option>
-                    <option value="mercadopago">Mercado Pago</option>
-                    <option value="stone">Stone / Ton</option>
-                    <option value="pagseguro">PagSeguro</option>
-                    <option value="infinitepay">InfinitePay</option>
-                    <option value="custom">Personalizada (%)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Modalidade</label>
-                  <select id="pricingCardChannel" onchange="onPricingCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-semibold">
-                    <option value="maquina">Maquininha</option>
-                    <option value="tap_pay">Tap to Pay (Celular)</option>
-                    <option value="link">Link de Pagamento</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-400 mb-1">Parcelas / Tipo</label>
-                  <select id="pricingCardInstallments" onchange="onPricingCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-semibold">
-                    <option value="debito">Débito</option>
-                    <option value="credito_1x">Crédito à vista (1x)</option>
-                    <option value="credito_3x">Crédito 3x</option>
-                    <option value="credito_6x">Crédito 6x</option>
-                    <option value="credito_12x">Crédito 12x</option>
-                  </select>
-                </div>
-              </div>
-            </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+          <div class="pt-2 border-t border-slate-800">
             <button type="button" onclick="applyGeneralPricingToStock()" class="w-full p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
               Salvar Cálculo no Estoque
-            </button>
-            <button type="button" onclick="sendGeneralPricingToQuote()" class="w-full p-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
-              + Enviar para Orçamento / PDF
             </button>
           </div>
         </div>
@@ -862,7 +796,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold">Orçamento &amp; Resumo</h2>
-            <p class="text-xs text-slate-400">Itens adicionados para orçamento, regra de lucro, operadora de cartão e impressão/PDF</p>
+            <p class="text-xs text-slate-400">Itens adicionados para orçamento, regra de lucro, operadora de cartão (1 a 12x) e impressão/PDF</p>
           </div>
           <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
             Imprimir / Salvar PDF
@@ -883,18 +817,66 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-400 mb-1">Operadora de Cartão</label>
-            <select id="quoteCardProvider" onchange="onQuoteCardProviderChange()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
+            <select id="quoteCardProvider" onchange="onQuoteCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
               <option value="none">Sem cartão / Pix / Dinheiro (0%)</option>
-              <option value="nubank">Nubank (Crédito à vista ~3,49%)</option>
-              <option value="mercadopago">Mercado Pago (~4,99%)</option>
-              <option value="stone">Stone / Ton (~3,19%)</option>
-              <option value="pagseguro">PagSeguro (~4,79%)</option>
+              <option value="nubank">Nubank</option>
+              <option value="mercadopago">Mercado Pago</option>
+              <option value="stone">Stone / Ton</option>
+              <option value="pagseguro">PagSeguro</option>
+              <option value="infinitepay">InfinitePay</option>
               <option value="custom">Personalizada (%)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">Taxa da Operadora (%)</label>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Taxa da Parcela Selecionada (%)</label>
             <input id="quoteCardFeePct" type="number" step="0.01" min="0" max="60" value="0" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-amber-400" />
+          </div>
+        </div>
+
+        <!-- Painel estilizado com a cor da operadora escolhida + parcelas de 1 a 12 -->
+        <div id="quoteOperatorPanel" class="provider-theme-panel provider-theme-none p-4 rounded-2xl border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="quoteOperatorDot" class="w-3 h-3 rounded-full bg-slate-400 inline-block"></span>
+              <span id="quoteOperatorTitle" class="text-xs sm:text-sm font-extrabold">Operadora: Sem cartão / Pix / Dinheiro</span>
+            </div>
+            <span id="quoteOperatorBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900/70 border border-slate-700/70">
+              Parcelas 1 a 12x
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Modalidade de Cobrança</label>
+              <select id="quoteCardChannel" onchange="onQuoteCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-semibold">
+                <option value="maquina">Maquininha</option>
+                <option value="tap_pay">Tap to Pay (Celular)</option>
+                <option value="link">Link de Pagamento</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Parcelas / Tipo (1 a 12)</label>
+              <select id="quoteCardInstallments" onchange="onQuoteCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-semibold">
+                <option value="debito">Débito</option>
+                <option value="1">1x (À vista)</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+                <option value="5">5x</option>
+                <option value="6">6x</option>
+                <option value="7">7x</option>
+                <option value="8">8x</option>
+                <option value="9">9x</option>
+                <option value="10">10x</option>
+                <option value="11">11x</option>
+                <option value="12">12x</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-300">Simulação de Juros / Taxas de 1 a 12 Parcelas:</div>
+            <div id="quoteInstallmentsMatrix" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
           </div>
         </div>
 
@@ -904,7 +886,7 @@
             <strong id="quoteCostTotal" class="text-sm font-extrabold">R$ 0,00</strong>
           </div>
           <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
-            <span class="text-xs text-slate-400 block">Taxa Operadora Cartão</span>
+            <span class="text-xs text-slate-400 block">Juros / Taxa Operadora</span>
             <strong id="quoteCardFeeTotal" class="text-sm font-extrabold text-amber-400">R$ 0,00</strong>
           </div>
           <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
@@ -942,11 +924,11 @@
 
   <script>
     const STORAGE_KEYS = {
-      stock: 'ipsx_stock_v66',
-      invoices: 'ipsx_invoices_v66',
-      theme: 'ipsx_theme_v66',
-      auth: 'ipsx_auth_session_v66',
-      googleClientId: 'ipsx_google_client_id_v66'
+      stock: 'ipsx_stock_v67',
+      invoices: 'ipsx_invoices_v67',
+      theme: 'ipsx_theme_v67',
+      auth: 'ipsx_auth_session_v67',
+      googleClientId: 'ipsx_google_client_id_v67'
     };
 
     const DRIVE_BACKUP_FILENAME = 'infoprint_solutionx_db.json';
@@ -968,132 +950,70 @@
       'PC': 1.20
     };
 
-    const TAX_2026_PRESETS = {
-      cbs_teste: { rate: 0.90, fieldId: 'nfeTaxCbs' },
-      ibs_uf_teste: { rate: 0.10, fieldId: 'nfeTaxIbsUf' },
-      ibs_mun: { rate: 0.00, fieldId: 'nfeTaxIbsMun' },
-      is_seletivo: { rate: 0.00, fieldId: 'nfeTaxIs' },
-      icms: { rate: 18.00, fieldId: 'nfeTaxIcms' },
-      icms_st: { rate: 18.00, fieldId: 'nfeTaxIcms' },
-      fcp: { rate: 2.00, fieldId: 'nfeTaxIcms' },
-      difal: { rate: 8.00, fieldId: 'nfeTaxIpi' },
-      ipi: { rate: 5.00, fieldId: 'nfeTaxIpi' },
-      pis: { rate: 1.65, fieldId: 'nfeTaxPis' },
-      cofins: { rate: 7.60, fieldId: 'nfeTaxCofins' },
-      issqn: { rate: 5.00, fieldId: 'nfeTaxPis' },
-      ii: { rate: 20.00, fieldId: 'nfeTaxCofins' }
-    };
-
-    const CARD_PROVIDER_RATES = {
-      none: 0,
-      nubank: 3.49,
-      mercadopago: 4.99,
-      stone: 3.19,
-      pagseguro: 4.79,
-      infinitepay: 2.99
-    };
-
-    const CARD_MATRIX_FEES = {
+    const PROVIDER_META = {
       none: {
-        maquina: { debito: 0, credito_1x: 0, credito_3x: 0, credito_6x: 0, credito_12x: 0 },
-        tap_pay: { debito: 0, credito_1x: 0, credito_3x: 0, credito_6x: 0, credito_12x: 0 },
-        link: { debito: 0, credito_1x: 0, credito_3x: 0, credito_6x: 0, credito_12x: 0 }
+        label: 'Sem cartão / Pix / Dinheiro',
+        cssClass: 'provider-theme-none',
+        dotClass: 'bg-slate-400'
       },
       nubank: {
-        maquina: { debito: 1.19, credito_1x: 3.49, credito_3x: 5.99, credito_6x: 8.99, credito_12x: 13.99 },
-        tap_pay: { debito: 0.99, credito_1x: 3.19, credito_3x: 5.49, credito_6x: 8.29, credito_12x: 12.99 },
-        link: { debito: 1.49, credito_1x: 3.99, credito_3x: 6.79, credito_6x: 9.89, credito_12x: 14.99 }
+        label: 'Nubank',
+        cssClass: 'provider-theme-nubank',
+        dotClass: 'bg-purple-400'
       },
       mercadopago: {
-        maquina: { debito: 1.39, credito_1x: 4.79, credito_3x: 7.49, credito_6x: 10.49, credito_12x: 15.49 },
-        tap_pay: { debito: 1.29, credito_1x: 4.39, credito_3x: 6.99, credito_6x: 9.99, credito_12x: 14.79 },
-        link: { debito: 1.59, credito_1x: 4.99, credito_3x: 7.99, credito_6x: 11.29, credito_12x: 16.49 }
+        label: 'Mercado Pago',
+        cssClass: 'provider-theme-mercadopago',
+        dotClass: 'bg-sky-400'
       },
       stone: {
-        maquina: { debito: 1.09, credito_1x: 3.19, credito_3x: 5.69, credito_6x: 8.49, credito_12x: 13.29 },
-        tap_pay: { debito: 0.99, credito_1x: 2.99, credito_3x: 5.29, credito_6x: 7.99, credito_12x: 12.59 },
-        link: { debito: 1.39, credito_1x: 3.79, credito_3x: 6.49, credito_6x: 9.49, credito_12x: 14.49 }
+        label: 'Stone / Ton',
+        cssClass: 'provider-theme-stone',
+        dotClass: 'bg-emerald-400'
       },
       pagseguro: {
-        maquina: { debito: 1.29, credito_1x: 4.59, credito_3x: 7.19, credito_6x: 10.19, credito_12x: 15.19 },
-        tap_pay: { debito: 1.19, credito_1x: 4.19, credito_3x: 6.69, credito_6x: 9.59, credito_12x: 14.39 },
-        link: { debito: 1.49, credito_1x: 4.79, credito_3x: 7.69, credito_6x: 10.89, credito_12x: 15.89 }
+        label: 'PagSeguro',
+        cssClass: 'provider-theme-pagseguro',
+        dotClass: 'bg-lime-400'
       },
       infinitepay: {
-        maquina: { debito: 0.89, credito_1x: 2.69, credito_3x: 4.99, credito_6x: 7.49, credito_12x: 11.99 },
-        tap_pay: { debito: 0.79, credito_1x: 2.49, credito_3x: 4.69, credito_6x: 6.99, credito_12x: 11.29 },
-        link: { debito: 1.19, credito_1x: 3.29, credito_3x: 5.79, credito_6x: 8.49, credito_12x: 12.99 }
+        label: 'InfinitePay',
+        cssClass: 'provider-theme-infinitepay',
+        dotClass: 'bg-emerald-500'
+      },
+      custom: {
+        label: 'Operadora Personalizada',
+        cssClass: 'provider-theme-custom',
+        dotClass: 'bg-amber-400'
       }
     };
+
+    // Taxas (%) por operadora, modalidade e parcela (débito + 1 a 12x)
+    function getProviderInstallmentRate(provider, channel, optionKey) {
+      if (!provider || provider === 'none' || provider === 'custom') return 0;
+
+      const channelOffset = channel === 'tap_pay' ? 0.35 : (channel === 'link' ? 0.85 : 0);
+      const baseByProvider = {
+        nubank: { debit: 1.39, c1: 3.49, perStep: 1.15 },
+        mercadopago: { debit: 1.49, c1: 4.99, perStep: 1.35 },
+        stone: { debit: 1.19, c1: 3.19, perStep: 1.05 },
+        pagseguro: { debit: 1.49, c1: 4.79, perStep: 1.30 },
+        infinitepay: { debit: 0.99, c1: 2.89, perStep: 0.95 }
+      };
+
+      const cfg = baseByProvider[provider] || baseByProvider.nubank;
+      if (optionKey === 'debito') {
+        return Number((cfg.debit + channelOffset * 0.4).toFixed(2));
+      }
+      const n = Math.max(1, Math.min(12, Number(optionKey) || 1));
+      const rate = cfg.c1 + ((n - 1) * cfg.perStep) + channelOffset;
+      return Number(rate.toFixed(2));
+    }
 
     let draftItems = [];
     let quoteCart = [];
     let activeCameraStream = null;
     let activeCameraScanLoop = null;
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function formatBRL(value) {
-      const num = Number(value);
-      const safeNum = Number.isFinite(num) ? num : 0;
-      return safeNum.toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      });
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
-    }
-
-    function copyTextSilently(text) {
-      const clean = String(text || '').trim();
-      if (!clean) return;
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = clean;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch {}
-    }
-
-    function openSefazWithCopiedKey() {
-      const rawKey = String(document.getElementById('nfeAccessKey')?.value || '').trim();
-      const digitsOnly = rawKey.replace(/\D/g, '');
-      const keyToCopy = digitsOnly.length === 44 ? digitsOnly : rawKey;
-      const hintEl = document.getElementById('sefazCopyHint');
-
-      if (keyToCopy) {
-        copyTextSilently(keyToCopy);
-        if (hintEl) {
-          hintEl.textContent = `Chave copiada (${keyToCopy}). Cole direto no campo da SEFAZ.`;
-        }
-        showToast('Chave copiada! Abrindo SEFAZ...');
-      } else {
-        if (hintEl) {
-          hintEl.textContent = 'Abrindo SEFAZ (nenhuma chave preenchida ainda).';
-        }
-        showToast('Abrindo SEFAZ...');
-      }
-
-      window.open('https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=resumo&tipoConteudo=7ebUggGRAIE=', '_blank', 'noopener,noreferrer');
-    }
 
     function stopActiveCamera() {
       if (activeCameraScanLoop) {
@@ -1123,13 +1043,17 @@
       if (status) status.textContent = 'Solicitando acesso à câmera...';
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (status) status.textContent = 'Câmera indisponível neste navegador/contexto. Digite ou cole o código.';
+        if (status) status.textContent = 'Câmera não suportada neste navegador/contexto. Digite ou cole o código.';
         return;
       }
 
       try {
         activeCameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          },
           audio: false
         });
         video.srcObject = activeCameraStream;
@@ -1137,9 +1061,9 @@
 
         if ('BarcodeDetector' in window) {
           const detector = new window.BarcodeDetector({
-            formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'itf', 'data_matrix', 'pdf417']
+            formats: ['code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'itf', 'codabar', 'pdf417', 'data_matrix']
           });
-          if (status) status.textContent = 'Câmera sensível pronta! Aproxime o código de barras ou QR.';
+          if (status) status.textContent = 'Câmera pronta (alta sensibilidade)! Aponte para o código ou chave.';
 
           activeCameraScanLoop = setInterval(async () => {
             try {
@@ -1151,87 +1075,83 @@
 
                 if (target === 'nfe') {
                   const digits = rawVal.replace(/\D/g, '');
+                  const finalKey = digits.length >= 44 ? digits.slice(0, 44) : rawVal;
                   const keyInput = document.getElementById('nfeAccessKey');
                   if (keyInput) {
-                    const finalKey = digits.length >= 44 ? digits.slice(0, 44) : rawVal;
                     keyInput.value = finalKey;
                     parseAccessKey();
-                    copyTextSilently(finalKey);
+                    copyTextToClipboard(finalKey);
                   }
-                  showToast('Chave/código lido e copiado! Clique em Abrir SEFAZ.');
+                  showToast('Chave/código lido e copiado! Clique em "Abrir SEFAZ" para consultar.');
                 } else {
                   const codeInput = document.getElementById('manualItemCode');
                   if (codeInput) codeInput.value = rawVal;
-                  showToast(`Código ${rawVal} capturado!`);
+                  showToast(`Código ${rawVal} capturado pela câmera!`);
                 }
                 closeCameraScanner(target);
               }
             } catch {}
           }, 180);
         } else {
-          if (status) status.textContent = 'Câmera aberta. Sem BarcodeDetector nativo — cole ou digite o código.';
+          if (status) status.textContent = 'Câmera aberta. Seu navegador não possui BarcodeDetector nativo — cole ou digite a chave.';
         }
       } catch {
         if (status) status.textContent = 'Permissão de câmera negada ou indisponível.';
       }
     }
 
-    function getSubtotalProductsDraft() {
-      return draftItems.reduce((acc, it) => {
-        const qty = Number(it?.qty) || 1;
-        const unit = Number(it?.unitCost) || 0;
-        return acc + (qty * unit);
-      }, 0);
+    function copyTextToClipboard(text) {
+      if (!text) return;
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      } catch {}
     }
 
-    function getAllNfeTaxesSum() {
-      const ids = [
-        'nfeTaxCbs',
-        'nfeTaxIbsUf',
-        'nfeTaxIbsMun',
-        'nfeTaxIs',
-        'nfeTaxIcms',
-        'nfeTaxIpi',
-        'nfeTaxPis',
-        'nfeTaxCofins'
-      ];
-      return ids.reduce((acc, id) => {
-        const el = document.getElementById(id);
-        return acc + (Math.max(0, Number(el?.value) || 0));
-      }, 0);
-    }
-
-    function onNfeTaxTypeSelected() {
-      const key = document.getElementById('nfeTaxTypeSelect')?.value || '';
-      const rateEl = document.getElementById('nfeTaxRateInput');
-      if (!key || !TAX_2026_PRESETS[key]) return;
-      const preset = TAX_2026_PRESETS[key];
-      if (rateEl) rateEl.value = String(preset.rate.toFixed(2));
-      applySelectedTaxRateToField();
-    }
-
-    function applySelectedTaxRateToField() {
-      const key = document.getElementById('nfeTaxTypeSelect')?.value || '';
-      const rate = Math.max(0, Number(document.getElementById('nfeTaxRateInput')?.value) || 0);
-      const amountEl = document.getElementById('nfeTaxAmountInput');
-      const base = getSubtotalProductsDraft();
-      const computed = (base * rate) / 100;
-      if (amountEl) amountEl.value = computed.toFixed(2);
-      if (key && TAX_2026_PRESETS[key]) {
-        const targetField = document.getElementById(TAX_2026_PRESETS[key].fieldId);
-        if (targetField) targetField.value = computed.toFixed(2);
+    function openSefazPortalAndCopyKey() {
+      const rawKey = (document.getElementById('nfeAccessKey')?.value || '').trim();
+      const digits = rawKey.replace(/\D/g, '');
+      const keyToCopy = digits || rawKey;
+      if (keyToCopy) {
+        copyTextToClipboard(keyToCopy);
+        showToast(`Chave (${keyToCopy}) copiada! Cole na consulta da SEFAZ.`);
+      } else {
+        showToast('Abrindo portal da SEFAZ. Cole a chave assim que ler ou digitar.');
       }
-      renderNfePreview();
+      window.open('https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx', '_blank', 'noopener,noreferrer');
     }
 
-    function applySelectedTaxAmountToField() {
-      const key = document.getElementById('nfeTaxTypeSelect')?.value || '';
-      const amount = Math.max(0, Number(document.getElementById('nfeTaxAmountInput')?.value) || 0);
-      if (key && TAX_2026_PRESETS[key]) {
-        const targetField = document.getElementById(TAX_2026_PRESETS[key].fieldId);
-        if (targetField) targetField.value = amount.toFixed(2);
-      }
-      renderNfePreview();
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatBRL(value) {
+      const num = Number(value);
+      const safeNum = Number.isFinite(num) ? num : 0;
+      return safeNum.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
     }
 
     function getStockCatalog() {
@@ -1311,12 +1231,12 @@
     function startGoogleDriveLogin() {
       const clientId = (DEFAULT_GOOGLE_CLIENT_ID || localStorage.getItem(STORAGE_KEYS.googleClientId) || '').trim();
       if (!clientId) {
-        showToast('Configure o Google Client ID para entrar com a Conta Google.');
+        showToast('Configure o Google Client ID para ativar o login Google.');
         return;
       }
 
       if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        showToast('Carregando serviços do Google. Tente novamente em instantes.');
+        showToast('Biblioteca Google ainda carregando. Tente novamente em instantes.');
         return;
       }
 
@@ -1349,7 +1269,7 @@
           loggedAt: new Date().toISOString()
         });
         closeAccountLoginScreen();
-        showToast('Conectado à Conta Google! Sincronizando...');
+        showToast('Conectado ao Google! Carregando dados da sua conta...');
         await pullDatabaseFromGoogleDrive();
       } catch {
         showToast('Conectado, mas houve falha ao ler o perfil Google.');
@@ -1389,7 +1309,7 @@
         populatePricingProductSelect();
         renderHistoryInvoices();
         updateAccountHeaderUI();
-        showToast('Dados sincronizados da Conta Google!');
+        showToast('Dados sincronizados da sua conta Google!');
       } catch {
         showToast('Erro ao baixar dados do Google Drive.');
       }
@@ -1453,7 +1373,7 @@
         openAccountLoginScreen();
         return;
       }
-      pushDatabaseToGoogleDrive().then(() => showToast('Sincronização concluída!'));
+      pushDatabaseToGoogleDrive().then(() => showToast('Sincronização com Google Drive concluída!'));
     }
 
     function exportBackupJson() {
@@ -1470,7 +1390,7 @@
       a.download = `infoprint_backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Arquivo de backup baixado!');
+      showToast('Arquivo de backup da conta baixado!');
     }
 
     function importBackupJson(event) {
@@ -1485,7 +1405,7 @@
           renderStockCatalog();
           populatePricingProductSelect();
           renderHistoryInvoices();
-          showToast('Backup restaurado com sucesso!');
+          showToast('Dados restaurados com sucesso!');
         } catch {
           showToast('Arquivo JSON inválido.');
         }
@@ -1547,11 +1467,10 @@
         renderStockCatalog();
       } else if (tabId === 'precificar') {
         populatePricingProductSelect();
-        syncPricingProfitButtons();
         calculateGeneralPricing();
       } else if (tabId === 'orcamento') {
         renderQuoteCart();
-        renderQuoteSummary();
+        onQuoteCardConfigChange();
       } else if (tabId === 'historico') {
         renderHistoryInvoices();
       }
@@ -1699,21 +1618,6 @@
       }
     }
 
-    function computeDraftItemSellPrice(unitCost, customPct) {
-      const cost = Math.max(0, Number(unitCost) || 0);
-      const mode = document.getElementById('nfeProfitMode')?.value || 'markup';
-      const defaultPct = Math.max(0, Number(document.getElementById('nfeProfitPct')?.value) || 0);
-      const pct = (customPct !== undefined && customPct !== null && customPct !== '')
-        ? Math.max(0, Number(customPct) || 0)
-        : defaultPct;
-
-      if (mode === 'margin') {
-        const denom = 1 - Math.min(94, pct) / 100;
-        return denom > 0.05 ? cost / denom : cost * 2;
-      }
-      return cost * (1 + pct / 100);
-    }
-
     function handleXmlUpload(event) {
       const file = event.target?.files?.[0];
       if (!file) return;
@@ -1733,6 +1637,24 @@
           if (serie) document.getElementById('nfeSeries').value = serie;
           if (xNome) document.getElementById('nfeSupplier').value = xNome;
           if (chNFe) document.getElementById('nfeAccessKey').value = chNFe;
+
+          const icmsTot = xmlDoc.querySelector('total ICMSTot');
+          if (icmsTot) {
+            const setNumIfPresent = (id, tag) => {
+              const txt = icmsTot.querySelector(tag)?.textContent;
+              const el = document.getElementById(id);
+              if (el && txt !== undefined && txt !== null && txt.trim() !== '') {
+                el.value = Number(txt).toFixed(2);
+              }
+            };
+            setNumIfPresent('nfeFreight', 'vFrete');
+            setNumIfPresent('nfeInsurance', 'vSeg');
+            setNumIfPresent('nfeOtherCosts', 'vOutro');
+            setNumIfPresent('nfeTaxIcms', 'vICMS');
+            setNumIfPresent('nfeTaxIpi', 'vIPI');
+            setNumIfPresent('nfeTaxPis', 'vPIS');
+            setNumIfPresent('nfeTaxCofins', 'vCOFINS');
+          }
 
           const detNodes = Array.from(xmlDoc.querySelectorAll('det'));
           draftItems = detNodes.map((det) => {
@@ -1760,12 +1682,55 @@
 
           renderDraftItems();
           renderNfePreview();
-          showToast(`${draftItems.length} item(ns) importados do XML.`);
+          showToast(`${draftItems.length} item(ns) importados do XML. Confira e envie ao Estoque.`);
         } catch {
           showToast('Não foi possível ler o arquivo XML.');
         }
       };
       reader.readAsText(file);
+    }
+
+    function getNfeBreakdown() {
+      const subtotalProducts = draftItems.reduce((acc, it) => {
+        const qty = Number(it.qty) || 1;
+        const unit = Number(it.unitCost) || 0;
+        return acc + (qty * unit);
+      }, 0);
+
+      const freight = Math.max(0, Number(document.getElementById('nfeFreight')?.value) || 0);
+      const insurance = Math.max(0, Number(document.getElementById('nfeInsurance')?.value) || 0);
+      const otherCosts = Math.max(0, Number(document.getElementById('nfeOtherCosts')?.value) || 0);
+
+      const icms = Math.max(0, Number(document.getElementById('nfeTaxIcms')?.value) || 0);
+      const ipi = Math.max(0, Number(document.getElementById('nfeTaxIpi')?.value) || 0);
+      const pis = Math.max(0, Number(document.getElementById('nfeTaxPis')?.value) || 0);
+      const cofins = Math.max(0, Number(document.getElementById('nfeTaxCofins')?.value) || 0);
+      const cbs = Math.max(0, Number(document.getElementById('nfeTaxCbs')?.value) || 0);
+      const ibsUf = Math.max(0, Number(document.getElementById('nfeTaxIbsUf')?.value) || 0);
+      const ibsMun = Math.max(0, Number(document.getElementById('nfeTaxIbsMun')?.value) || 0);
+      const isTax = Math.max(0, Number(document.getElementById('nfeTaxIs')?.value) || 0);
+
+      const totalTaxes = icms + ipi + pis + cofins + cbs + ibsUf + ibsMun + isTax;
+      const totalExtraAndTaxes = freight + insurance + otherCosts + totalTaxes;
+      const grandTotal = subtotalProducts + totalExtraAndTaxes;
+
+      return {
+        subtotalProducts,
+        freight,
+        insurance,
+        otherCosts,
+        icms,
+        ipi,
+        pis,
+        cofins,
+        cbs,
+        ibsUf,
+        ibsMun,
+        isTax,
+        totalTaxes,
+        totalExtraAndTaxes,
+        grandTotal
+      };
     }
 
     function renderNfePreview() {
@@ -1776,54 +1741,48 @@
         return;
       }
 
-      const subtotalProducts = getSubtotalProductsDraft();
-      const freightVal = Math.max(0, Number(document.getElementById('nfeFreight')?.value) || 0);
-      const insuranceVal = Math.max(0, Number(document.getElementById('nfeInsurance')?.value) || 0);
-      const otherCostsVal = Math.max(0, Number(document.getElementById('nfeOtherCosts')?.value) || 0);
-      const totalTaxes = getAllNfeTaxesSum();
-      const totalExtrasAndTaxes = freightVal + insuranceVal + otherCostsVal + totalTaxes;
-      const grandTotalNota = subtotalProducts + totalExtrasAndTaxes;
-
-      const itemsHtml = draftItems.map((it) => {
+      const b = getNfeBreakdown();
+      const rowsHtml = draftItems.map((it) => {
         const qty = Number(it.qty) || 1;
         const baseUnit = Number(it.unitCost) || 0;
-        const itemBaseTotal = qty * baseUnit;
-        const shareRatio = subtotalProducts > 0 ? (itemBaseTotal / subtotalProducts) : (1 / draftItems.length);
-        const lineFinalCost = itemBaseTotal + (totalExtrasAndTaxes * shareRatio);
-        const unitFinalCost = qty > 0 ? (lineFinalCost / qty) : lineFinalCost;
+        const itemBase = qty * baseUnit;
+        const ratio = b.subtotalProducts > 0 ? (itemBase / b.subtotalProducts) : (1 / draftItems.length);
+        const allocated = b.totalExtraAndTaxes * ratio;
+        const finalUnitCost = (itemBase + allocated) / qty;
+
         return `
           <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-slate-800/80">
             <span class="truncate font-semibold">${escapeHTML(it.name)} <span class="text-slate-400">(${qty} ${escapeHTML(it.unit)})</span></span>
-            <strong class="text-slate-200 shrink-0">Unit. ${formatBRL(unitFinalCost)} • Total ${formatBRL(lineFinalCost)}</strong>
+            <strong class="text-slate-200 shrink-0">Custo c/ Rateio: ${formatBRL(finalUnitCost)} un.</strong>
           </div>
         `;
       }).join('');
 
       box.innerHTML = `
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-blue-300">Itens da Nota (${draftItems.length})</span>
             <button type="button" onclick="switchTab('estoque')" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">
               Conferir no Estoque →
             </button>
           </div>
-          ${itemsHtml}
-          <div class="pt-2.5 border-t border-slate-800 space-y-1 text-xs">
-            <div class="flex items-center justify-between text-slate-300">
-              <span>Subtotal Produtos</span>
-              <span class="font-bold">${formatBRL(subtotalProducts)}</span>
+          ${rowsHtml}
+          <div class="pt-2 border-t border-slate-800 text-xs space-y-1">
+            <div class="flex justify-between text-slate-300">
+              <span>Subtotal dos Produtos</span>
+              <strong>${formatBRL(b.subtotalProducts)}</strong>
             </div>
-            <div class="flex items-center justify-between text-slate-300">
-              <span>Frete + Seguro + Despesas</span>
-              <span class="font-bold">${formatBRL(freightVal + insuranceVal + otherCostsVal)}</span>
+            <div class="flex justify-between text-slate-300">
+              <span>Frete + Seguro + Outras Despesas</span>
+              <strong>${formatBRL(b.freight + b.insurance + b.otherCosts)}</strong>
             </div>
-            <div class="flex items-center justify-between text-amber-300">
-              <span>Impostos (2026 / Transição)</span>
-              <span class="font-extrabold">${formatBRL(totalTaxes)}</span>
+            <div class="flex justify-between text-amber-300">
+              <span>Total de Impostos (ICMS, IPI, PIS, COFINS, CBS, IBS, IS)</span>
+              <strong>${formatBRL(b.totalTaxes)}</strong>
             </div>
-            <div class="flex items-center justify-between pt-1 border-t border-slate-800 text-sm font-extrabold text-emerald-400">
+            <div class="flex justify-between text-emerald-400 text-sm font-extrabold pt-1 border-t border-slate-800">
               <span>Custo Total da Nota</span>
-              <span>${formatBRL(grandTotalNota)}</span>
+              <span>${formatBRL(b.grandTotal)}</span>
             </div>
           </div>
         </div>
@@ -1831,9 +1790,14 @@
     }
 
     function onManualUnitChange() {
+      updateManualUnitBadge();
+    }
+
+    function updateManualUnitBadge() {
       const sel = document.getElementById('manualItemUnit');
       const badge = document.getElementById('manualUnitDescBadge');
-      if (badge) badge.textContent = (sel?.value || 'CX').toUpperCase();
+      if (!badge) return;
+      badge.textContent = (sel?.value || 'CX').toUpperCase();
     }
 
     function addManualDraftItem() {
@@ -1899,7 +1863,7 @@
               Embalagem: <strong>${escapeHTML(it.unit)}</strong>
               • Qtd: <strong>${it.qty}</strong>
               • Custo un.: <strong>${formatBRL(it.unitCost)}</strong>
-              • Total: <strong>${formatBRL(it.qty * it.unitCost)}</strong>
+              • Total: <strong>${formatBRL((Number(it.qty) || 1) * (Number(it.unitCost) || 0))}</strong>
             </div>
           </div>
           <button type="button" onclick="removeDraftItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold cursor-pointer">
@@ -1916,10 +1880,17 @@
       }
       const nfeNum = (document.getElementById('nfeNumber')?.value || '').trim();
       const supplier = (document.getElementById('nfeSupplier')?.value || '').trim() || 'Entrada Avulsa';
+      const b = getNfeBreakdown();
       const stock = getStockCatalog();
 
       draftItems.forEach((it) => {
-        const sellPrice = computeDraftItemSellPrice(it.unitCost, '');
+        const qty = Number(it.qty) || 1;
+        const baseUnit = Number(it.unitCost) || 0;
+        const itemBase = qty * baseUnit;
+        const ratio = b.subtotalProducts > 0 ? (itemBase / b.subtotalProducts) : (1 / draftItems.length);
+        const allocated = b.totalExtraAndTaxes * ratio;
+        const finalUnitCost = (itemBase + allocated) / qty;
+
         stock.unshift({
           id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           code: it.code || '',
@@ -1927,9 +1898,9 @@
           name: it.name,
           unit: it.unit || 'UN',
           unitDesc: it.unitDesc || '',
-          qty: Number(it.qty) || 1,
-          unitCost: Number(it.unitCost) || 0,
-          sellPrice,
+          qty,
+          unitCost: finalUnitCost,
+          sellPrice: finalUnitCost,
           lastInvoiceNumber: nfeNum,
           supplier
         });
@@ -1961,7 +1932,7 @@
         statusText.textContent = `${count} item(ns) inseridos com sucesso e já disponíveis na aba Estoque!`;
         statusBanner.classList.remove('hidden');
       }
-      showToast(`${count} item(ns) inseridos no Estoque!`);
+      showToast(`${count} item(ns) inseridos na aba Estoque!`);
     }
 
     function renderStockCatalog() {
@@ -1990,15 +1961,16 @@
       }
 
       list.innerHTML = filtered.map((it) => {
-        const totalCost = (Number(it.qty) || 0) * (Number(it.unitCost) || 0);
+        const qty = Number(it.qty) || 0;
+        const unitCost = Number(it.unitCost) || 0;
         return `
         <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="font-bold text-xs sm:text-sm truncate">${escapeHTML(it.name)}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">
-              Saldo: <strong class="text-slate-200">${it.qty} ${escapeHTML(it.unit || 'UN')}</strong>
-              • Custo Unit.: <strong class="text-slate-200">${formatBRL(it.unitCost)}</strong>
-              • Custo Total: <strong class="text-slate-200">${formatBRL(totalCost)}</strong>
+              Quantidade: <strong class="text-slate-200">${qty} ${escapeHTML(it.unit || 'UN')}</strong>
+              • Custo Unit.: <strong class="text-slate-200">${formatBRL(unitCost)}</strong>
+              • Custo Total: <strong class="text-blue-400">${formatBRL(qty * unitCost)}</strong>
               ${it.lastInvoiceNumber ? ` • NF ${escapeHTML(it.lastInvoiceNumber)}` : ''}
             </div>
           </div>
@@ -2016,6 +1988,29 @@
       if (sel) {
         sel.value = id;
         loadSelectedProductIntoPricing();
+      }
+    }
+
+    function setPricingProfitMode(mode) {
+      const normalized = mode === 'margin' ? 'margin' : 'markup';
+      const selectEl = document.getElementById('pricingProfitMode');
+      if (selectEl) selectEl.value = normalized;
+      syncPricingProfitButtons();
+      calculateGeneralPricing();
+    }
+
+    function syncPricingProfitButtons() {
+      const mode = document.getElementById('pricingProfitMode')?.value || 'markup';
+      const markupBtn = document.getElementById('pricingRuleBtn-markup');
+      const marginBtn = document.getElementById('pricingRuleBtn-margin');
+      if (!markupBtn || !marginBtn) return;
+
+      if (mode === 'margin') {
+        marginBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white cursor-pointer transition';
+        markupBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer transition';
+      } else {
+        markupBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white cursor-pointer transition';
+        marginBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer transition';
       }
     }
 
@@ -2046,54 +2041,6 @@
       showToast(`"${item.name}" carregado para precificação.`);
     }
 
-    function setPricingProfitMode(mode) {
-      const selectEl = document.getElementById('pricingProfitMode');
-      if (selectEl) {
-        selectEl.value = mode === 'margin' ? 'margin' : 'markup';
-      }
-      syncPricingProfitButtons();
-      calculateGeneralPricing();
-    }
-
-    function syncPricingProfitButtons() {
-      const currentMode = document.getElementById('pricingProfitMode')?.value || 'markup';
-      const markupBtn = document.getElementById('pricingRuleBtn-markup');
-      const marginBtn = document.getElementById('pricingRuleBtn-margin');
-      if (markupBtn) {
-        markupBtn.className = currentMode === 'markup'
-          ? 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white cursor-pointer transition'
-          : 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer transition';
-      }
-      if (marginBtn) {
-        marginBtn.className = currentMode === 'margin'
-          ? 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white cursor-pointer transition'
-          : 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer transition';
-      }
-    }
-
-    function onPricingCardConfigChange() {
-      const provider = document.getElementById('pricingCardProvider')?.value || 'none';
-      const channel = document.getElementById('pricingCardChannel')?.value || 'maquina';
-      const installments = document.getElementById('pricingCardInstallments')?.value || 'credito_1x';
-      const feeInput = document.getElementById('pricingFeePct');
-      const summaryEl = document.getElementById('pricingCardFeeSummary');
-
-      if (provider !== 'custom') {
-        const byProvider = CARD_MATRIX_FEES[provider] || CARD_MATRIX_FEES.none;
-        const byChannel = byProvider[channel] || byProvider.maquina;
-        const rate = Object.prototype.hasOwnProperty.call(byChannel, installments) ? byChannel[installments] : 0;
-        if (feeInput) {
-          feeInput.value = String(rate.toFixed(2));
-        }
-      }
-
-      const appliedFee = Math.max(0, Number(feeInput?.value) || 0);
-      if (summaryEl) {
-        summaryEl.textContent = `Taxa aplicada: ${appliedFee.toFixed(2).replace('.', ',')}%`;
-      }
-      calculateGeneralPricing();
-    }
-
     function resetPricingForm() {
       const sel = document.getElementById('pricingProductSelect');
       if (sel) sel.value = '';
@@ -2106,7 +2053,6 @@
       document.getElementById('pricingExtraCost').value = '0';
       document.getElementById('pricingTaxPct').value = '6';
       document.getElementById('pricingFeePct').value = '0';
-      if (document.getElementById('pricingCardProvider')) document.getElementById('pricingCardProvider').value = 'none';
       setPricingProfitMode('markup');
       document.getElementById('pricingProfitPct').value = '60';
       calculateGeneralPricing();
@@ -2177,7 +2123,7 @@
         saveStockCatalog(stock);
         renderStockCatalog();
         populatePricingProductSelect();
-        showToast(`Cálculo salvo no estoque (${formatBRL(calc.unitPrice)}).`);
+        showToast(`Cálculo (${formatBRL(calc.unitPrice)} un.) salvo no estoque!`);
       } else {
         stock.unshift({
           id: 'item_' + Date.now(),
@@ -2199,27 +2145,98 @@
       }
     }
 
-    function sendGeneralPricingToQuote() {
-      const calc = calculateGeneralPricing();
-      const name = (document.getElementById('pricingItemName')?.value || '').trim() || 'Produto Precificado';
-      const unit = (document.getElementById('pricingItemUnit')?.value || 'UN').trim().toUpperCase();
+    function applyProviderThemeStyle(provider) {
+      const panel = document.getElementById('quoteOperatorPanel');
+      const dot = document.getElementById('quoteOperatorDot');
+      const title = document.getElementById('quoteOperatorTitle');
+      const badge = document.getElementById('quoteOperatorBadge');
+      const meta = PROVIDER_META[provider] || PROVIDER_META.none;
 
-      quoteCart.push({
-        id: 'gp_' + Date.now(),
-        name,
-        unit,
-        qty: calc.qty,
-        unitCost: calc.totalCost / calc.qty
-      });
-      showToast('Item enviado para a aba Orçamento / PDF!');
-      switchTab('orcamento');
+      if (panel) {
+        panel.className = `provider-theme-panel ${meta.cssClass} p-4 rounded-2xl border space-y-3`;
+      }
+      if (dot) {
+        dot.className = `w-3 h-3 rounded-full ${meta.dotClass} inline-block`;
+      }
+      if (title) {
+        title.textContent = `Operadora: ${meta.label}`;
+      }
+      if (badge) {
+        badge.textContent = provider === 'none' ? 'Sem taxa de cartão' : `${meta.label} • 1 a 12x`;
+      }
     }
 
-    function onQuoteCardProviderChange() {
+    function computeQuoteBaseWithProfit() {
+      const mode = document.getElementById('quoteProfitMode')?.value || 'markup';
+      const profitPct = Math.max(0, Number(document.getElementById('quoteMarkupPct')?.value) || 0);
+      const costTotal = quoteCart.reduce((acc, it) => acc + (Number(it.unitCost) || 0) * (Number(it.qty) || 1), 0);
+
+      let baseWithProfit = 0;
+      if (mode === 'margin') {
+        const denom = 1 - Math.min(94, profitPct) / 100;
+        baseWithProfit = denom > 0.05 ? costTotal / denom : costTotal * 2;
+      } else {
+        baseWithProfit = costTotal * (1 + profitPct / 100);
+      }
+      return { costTotal, baseWithProfit };
+    }
+
+    function renderInstallmentsMatrix(provider, channel, baseWithProfit, selectedInstallment) {
+      const box = document.getElementById('quoteInstallmentsMatrix');
+      if (!box) return;
+
+      const options = [
+        { key: 'debito', label: 'Débito', divisor: 1 },
+        ...Array.from({ length: 12 }, (_, idx) => {
+          const n = idx + 1;
+          return { key: String(n), label: `${n}x`, divisor: n };
+        })
+      ];
+
+      box.innerHTML = options.map((opt) => {
+        const rate = provider === 'custom'
+          ? (Math.max(0, Number(document.getElementById('quoteCardFeePct')?.value) || 0))
+          : getProviderInstallmentRate(provider, channel, opt.key);
+        const denom = 1 - Math.min(85, rate) / 100;
+        const totalWithFee = rate > 0 && denom > 0.05 ? baseWithProfit / denom : baseWithProfit;
+        const perInstallment = totalWithFee / opt.divisor;
+        const isSelected = String(selectedInstallment) === opt.key;
+
+        return `
+          <button type="button" onclick="selectInstallmentOption('${opt.key}')" class="p-2.5 rounded-xl text-left border transition cursor-pointer ${
+            isSelected
+              ? 'bg-slate-900 border-white/80 ring-2 ring-white/40'
+              : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-600'
+          }">
+            <div class="flex items-center justify-between font-extrabold text-xs">
+              <span>${opt.label}</span>
+              <span class="text-amber-300">${rate.toFixed(2)}%</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1 truncate">
+              ${opt.key === 'debito' ? formatBRL(totalWithFee) : `${formatBRL(perInstallment)}/mês`}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectInstallmentOption(key) {
+      const sel = document.getElementById('quoteCardInstallments');
+      if (sel) sel.value = key;
+      onQuoteCardConfigChange();
+    }
+
+    function onQuoteCardConfigChange() {
       const provider = document.getElementById('quoteCardProvider')?.value || 'none';
+      const channel = document.getElementById('quoteCardChannel')?.value || 'maquina';
+      const installments = document.getElementById('quoteCardInstallments')?.value || '1';
       const feeInput = document.getElementById('quoteCardFeePct');
-      if (provider !== 'custom' && feeInput && Object.prototype.hasOwnProperty.call(CARD_PROVIDER_RATES, provider)) {
-        feeInput.value = String(CARD_PROVIDER_RATES[provider]);
+
+      applyProviderThemeStyle(provider);
+
+      if (provider !== 'custom' && feeInput) {
+        const rate = getProviderInstallmentRate(provider, channel, installments);
+        feeInput.value = rate.toFixed(2);
       }
       renderQuoteSummary();
     }
@@ -2240,19 +2257,12 @@
     }
 
     function renderQuoteSummary() {
-      const mode = document.getElementById('quoteProfitMode')?.value || 'markup';
-      const profitPct = Math.max(0, Number(document.getElementById('quoteMarkupPct')?.value) || 0);
+      const provider = document.getElementById('quoteCardProvider')?.value || 'none';
+      const channel = document.getElementById('quoteCardChannel')?.value || 'maquina';
+      const installments = document.getElementById('quoteCardInstallments')?.value || '1';
       const cardFeePct = Math.max(0, Math.min(60, Number(document.getElementById('quoteCardFeePct')?.value) || 0));
-      const costTotal = quoteCart.reduce((acc, it) => acc + (Number(it.unitCost) || 0) * (Number(it.qty) || 1), 0);
 
-      let baseWithProfit = 0;
-      if (mode === 'margin') {
-        const denom = 1 - Math.min(94, profitPct) / 100;
-        baseWithProfit = denom > 0.05 ? costTotal / denom : costTotal * 2;
-      } else {
-        baseWithProfit = costTotal * (1 + profitPct / 100);
-      }
-
+      const { costTotal, baseWithProfit } = computeQuoteBaseWithProfit();
       const feeDenom = 1 - Math.min(85, cardFeePct) / 100;
       const grandTotal = cardFeePct > 0 && feeDenom > 0.05 ? baseWithProfit / feeDenom : baseWithProfit;
       const cardFeeTotal = Math.max(0, grandTotal - baseWithProfit);
@@ -2261,6 +2271,8 @@
       const feeEl = document.getElementById('quoteCardFeeTotal');
       if (feeEl) feeEl.textContent = formatBRL(cardFeeTotal);
       document.getElementById('quoteGrandTotal').textContent = formatBRL(grandTotal);
+
+      renderInstallmentsMatrix(provider, channel, baseWithProfit, installments);
     }
 
     function renderHistoryInvoices() {
@@ -2297,13 +2309,13 @@
       onFilamentSpecChange();
       onManualUnitChange();
       onCategoryChange();
-      populatePricingProductSelect();
       syncPricingProfitButtons();
+      populatePricingProductSelect();
       calculateGeneralPricing();
       renderDraftItems();
       renderStockCatalog();
       renderQuoteCart();
-      renderQuoteSummary();
+      onQuoteCardConfigChange();
       renderHistoryInvoices();
     });
   </script>
