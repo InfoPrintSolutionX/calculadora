@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Info Print SolutionX — Precificação, Estoque &amp; NF-e</title>
+  <title>Info Print SolutionX — Precificação, Estoque, NF-e &amp; Taxas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -22,7 +22,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    /* Simulação de modo celular */
     body.view-mobile-mode .app-shell {
       max-width: 460px;
     }
@@ -60,7 +59,6 @@
       font-size: 11px !important;
     }
 
-    /* Suporte ao Modo Claro em Auto, Celular e PC */
     body.light-theme {
       background-color: #f1f5f9 !important;
       color: #0f172a !important;
@@ -120,14 +118,11 @@
     body.light-theme [class*="from-indigo-600"] * {
       color: #ffffff !important;
     }
-    body.light-theme nav button,
-    body.light-theme section button:not(.bg-blue-600):not(.bg-emerald-600):not(.bg-indigo-600) {
-      color: #0f172a !important;
-    }
     body.light-theme nav button.bg-blue-600,
     body.light-theme button.bg-blue-600,
     body.light-theme button.bg-emerald-600,
     body.light-theme button.bg-indigo-600,
+    body.light-theme button.bg-amber-600,
     body.light-theme label.bg-blue-600,
     body.light-theme .header-subtle-controls button.bg-blue-600\/80 {
       color: #ffffff !important;
@@ -138,62 +133,9 @@
       border-color: #94a3b8 !important;
       color: #0f172a !important;
     }
-
     body:not(.light-theme) {
       background-color: #020617 !important;
       color: #f1f5f9 !important;
-    }
-
-    /* Temas de cor por operadora de cartão no painel da aba Orçamento */
-    .provider-theme-panel {
-      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .provider-theme-none {
-      background-color: rgba(15, 23, 42, 0.85);
-      border-color: #1e293b;
-    }
-    .provider-theme-nubank {
-      background: linear-gradient(135deg, rgba(130, 10, 209, 0.22), rgba(74, 6, 124, 0.28)) !important;
-      border-color: #a855f7 !important;
-      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25);
-    }
-    .provider-theme-mercadopago {
-      background: linear-gradient(135deg, rgba(0, 158, 227, 0.22), rgba(2, 132, 199, 0.24)) !important;
-      border-color: #38bdf8 !important;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
-    }
-    .provider-theme-stone {
-      background: linear-gradient(135deg, rgba(0, 168, 104, 0.22), rgba(5, 150, 105, 0.24)) !important;
-      border-color: #34d399 !important;
-      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25);
-    }
-    .provider-theme-pagseguro {
-      background: linear-gradient(135deg, rgba(154, 205, 50, 0.20), rgba(16, 185, 129, 0.20)) !important;
-      border-color: #a3e635 !important;
-      box-shadow: 0 0 0 1px rgba(163, 230, 53, 0.25);
-    }
-    .provider-theme-infinitepay {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(15, 23, 42, 0.85)) !important;
-      border-color: #10b981 !important;
-      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25);
-    }
-    .provider-theme-custom {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.20), rgba(217, 119, 6, 0.22)) !important;
-      border-color: #fbbf24 !important;
-      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.25);
-    }
-
-    #prodSuggestedPrice,
-    #prodTotalCost,
-    #prodEstimatedProfit,
-    #gpFinalPrice,
-    #gpTotalCost,
-    #gpNetProfit,
-    #gpTaxesAndFees,
-    #quoteCostTotal,
-    #quoteGrandTotal {
-      overflow-wrap: anywhere;
-      word-break: break-word;
     }
     @media print {
       .no-print {
@@ -203,7 +145,7 @@
   </style>
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased selection:bg-blue-600 selection:text-white">
-  <!-- TELA DE LOGIN COM CONTA GOOGLE -->
+  <!-- TELA DE LOGIN -->
   <div id="authLoginOverlay" class="no-print fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 my-auto text-center">
       <div class="flex flex-col items-center gap-2.5">
@@ -212,7 +154,7 @@
         </div>
         <div>
           <h1 class="text-lg font-extrabold tracking-tight text-white">Info Print SolutionX</h1>
-          <p class="text-xs text-slate-400 mt-0.5">Sincronize seu estoque, notas e preços com sua Conta Google</p>
+          <p class="text-xs text-slate-400 mt-0.5">Sincronize seu estoque, notas, preços e taxas</p>
         </div>
       </div>
 
@@ -228,17 +170,17 @@
         </button>
 
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Salva automaticamente na sua conta Google e mantém cache local neste aparelho.
+          Salva automaticamente na sua conta Google e funciona também offline neste aparelho.
         </p>
       </div>
     </div>
   </div>
 
   <div id="mainAppContainer" class="app-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 transition-all duration-200">
-    <!-- Toast de Notificação -->
+    <!-- Toast -->
     <div id="toastBanner" class="no-print hidden fixed bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-white text-xs sm:text-sm font-semibold shadow-2xl"></div>
 
-    <!-- Cabeçalho Principal -->
+    <!-- Cabeçalho -->
     <header class="no-print flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 p-4 rounded-2xl mb-4 shadow-sm">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-white text-sm shrink-0 shadow">
@@ -247,10 +189,10 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">Info Print SolutionX</h1>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v6.7</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">v6.9</span>
             <span id="accountSyncBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Conta Google</span>
           </div>
-          <p id="loggedAccountSubtitle" class="text-xs text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e &amp; Orçamentos</p>
+          <p id="loggedAccountSubtitle" class="text-xs text-slate-400 truncate">Calculadora de Precificação, Estoque, NF-e, Orçamentos &amp; Simulador</p>
         </div>
       </div>
 
@@ -272,8 +214,8 @@
       </div>
     </header>
 
-    <!-- Navegação Principal por Abas -->
-    <nav class="no-print grid grid-cols-2 sm:grid-cols-6 gap-2 mb-5">
+    <!-- Navegação Principal (7 Abas) -->
+    <nav class="no-print grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 mb-5">
       <button type="button" id="tabBtn-producao" onclick="switchTab('producao')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-blue-600 text-white shadow-sm">
         Produção &amp; Serviços
       </button>
@@ -288,6 +230,9 @@
       </button>
       <button type="button" id="tabBtn-orcamento" onclick="switchTab('orcamento')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
         Orçamento / PDF
+      </button>
+      <button type="button" id="tabBtn-simulador" onclick="switchTab('simulador')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
+        Simulador Taxas
       </button>
       <button type="button" id="tabBtn-historico" onclick="switchTab('historico')" class="p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800">
         Histórico &amp; Backup
@@ -439,7 +384,7 @@
             <button type="button" onclick="openCameraScanner('nfe')" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">
               Ler Câmera (Alta Sensibilidade)
             </button>
-            <button type="button" onclick="openSefazPortalAndCopyKey()" class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer transition">
+            <button type="button" onclick="openSefazWithKey()" class="px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer transition">
               Abrir SEFAZ (Copiar Chave)
             </button>
             <label class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition">
@@ -451,7 +396,7 @@
 
         <div id="cameraScannerBox-nfe" class="hidden p-3.5 rounded-xl bg-slate-950 border border-indigo-500/40 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-indigo-300">Câmera Ativa (Modo Alta Sensibilidade) — Leitura de Chave / Código</span>
+            <span class="text-xs font-bold text-indigo-300">Câmera Ativa — Leitura de Código / Chave NF-e</span>
             <button type="button" onclick="closeCameraScanner('nfe')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer">
               Fechar Câmera
             </button>
@@ -478,8 +423,7 @@
             <input id="nfeSupplier" type="text" placeholder="Razão Social do Fornecedor" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
           </div>
 
-          <!-- Custos e Impostos da NF-e (2026) -->
-          <div class="pt-2 border-t border-slate-800/80 space-y-2.5">
+          <div class="pt-2 border-t border-slate-800/80 space-y-3">
             <span class="block text-xs font-extrabold text-amber-300">Custos Acessórios &amp; Impostos da NF-e (2026)</span>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
@@ -495,7 +439,6 @@
                 <input id="nfeOtherCosts" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
             </div>
-
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">ICMS (R$)</label>
@@ -514,7 +457,6 @@
                 <input id="nfeTaxCofins" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
             </div>
-
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">CBS 2026 (R$)</label>
@@ -529,9 +471,27 @@
                 <input id="nfeTaxIbsMun" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Imposto Seletivo IS (R$)</label>
+                <label class="block text-[11px] font-semibold text-slate-400 mb-1">Imposto Seletivo IS</label>
                 <input id="nfeTaxIs" type="number" step="0.01" min="0" value="0" oninput="renderNfePreview()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm" />
               </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Regra de Lucro na Entrada</label>
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                <button type="button" id="nfeModeMarkupBtn" onclick="setNfeProfitMode('markup')" class="py-2 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer transition">Markup</button>
+                <button type="button" id="nfeModeMarginBtn" onclick="setNfeProfitMode('margin')" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 cursor-pointer transition">Margem</button>
+              </div>
+              <select id="nfeProfitMode" class="hidden" onchange="renderDraftItems(); renderNfePreview();">
+                <option value="markup">markup</option>
+                <option value="margin">margin</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-400 mb-1">Lucro Padrão (%)</label>
+              <input id="nfeProfitPct" type="number" step="1" min="0" max="500" value="60" oninput="renderDraftItems(); renderNfePreview();" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-bold text-emerald-400" />
             </div>
           </div>
         </div>
@@ -544,16 +504,20 @@
         </div>
 
         <div id="nfeImportedPreview" class="space-y-2"></div>
+
+        <button type="button" onclick="confirmStockEntry()" class="w-full p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer transition">
+          Confirmar Entrada da Nota no Estoque
+        </button>
       </div>
     </section>
 
-    <!-- ABA 3: ESTOQUE (FOCADO EM PRODUTOS, QUANTIDADE E CUSTOS) -->
+    <!-- ABA 3: ESTOQUE -->
     <section id="tab-estoque" class="hidden space-y-5">
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold">Conferência &amp; Cadastro Avulso no Estoque</h2>
-            <p class="text-xs text-slate-400">Gerencie quantidades, embalagens e custos de aquisição dos itens</p>
+            <p class="text-xs text-slate-400">Adicione itens com siglas de embalagem de 2 letras ou confirme os itens importados</p>
           </div>
           <span id="draftCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30">
             0 item(ns) na conferência
@@ -563,9 +527,7 @@
         <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-200">Cadastro Avulso de Item</span>
-            <span id="manualUnitDescBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-              CX
-            </span>
+            <span id="manualUnitDescBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">CX</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
@@ -592,12 +554,12 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
             <div class="sm:col-span-6 min-w-0">
               <label class="block text-[11px] font-semibold text-slate-400 mb-1">Código / Barras</label>
-              <div class="flex items-center gap-2">
+              <div class="flex items-stretch gap-2">
                 <input id="manualItemCode" type="text" placeholder="Código ou barras" class="flex-1 min-w-0 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-mono" />
-                <button type="button" onclick="openCameraScanner('estoque')" title="Ler código de barras pela câmera" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 cursor-pointer transition">
+                <button type="button" onclick="openCameraScanner('estoque')" title="Ler código de barras pela câmera" class="px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 cursor-pointer transition">
                   Cam
                 </button>
               </div>
@@ -656,7 +618,7 @@
       </div>
     </section>
 
-    <!-- ABA 4: PRECIFICAR PRODUTO GERAL -->
+    <!-- ABA 4: PRECIFICAR (SEM CARTÃO) -->
     <section id="tab-precificar" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-7 bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
@@ -670,12 +632,8 @@
 
           <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label for="pricingProductSelect" class="text-xs font-extrabold text-slate-200">
-                1. Selecionar Produto do Estoque
-              </label>
-              <button type="button" onclick="resetPricingForm()" class="text-xs font-bold text-blue-400 hover:underline cursor-pointer">
-                Limpar / Novo Cálculo
-              </button>
+              <label for="pricingProductSelect" class="text-xs font-extrabold text-slate-200">1. Selecionar Produto do Estoque</label>
+              <button type="button" onclick="resetPricingForm()" class="text-xs font-bold text-blue-400 hover:underline cursor-pointer">Limpar / Novo Cálculo</button>
             </div>
             <select id="pricingProductSelect" onchange="loadSelectedProductIntoPricing()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm font-semibold">
               <option value="">-- Escolha um produto salvo no estoque ou preencha abaixo --</option>
@@ -721,28 +679,24 @@
 
           <div class="space-y-2.5">
             <span class="text-xs font-extrabold text-slate-200 block">3. Impostos &amp; Lucro</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Impostos Nota/Fiscal (%)</label>
                 <input id="pricingTaxPct" type="number" step="0.1" min="0" max="90" value="6" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Outras Taxas (%)</label>
-                <input id="pricingFeePct" type="number" step="0.01" min="0" max="90" value="0" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm" />
+                <input id="pricingFeePct" type="number" step="0.1" min="0" max="90" value="0" oninput="calculateGeneralPricing()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm" />
               </div>
               <div>
                 <label class="block text-[11px] font-semibold text-slate-400 mb-1">Regra de Lucro</label>
-                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-950 border border-slate-800" role="group" aria-label="Regra de Lucro">
-                  <button type="button" id="pricingRuleBtn-markup" onclick="setPricingProfitMode('markup')" class="py-2 px-2 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white cursor-pointer transition">
-                    Markup
-                  </button>
-                  <button type="button" id="pricingRuleBtn-margin" onclick="setPricingProfitMode('margin')" class="py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer transition">
-                    Margem
-                  </button>
+                <div class="grid grid-cols-2 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                  <button type="button" id="pricingModeMarkupBtn" onclick="setPricingProfitMode('markup')" class="py-2 rounded-lg text-[11px] font-bold bg-blue-600 text-white cursor-pointer transition">Markup</button>
+                  <button type="button" id="pricingModeMarginBtn" onclick="setPricingProfitMode('margin')" class="py-2 rounded-lg text-[11px] font-bold text-slate-400 hover:text-slate-200 cursor-pointer transition">Margem</button>
                 </div>
-                <select id="pricingProfitMode" onchange="syncPricingProfitButtons(); calculateGeneralPricing();" class="sr-only" tabindex="-1" aria-hidden="true">
-                  <option value="markup">Markup (% sobre custo)</option>
-                  <option value="margin">Margem Real (% sobre venda)</option>
+                <select id="pricingProfitMode" class="hidden" onchange="calculateGeneralPricing()">
+                  <option value="markup">markup</option>
+                  <option value="margin">margin</option>
                 </select>
               </div>
               <div>
@@ -752,22 +706,18 @@
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-800">
-            <button type="button" onclick="applyGeneralPricingToStock()" class="w-full p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
-              Salvar Cálculo no Estoque
-            </button>
-          </div>
+          <button type="button" onclick="applyGeneralPricingToStock()" class="w-full p-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+            Salvar Cálculo no Estoque
+          </button>
         </div>
 
         <div class="lg:col-span-5 bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
           <h3 class="text-sm font-extrabold text-slate-200">Resultado da Precificação</h3>
-
           <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white space-y-1">
             <span class="text-xs uppercase tracking-wider opacity-85 font-semibold">Preço de Venda Final</span>
             <div id="gpFinalPrice" class="text-2xl sm:text-3xl font-extrabold">R$ 0,00</div>
             <div id="gpUnitPrice" class="text-xs opacity-90">Unitário (1x): R$ 0,00</div>
           </div>
-
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
               <span class="text-slate-400 block">Custo Total (c/ Extras)</span>
@@ -796,7 +746,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-extrabold">Orçamento &amp; Resumo</h2>
-            <p class="text-xs text-slate-400">Itens adicionados para orçamento, regra de lucro, operadora de cartão (1 a 12x) e impressão/PDF</p>
+            <p class="text-xs text-slate-400">Itens adicionados para orçamento, regra de lucro, operadora de cartão (1 a 12x), impostos e PDF</p>
           </div>
           <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
             Imprimir / Salvar PDF
@@ -817,7 +767,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-400 mb-1">Operadora de Cartão</label>
-            <select id="quoteCardProvider" onchange="onQuoteCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
+            <select id="quoteCardProvider" onchange="onQuoteCardProviderChange()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
               <option value="none">Sem cartão / Pix / Dinheiro (0%)</option>
               <option value="nubank">Nubank</option>
               <option value="mercadopago">Mercado Pago</option>
@@ -829,36 +779,33 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-400 mb-1">Taxa da Parcela Selecionada (%)</label>
-            <input id="quoteCardFeePct" type="number" step="0.01" min="0" max="60" value="0" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-amber-400" />
+            <input id="quoteCardFeePct" type="number" step="0.01" min="0" max="60" value="0" readonly aria-readonly="true" oninput="renderQuoteSummary()" class="w-full p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs sm:text-sm font-extrabold text-amber-400 cursor-not-allowed select-none" title="Valor informativo calculado automaticamente pela operadora e parcela selecionadas" />
           </div>
         </div>
 
-        <!-- Painel estilizado com a cor da operadora escolhida + parcelas de 1 a 12 -->
-        <div id="quoteOperatorPanel" class="provider-theme-panel provider-theme-none p-4 rounded-2xl border space-y-3">
+        <div id="quoteOperatorPanel" class="hidden p-4 rounded-2xl border border-slate-700 bg-slate-950/80 space-y-3 transition-all">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span id="quoteOperatorDot" class="w-3 h-3 rounded-full bg-slate-400 inline-block"></span>
-              <span id="quoteOperatorTitle" class="text-xs sm:text-sm font-extrabold">Operadora: Sem cartão / Pix / Dinheiro</span>
+              <span id="quoteOperatorDot" class="w-3 h-3 rounded-full bg-purple-500"></span>
+              <strong id="quoteOperatorTitle" class="text-sm font-extrabold text-white">Operadora</strong>
             </div>
-            <span id="quoteOperatorBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900/70 border border-slate-700/70">
-              Parcelas 1 a 12x
-            </span>
+            <span id="quoteOperatorBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">1 a 12x</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Modalidade de Cobrança</label>
-              <select id="quoteCardChannel" onchange="onQuoteCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-semibold">
+              <select id="quoteCardChannel" onchange="renderQuoteInstallments()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-bold">
                 <option value="maquina">Maquininha</option>
-                <option value="tap_pay">Tap to Pay (Celular)</option>
+                <option value="tap">Tap to Pay (Celular)</option>
                 <option value="link">Link de Pagamento</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1">Parcelas / Tipo (1 a 12)</label>
-              <select id="quoteCardInstallments" onchange="onQuoteCardConfigChange()" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm font-semibold">
+              <select id="quoteCardInstallment" onchange="onQuoteInstallmentSelect()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-bold">
                 <option value="debito">Débito</option>
-                <option value="1">1x (À vista)</option>
+                <option value="1">1x</option>
                 <option value="2">2x</option>
                 <option value="3">3x</option>
                 <option value="4">4x</option>
@@ -875,8 +822,49 @@
           </div>
 
           <div class="space-y-1.5">
-            <div class="text-[11px] font-bold text-slate-300">Simulação de Juros / Taxas de 1 a 12 Parcelas:</div>
-            <div id="quoteInstallmentsMatrix" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs"></div>
+            <span class="block text-[11px] font-bold text-slate-300">Simulação de Juros / Taxas de 1 a 12 Parcelas:</span>
+            <div id="quoteInstallmentsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-300">Impostos Discriminados na Nota Fiscal (2026)</span>
+            <strong id="quoteDiscriminatedTaxTotal" class="text-xs font-extrabold text-amber-300">Total Impostos: R$ 0,00</strong>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">ICMS (R$)</label>
+              <input id="quoteTaxIcms" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">IPI (R$)</label>
+              <input id="quoteTaxIpi" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">PIS (R$)</label>
+              <input id="quoteTaxPis" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">COFINS (R$)</label>
+              <input id="quoteTaxCofins" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">CBS 2026 (R$)</label>
+              <input id="quoteTaxCbs" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">IBS Estadual 2026 (R$)</label>
+              <input id="quoteTaxIbsUf" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">IBS Municipal 2026 (R$)</label>
+              <input id="quoteTaxIbsMun" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Imposto Seletivo IS</label>
+              <input id="quoteTaxIs" type="number" step="0.01" min="0" value="0" oninput="renderQuoteSummary()" class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-xs" />
+            </div>
           </div>
         </div>
 
@@ -899,7 +887,57 @@
       </div>
     </section>
 
-    <!-- ABA 6: HISTÓRICO & BACKUP -->
+    <!-- ABA 6: SIMULADOR DE TAXAS (NOVO) -->
+    <section id="tab-simulador" class="hidden space-y-4">
+      <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">Simulador de Cartões, Links &amp; Tap to Pay</h2>
+            <p class="text-xs text-slate-400">Simule taxas de Débito e Crédito (1x a 12x) em todas as operadoras, vendo quanto cobrar e quanto você recebe líquido</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Maquininha • Link • Tap to Pay</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Valor da Venda (R$)</label>
+            <input id="simAmount" type="number" step="0.01" min="0" value="100" oninput="renderStandaloneSimulator()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-extrabold text-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Operadora de Cartão</label>
+            <select id="simProvider" onchange="renderStandaloneSimulator()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
+              <option value="nubank">Nubank</option>
+              <option value="mercadopago">Mercado Pago</option>
+              <option value="stone">Stone / Ton</option>
+              <option value="pagseguro">PagSeguro</option>
+              <option value="infinitepay">InfinitePay</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1">Modalidade de Cobrança</label>
+            <select id="simChannel" onchange="renderStandaloneSimulator()" class="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold">
+              <option value="maquina">Maquininha</option>
+              <option value="tap">Tap to Pay (Celular)</option>
+              <option value="link">Link de Pagamento</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="simProviderPanel" class="p-4 rounded-2xl border border-slate-700 bg-slate-950/80 space-y-3 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="simProviderDot" class="w-3 h-3 rounded-full bg-purple-500"></span>
+              <strong id="simProviderTitle" class="text-sm font-extrabold text-white">Operadora: Nubank</strong>
+            </div>
+            <span id="simChannelBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">Maquininha • Débito e 1x a 12x</span>
+          </div>
+
+          <div id="simMatrixGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 7: HISTÓRICO & BACKUP -->
     <section id="tab-historico" class="hidden space-y-4">
       <div class="bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -924,11 +962,10 @@
 
   <script>
     const STORAGE_KEYS = {
-      stock: 'ipsx_stock_v67',
-      invoices: 'ipsx_invoices_v67',
-      theme: 'ipsx_theme_v67',
-      auth: 'ipsx_auth_session_v67',
-      googleClientId: 'ipsx_google_client_id_v67'
+      stock: 'ipsx_stock_v69',
+      invoices: 'ipsx_invoices_v69',
+      theme: 'ipsx_theme_v69',
+      auth: 'ipsx_auth_session_v69'
     };
 
     const DRIVE_BACKUP_FILENAME = 'infoprint_solutionx_db.json';
@@ -938,92 +975,257 @@
     let cloudSyncTimer = null;
 
     const FILAMENT_DENSITY = {
-      'PLA': 1.24,
-      'PLA-CF': 1.29,
-      'PETG': 1.27,
-      'PETG-CF': 1.32,
-      'ABS': 1.04,
-      'ASA': 1.07,
-      'TPU': 1.21,
-      'PA': 1.14,
-      'PA-CF': 1.20,
-      'PC': 1.20
+      'PLA': 1.24, 'PLA-CF': 1.29, 'PETG': 1.27, 'PETG-CF': 1.32,
+      'ABS': 1.04, 'ASA': 1.07, 'TPU': 1.21, 'PA': 1.14, 'PA-CF': 1.20, 'PC': 1.20
     };
 
-    const PROVIDER_META = {
-      none: {
-        label: 'Sem cartão / Pix / Dinheiro',
-        cssClass: 'provider-theme-none',
-        dotClass: 'bg-slate-400'
-      },
+    const OPERATOR_THEMES = {
+      nubank: { label: 'Nubank', border: '#a855f7', bg: 'rgba(130, 10, 209, 0.14)', dot: '#a855f7' },
+      mercadopago: { label: 'Mercado Pago', border: '#0ea5e9', bg: 'rgba(14, 165, 233, 0.14)', dot: '#0ea5e9' },
+      stone: { label: 'Stone / Ton', border: '#10b981', bg: 'rgba(16, 185, 129, 0.14)', dot: '#10b981' },
+      pagseguro: { label: 'PagSeguro', border: '#f59e0b', bg: 'rgba(245, 158, 11, 0.14)', dot: '#f59e0b' },
+      infinitepay: { label: 'InfinitePay', border: '#84cc16', bg: 'rgba(132, 204, 22, 0.14)', dot: '#84cc16' }
+    };
+
+    const OPERATOR_RATES = {
       nubank: {
-        label: 'Nubank',
-        cssClass: 'provider-theme-nubank',
-        dotClass: 'bg-purple-400'
+        maquina: { debito: 1.39, base1x: 3.49, step: 1.15 },
+        tap: { debito: 1.39, base1x: 3.49, step: 1.15 },
+        link: { debito: 2.49, base1x: 4.49, step: 1.25 }
       },
       mercadopago: {
-        label: 'Mercado Pago',
-        cssClass: 'provider-theme-mercadopago',
-        dotClass: 'bg-sky-400'
+        maquina: { debito: 1.63, base1x: 4.98, step: 1.30 },
+        tap: { debito: 1.63, base1x: 5.34, step: 1.35 },
+        link: { debito: 2.99, base1x: 4.99, step: 1.39 }
       },
       stone: {
-        label: 'Stone / Ton',
-        cssClass: 'provider-theme-stone',
-        dotClass: 'bg-emerald-400'
+        maquina: { debito: 1.29, base1x: 3.19, step: 1.09 },
+        tap: { debito: 1.29, base1x: 3.19, step: 1.09 },
+        link: { debito: 2.19, base1x: 3.99, step: 1.22 }
       },
       pagseguro: {
-        label: 'PagSeguro',
-        cssClass: 'provider-theme-pagseguro',
-        dotClass: 'bg-lime-400'
+        maquina: { debito: 1.99, base1x: 4.79, step: 1.29 },
+        tap: { debito: 1.99, base1x: 4.79, step: 1.29 },
+        link: { debito: 2.99, base1x: 5.49, step: 1.40 }
       },
       infinitepay: {
-        label: 'InfinitePay',
-        cssClass: 'provider-theme-infinitepay',
-        dotClass: 'bg-emerald-500'
-      },
-      custom: {
-        label: 'Operadora Personalizada',
-        cssClass: 'provider-theme-custom',
-        dotClass: 'bg-amber-400'
+        maquina: { debito: 1.37, base1x: 3.15, step: 0.99 },
+        tap: { debito: 1.37, base1x: 3.15, step: 0.99 },
+        link: { debito: 1.99, base1x: 4.20, step: 1.10 }
       }
     };
-
-    // Taxas (%) por operadora, modalidade e parcela (débito + 1 a 12x)
-    function getProviderInstallmentRate(provider, channel, optionKey) {
-      if (!provider || provider === 'none' || provider === 'custom') return 0;
-
-      const channelOffset = channel === 'tap_pay' ? 0.35 : (channel === 'link' ? 0.85 : 0);
-      const baseByProvider = {
-        nubank: { debit: 1.39, c1: 3.49, perStep: 1.15 },
-        mercadopago: { debit: 1.49, c1: 4.99, perStep: 1.35 },
-        stone: { debit: 1.19, c1: 3.19, perStep: 1.05 },
-        pagseguro: { debit: 1.49, c1: 4.79, perStep: 1.30 },
-        infinitepay: { debit: 0.99, c1: 2.89, perStep: 0.95 }
-      };
-
-      const cfg = baseByProvider[provider] || baseByProvider.nubank;
-      if (optionKey === 'debito') {
-        return Number((cfg.debit + channelOffset * 0.4).toFixed(2));
-      }
-      const n = Math.max(1, Math.min(12, Number(optionKey) || 1));
-      const rate = cfg.c1 + ((n - 1) * cfg.perStep) + channelOffset;
-      return Number(rate.toFixed(2));
-    }
 
     let draftItems = [];
     let quoteCart = [];
     let activeCameraStream = null;
     let activeCameraScanLoop = null;
 
+    function escapeHTML(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatBRL(value) {
+      const num = Number(value);
+      return (Number.isFinite(num) ? num : 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function getStockCatalog() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.stock) || '[]'); } catch { return []; }
+    }
+    function saveStockCatalog(list) {
+      localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(list));
+      scheduleCloudAutoSync();
+    }
+    function getSavedInvoices() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.invoices) || '[]'); } catch { return []; }
+    }
+    function saveInvoices(list) {
+      localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(list));
+      scheduleCloudAutoSync();
+    }
+    function getAuthSession() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.auth) || 'null'); } catch { return null; }
+    }
+    function saveAuthSession(session) {
+      if (session) localStorage.setItem(STORAGE_KEYS.auth, JSON.stringify(session));
+      else localStorage.removeItem(STORAGE_KEYS.auth);
+      updateAccountHeaderUI();
+    }
+
+    function updateAccountHeaderUI() {
+      const session = getAuthSession();
+      const badge = document.getElementById('accountSyncBadge');
+      const sub = document.getElementById('loggedAccountSubtitle');
+      const syncBtn = document.getElementById('syncNowBtn');
+      if (!badge || !sub) return;
+      if (!session) {
+        badge.textContent = 'Conta Google';
+        if (syncBtn) syncBtn.classList.add('hidden');
+        return;
+      }
+      badge.textContent = googleAccessToken ? 'Google Drive • Sincronizado' : 'Conta Google';
+      sub.textContent = `${session.name || 'Conta Google'}${session.email ? ' • ' + session.email : ''}`;
+      if (syncBtn) syncBtn.classList.remove('hidden');
+    }
+
+    function openAccountLoginScreen() {
+      const overlay = document.getElementById('authLoginOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+    }
+    function closeAccountLoginScreen() {
+      const overlay = document.getElementById('authLoginOverlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function startGoogleDriveLogin() {
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Biblioteca Google ainda carregando. Tente novamente em instantes.');
+        return;
+      }
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: DEFAULT_GOOGLE_CLIENT_ID,
+        scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+        callback: async (res) => {
+          if (!res || !res.access_token) {
+            showToast('Não foi possível concluir o login com Google.');
+            return;
+          }
+          googleAccessToken = res.access_token;
+          await fetchGoogleUserAndPullDrive();
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    async function fetchGoogleUserAndPullDrive() {
+      try {
+        const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const profile = userRes.ok ? await userRes.json() : {};
+        saveAuthSession({ provider: 'google', name: profile.name || 'Conta Google', email: profile.email || '', loggedAt: new Date().toISOString() });
+        closeAccountLoginScreen();
+        showToast('Conectado ao Google! Sincronizando dados...');
+        await pullDatabaseFromGoogleDrive();
+      } catch {
+        showToast('Conectado, mas houve falha ao ler o perfil Google.');
+      }
+    }
+
+    async function pullDatabaseFromGoogleDrive() {
+      if (!googleAccessToken) return;
+      try {
+        const query = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
+        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name)`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const searchData = await searchRes.json();
+        const file = searchData.files && searchData.files[0];
+        if (!file) { await pushDatabaseToGoogleDrive(); return; }
+        googleDriveFileId = file.id;
+        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (!fileRes.ok) return;
+        const payload = await fileRes.json();
+        if (Array.isArray(payload.stock)) localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(payload.stock));
+        if (Array.isArray(payload.invoices)) localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(payload.invoices));
+        renderStockCatalog();
+        populatePricingProductSelect();
+        renderHistoryInvoices();
+        updateAccountHeaderUI();
+        showToast('Dados sincronizados da sua conta Google!');
+      } catch {
+        showToast('Erro ao baixar dados do Google Drive.');
+      }
+    }
+
+    async function pushDatabaseToGoogleDrive() {
+      if (!googleAccessToken) return;
+      try {
+        if (!googleDriveFileId) {
+          const metaRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: DRIVE_BACKUP_FILENAME, parents: ['appDataFolder'] })
+          });
+          const meta = await metaRes.json();
+          googleDriveFileId = meta.id || '';
+        }
+        if (!googleDriveFileId) return;
+        await fetch(`https://www.googleapis.com/upload/drive/v3/files/${googleDriveFileId}?uploadType=media`, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ updatedAt: new Date().toISOString(), stock: getStockCatalog(), invoices: getSavedInvoices() })
+        });
+        updateAccountHeaderUI();
+      } catch {}
+    }
+
+    function scheduleCloudAutoSync() {
+      if (!googleAccessToken) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(pushDatabaseToGoogleDrive, 900);
+    }
+
+    function syncCloudNow() {
+      if (!googleAccessToken) { openAccountLoginScreen(); return; }
+      pushDatabaseToGoogleDrive().then(() => showToast('Sincronização concluída!'));
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-theme');
+      document.documentElement.classList.toggle('light', isLight);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = isLight ? 'Modo Escuro' : 'Modo Claro';
+      try { localStorage.setItem(STORAGE_KEYS.theme, isLight ? 'light' : 'dark'); } catch {}
+    }
+
+    function setViewportMode(mode) {
+      document.body.classList.toggle('view-mobile-mode', mode === 'mobile');
+      const map = { auto: 'modeAutoBtn', mobile: 'modeMobileBtn', pc: 'modePcBtn' };
+      Object.entries(map).forEach(([k, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = k === mode
+          ? 'px-2 py-1 rounded-md bg-blue-600/80 text-white cursor-pointer transition'
+          : 'px-2 py-1 rounded-md text-slate-400 hover:text-slate-200 cursor-pointer transition';
+      });
+    }
+
+    function switchTab(tabId) {
+      const tabs = ['producao', 'catalogo', 'estoque', 'precificar', 'orcamento', 'simulador', 'historico'];
+      tabs.forEach((t) => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        if (!sec || !btn) return;
+        if (t === tabId) {
+          sec.classList.remove('hidden');
+          btn.className = 'p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-blue-600 text-white shadow-sm';
+        } else {
+          sec.classList.add('hidden');
+          btn.className = 'p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800';
+        }
+      });
+      if (tabId === 'estoque') { renderDraftItems(); renderStockCatalog(); }
+      else if (tabId === 'precificar') { populatePricingProductSelect(); calculateGeneralPricing(); }
+      else if (tabId === 'orcamento') { renderQuoteCart(); renderQuoteInstallments(); renderQuoteSummary(); }
+      else if (tabId === 'simulador') { renderStandaloneSimulator(); }
+      else if (tabId === 'historico') { renderHistoryInvoices(); }
+    }
+
     function stopActiveCamera() {
-      if (activeCameraScanLoop) {
-        clearInterval(activeCameraScanLoop);
-        activeCameraScanLoop = null;
-      }
-      if (activeCameraStream) {
-        activeCameraStream.getTracks().forEach((t) => t.stop());
-        activeCameraStream = null;
-      }
+      if (activeCameraScanLoop) { clearInterval(activeCameraScanLoop); activeCameraScanLoop = null; }
+      if (activeCameraStream) { activeCameraStream.getTracks().forEach((t) => t.stop()); activeCameraStream = null; }
     }
 
     function closeCameraScanner(target) {
@@ -1038,33 +1240,18 @@
       const video = document.getElementById(`cameraVideo-${target}`);
       const status = document.getElementById(`cameraStatus-${target}`);
       if (!box || !video) return;
-
       box.classList.remove('hidden');
-      if (status) status.textContent = 'Solicitando acesso à câmera...';
-
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        if (status) status.textContent = 'Câmera não suportada neste navegador/contexto. Digite ou cole o código.';
+        if (status) status.textContent = 'Câmera não suportada neste navegador. Digite ou cole o código.';
         return;
       }
-
       try {
-        activeCameraStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
-          },
-          audio: false
-        });
+        activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
         video.srcObject = activeCameraStream;
         await video.play();
-
         if ('BarcodeDetector' in window) {
-          const detector = new window.BarcodeDetector({
-            formats: ['code_128', 'code_39', 'code_93', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'itf', 'codabar', 'pdf417', 'data_matrix']
-          });
-          if (status) status.textContent = 'Câmera pronta (alta sensibilidade)! Aponte para o código ou chave.';
-
+          const detector = new window.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'itf'] });
+          if (status) status.textContent = 'Câmera pronta (alta sensibilidade)! Aponte para o código.';
           activeCameraScanLoop = setInterval(async () => {
             try {
               if (!video.videoWidth || !video.videoHeight) return;
@@ -1072,408 +1259,38 @@
               if (barcodes && barcodes.length > 0) {
                 const rawVal = String(barcodes[0].rawValue || '').trim();
                 if (!rawVal) return;
-
                 if (target === 'nfe') {
                   const digits = rawVal.replace(/\D/g, '');
-                  const finalKey = digits.length >= 44 ? digits.slice(0, 44) : rawVal;
                   const keyInput = document.getElementById('nfeAccessKey');
-                  if (keyInput) {
-                    keyInput.value = finalKey;
-                    parseAccessKey();
-                    copyTextToClipboard(finalKey);
-                  }
-                  showToast('Chave/código lido e copiado! Clique em "Abrir SEFAZ" para consultar.');
+                  if (keyInput) { keyInput.value = digits.length >= 44 ? digits.slice(0, 44) : rawVal; parseAccessKey(); }
+                  if (navigator.clipboard) navigator.clipboard.writeText(keyInput ? keyInput.value : rawVal).catch(() => {});
+                  showToast('Chave NF-e lida e copiada!');
                 } else {
                   const codeInput = document.getElementById('manualItemCode');
                   if (codeInput) codeInput.value = rawVal;
-                  showToast(`Código ${rawVal} capturado pela câmera!`);
+                  showToast(`Código ${rawVal} capturado!`);
                 }
                 closeCameraScanner(target);
               }
             } catch {}
-          }, 180);
+          }, 200);
         } else {
-          if (status) status.textContent = 'Câmera aberta. Seu navegador não possui BarcodeDetector nativo — cole ou digite a chave.';
+          if (status) status.textContent = 'Câmera aberta. Seu navegador não possui BarcodeDetector nativo — cole o código.';
         }
       } catch {
         if (status) status.textContent = 'Permissão de câmera negada ou indisponível.';
       }
     }
 
-    function copyTextToClipboard(text) {
-      if (!text) return;
-      try {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.setAttribute('readonly', '');
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-      } catch {}
-    }
-
-    function openSefazPortalAndCopyKey() {
-      const rawKey = (document.getElementById('nfeAccessKey')?.value || '').trim();
-      const digits = rawKey.replace(/\D/g, '');
-      const keyToCopy = digits || rawKey;
-      if (keyToCopy) {
-        copyTextToClipboard(keyToCopy);
-        showToast(`Chave (${keyToCopy}) copiada! Cole na consulta da SEFAZ.`);
+    function openSefazWithKey() {
+      const key = (document.getElementById('nfeAccessKey')?.value || '').replace(/\D/g, '');
+      if (key && navigator.clipboard) {
+        navigator.clipboard.writeText(key).catch(() => {});
+        showToast('Chave copiada! Cole na consulta da SEFAZ.');
       } else {
-        showToast('Abrindo portal da SEFAZ. Cole a chave assim que ler ou digitar.');
+        showToast('Abrindo portal de consulta NF-e da SEFAZ.');
       }
-      window.open('https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx', '_blank', 'noopener,noreferrer');
-    }
-
-    function escapeHTML(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function formatBRL(value) {
-      const num = Number(value);
-      const safeNum = Number.isFinite(num) ? num : 0;
-      return safeNum.toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      });
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toastBanner');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
-    }
-
-    function getStockCatalog() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.stock) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveStockCatalog(list) {
-      localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(list));
-      scheduleCloudAutoSync();
-    }
-
-    function getSavedInvoices() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.invoices) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveInvoices(list) {
-      localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(list));
-      scheduleCloudAutoSync();
-    }
-
-    function getAuthSession() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.auth) || 'null');
-      } catch {
-        return null;
-      }
-    }
-
-    function saveAuthSession(session) {
-      if (session) {
-        localStorage.setItem(STORAGE_KEYS.auth, JSON.stringify(session));
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.auth);
-      }
-      updateAccountHeaderUI();
-    }
-
-    function updateAccountHeaderUI() {
-      const session = getAuthSession();
-      const badge = document.getElementById('accountSyncBadge');
-      const sub = document.getElementById('loggedAccountSubtitle');
-      const syncBtn = document.getElementById('syncNowBtn');
-      if (!badge || !sub) return;
-
-      if (!session) {
-        badge.textContent = 'Conta Google';
-        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
-        sub.textContent = 'Calculadora de Precificação, Estoque, NF-e & Orçamentos';
-        if (syncBtn) syncBtn.classList.add('hidden');
-        return;
-      }
-
-      badge.textContent = googleAccessToken ? 'Google Drive • Sincronizado' : 'Conta Google';
-      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-      sub.textContent = `${session.name || 'Conta Google'}${session.email ? ' • ' + session.email : ''}`;
-      if (syncBtn) syncBtn.classList.remove('hidden');
-    }
-
-    function openAccountLoginScreen() {
-      const overlay = document.getElementById('authLoginOverlay');
-      if (overlay) overlay.classList.remove('hidden');
-    }
-
-    function closeAccountLoginScreen() {
-      const overlay = document.getElementById('authLoginOverlay');
-      if (overlay) overlay.classList.add('hidden');
-    }
-
-    function startGoogleDriveLogin() {
-      const clientId = (DEFAULT_GOOGLE_CLIENT_ID || localStorage.getItem(STORAGE_KEYS.googleClientId) || '').trim();
-      if (!clientId) {
-        showToast('Configure o Google Client ID para ativar o login Google.');
-        return;
-      }
-
-      if (!window.google || !google.accounts || !google.accounts.oauth2) {
-        showToast('Biblioteca Google ainda carregando. Tente novamente em instantes.');
-        return;
-      }
-
-      const tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
-        callback: async (tokenResponse) => {
-          if (!tokenResponse || !tokenResponse.access_token) {
-            showToast('Não foi possível concluir o login com Google.');
-            return;
-          }
-          googleAccessToken = tokenResponse.access_token;
-          await fetchGoogleUserAndPullDrive();
-        }
-      });
-
-      tokenClient.requestAccessToken({ prompt: 'consent' });
-    }
-
-    async function fetchGoogleUserAndPullDrive() {
-      try {
-        const userRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        const profile = userRes.ok ? await userRes.json() : {};
-        saveAuthSession({
-          provider: 'google',
-          name: profile.name || 'Conta Google',
-          email: profile.email || '',
-          loggedAt: new Date().toISOString()
-        });
-        closeAccountLoginScreen();
-        showToast('Conectado ao Google! Carregando dados da sua conta...');
-        await pullDatabaseFromGoogleDrive();
-      } catch {
-        showToast('Conectado, mas houve falha ao ler o perfil Google.');
-      }
-    }
-
-    async function pullDatabaseFromGoogleDrive() {
-      if (!googleAccessToken) return;
-      try {
-        const query = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
-        const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=files(id,name,modifiedTime)`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        const searchData = await searchRes.json();
-        const file = searchData.files && searchData.files[0];
-
-        if (!file) {
-          await pushDatabaseToGoogleDrive();
-          return;
-        }
-
-        googleDriveFileId = file.id;
-        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        if (!fileRes.ok) return;
-        const payload = await fileRes.json();
-
-        if (Array.isArray(payload.stock)) {
-          localStorage.setItem(STORAGE_KEYS.stock, JSON.stringify(payload.stock));
-        }
-        if (Array.isArray(payload.invoices)) {
-          localStorage.setItem(STORAGE_KEYS.invoices, JSON.stringify(payload.invoices));
-        }
-
-        renderStockCatalog();
-        populatePricingProductSelect();
-        renderHistoryInvoices();
-        updateAccountHeaderUI();
-        showToast('Dados sincronizados da sua conta Google!');
-      } catch {
-        showToast('Erro ao baixar dados do Google Drive.');
-      }
-    }
-
-    async function pushDatabaseToGoogleDrive() {
-      if (!googleAccessToken) return;
-      const badge = document.getElementById('accountSyncBadge');
-      if (badge) badge.textContent = 'Google Drive • Salvando...';
-
-      const payload = JSON.stringify({
-        updatedAt: new Date().toISOString(),
-        stock: getStockCatalog(),
-        invoices: getSavedInvoices()
-      });
-
-      try {
-        if (!googleDriveFileId) {
-          const metaRes = await fetch('https://www.googleapis.com/drive/v3/files', {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${googleAccessToken}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              name: DRIVE_BACKUP_FILENAME,
-              parents: ['appDataFolder']
-            })
-          });
-          const meta = await metaRes.json();
-          googleDriveFileId = meta.id || '';
-        }
-
-        if (!googleDriveFileId) return;
-
-        await fetch(`https://www.googleapis.com/upload/drive/v3/files/${googleDriveFileId}?uploadType=media`, {
-          method: 'PATCH',
-          headers: {
-            Authorization: `Bearer ${googleAccessToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: payload
-        });
-
-        updateAccountHeaderUI();
-      } catch {
-        if (badge) badge.textContent = 'Google Drive • Pendente';
-      }
-    }
-
-    function scheduleCloudAutoSync() {
-      if (!googleAccessToken) return;
-      clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => {
-        pushDatabaseToGoogleDrive();
-      }, 900);
-    }
-
-    function syncCloudNow() {
-      if (!googleAccessToken) {
-        openAccountLoginScreen();
-        return;
-      }
-      pushDatabaseToGoogleDrive().then(() => showToast('Sincronização com Google Drive concluída!'));
-    }
-
-    function exportBackupJson() {
-      const data = {
-        app: 'Info Print SolutionX',
-        exportedAt: new Date().toISOString(),
-        stock: getStockCatalog(),
-        invoices: getSavedInvoices()
-      };
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `infoprint_backup_${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Arquivo de backup da conta baixado!');
-    }
-
-    function importBackupJson(event) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(String(e.target.result || '{}'));
-          if (Array.isArray(data.stock)) saveStockCatalog(data.stock);
-          if (Array.isArray(data.invoices)) saveInvoices(data.invoices);
-          renderStockCatalog();
-          populatePricingProductSelect();
-          renderHistoryInvoices();
-          showToast('Dados restaurados com sucesso!');
-        } catch {
-          showToast('Arquivo JSON inválido.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function toggleTheme() {
-      const isLight = document.body.classList.toggle('light-theme');
-      document.documentElement.classList.toggle('light', isLight);
-      const btn = document.getElementById('themeToggleBtn');
-      if (isLight) {
-        document.body.classList.remove('bg-slate-950', 'text-slate-100');
-        document.body.classList.add('bg-slate-100', 'text-slate-900');
-        if (btn) btn.textContent = 'Modo Escuro';
-      } else {
-        document.body.classList.remove('bg-slate-100', 'text-slate-900');
-        document.body.classList.add('bg-slate-950', 'text-slate-100');
-        if (btn) btn.textContent = 'Modo Claro';
-      }
-      try {
-        localStorage.setItem(STORAGE_KEYS.theme, isLight ? 'light' : 'dark');
-      } catch {}
-    }
-
-    function setViewportMode(mode) {
-      document.body.classList.toggle('view-mobile-mode', mode === 'mobile');
-      const map = {
-        auto: 'modeAutoBtn',
-        mobile: 'modeMobileBtn',
-        pc: 'modePcBtn'
-      };
-      Object.entries(map).forEach(([k, id]) => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        btn.className = k === mode
-          ? 'px-2 py-1 rounded-md bg-blue-600/80 text-white cursor-pointer transition'
-          : 'px-2 py-1 rounded-md text-slate-400 hover:text-slate-200 cursor-pointer transition';
-      });
-    }
-
-    function switchTab(tabId) {
-      const tabs = ['producao', 'catalogo', 'estoque', 'precificar', 'orcamento', 'historico'];
-      tabs.forEach((t) => {
-        const sec = document.getElementById(`tab-${t}`);
-        const btn = document.getElementById(`tabBtn-${t}`);
-        if (!sec || !btn) return;
-        if (t === tabId) {
-          sec.classList.remove('hidden');
-          btn.className = 'p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-blue-600 text-white shadow-sm';
-        } else {
-          sec.classList.add('hidden');
-          btn.className = 'p-3 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800';
-        }
-      });
-
-      if (tabId === 'estoque') {
-        renderDraftItems();
-        renderStockCatalog();
-      } else if (tabId === 'precificar') {
-        populatePricingProductSelect();
-        calculateGeneralPricing();
-      } else if (tabId === 'orcamento') {
-        renderQuoteCart();
-        onQuoteCardConfigChange();
-      } else if (tabId === 'historico') {
-        renderHistoryInvoices();
-      }
+      window.open('https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=resumo&tipoConteudo=7PhJ+gAVw2g=', '_blank', 'noopener');
     }
 
     function getGramsPerMeter() {
@@ -1481,8 +1298,7 @@
       const dia = Number(document.getElementById('filamentDiameter')?.value) || 1.75;
       const density = FILAMENT_DENSITY[mat] || 1.24;
       const radiusCm = (dia / 2) / 10;
-      const areaCm2 = Math.PI * radiusCm * radiusCm;
-      return areaCm2 * 100 * density;
+      return Math.PI * radiusCm * radiusCm * 100 * density;
     }
 
     function onFilamentSpecChange() {
@@ -1490,9 +1306,7 @@
       const mat = document.getElementById('filamentMaterial')?.value || 'PLA';
       const dia = document.getElementById('filamentDiameter')?.value || '1.75';
       const hint = document.getElementById('filamentDensityHint');
-      if (hint) {
-        hint.textContent = `${mat} ${dia} mm • Rendimento aproximado: ${gpm.toFixed(2)} g por metro`;
-      }
+      if (hint) hint.textContent = `${mat} ${dia} mm • Rendimento aproximado: ${gpm.toFixed(2)} g por metro`;
       syncFilamentMetersFromGrams();
     }
 
@@ -1500,9 +1314,7 @@
       const grams = Math.max(0, Number(document.getElementById('filamentGrams')?.value) || 0);
       const gpm = getGramsPerMeter();
       const metersEl = document.getElementById('filamentMeters');
-      if (metersEl && gpm > 0) {
-        metersEl.value = (grams / gpm).toFixed(2);
-      }
+      if (metersEl && gpm > 0) metersEl.value = (grams / gpm).toFixed(2);
       calculateProduction();
     }
 
@@ -1510,9 +1322,7 @@
       const meters = Math.max(0, Number(document.getElementById('filamentMeters')?.value) || 0);
       const gpm = getGramsPerMeter();
       const gramsEl = document.getElementById('filamentGrams');
-      if (gramsEl && gpm > 0) {
-        gramsEl.value = (meters * gpm).toFixed(1);
-      }
+      if (gramsEl && gpm > 0) gramsEl.value = (meters * gpm).toFixed(1);
       calculateProduction();
     }
 
@@ -1522,36 +1332,21 @@
       const extraBox = document.getElementById('extraMaterialBox');
       const extraLabel = document.getElementById('extraMaterialLabel');
       const extraHint = document.getElementById('extraMaterialHint');
-
-      if (box) {
-        box.classList.toggle('hidden', cat !== '3d');
-      }
-
-      const categoryConfig = {
-        grafica: {
-          label: 'Custo de Papel / Tinta / Acabamento (R$)',
-          hint: 'Informe o custo unitário do material gráfico e a quantidade de folhas/unidades.'
-        },
-        sublimacao: {
-          label: 'Custo da Caneca / Brinde / Resina (R$)',
-          hint: 'Informe o valor base do item sublimável e a quantidade produzida.'
-        },
-        laser: {
-          label: 'Custo da Chapa MDF / Acrílico / Material (R$)',
-          hint: 'Informe o custo do material por peça/chapa e a quantidade.'
-        }
+      if (box) box.classList.toggle('hidden', cat !== '3d');
+      const cfg = {
+        grafica: { label: 'Custo de Papel / Tinta / Acabamento (R$)', hint: 'Informe o custo unitário do material gráfico e a quantidade.' },
+        sublimacao: { label: 'Custo da Caneca / Brinde / Resina (R$)', hint: 'Informe o valor base do item sublimável e a quantidade.' },
+        laser: { label: 'Custo da Chapa MDF / Acrílico / Material (R$)', hint: 'Informe o custo do material por peça/chapa e a quantidade.' }
       };
-
       if (extraBox) {
-        if (categoryConfig[cat]) {
+        if (cfg[cat]) {
           extraBox.classList.remove('hidden');
-          if (extraLabel) extraLabel.textContent = categoryConfig[cat].label;
-          if (extraHint) extraHint.textContent = categoryConfig[cat].hint;
+          if (extraLabel) extraLabel.textContent = cfg[cat].label;
+          if (extraHint) extraHint.textContent = cfg[cat].hint;
         } else {
           extraBox.classList.add('hidden');
         }
       }
-
       calculateProduction();
     }
 
@@ -1561,61 +1356,75 @@
       const hourCost = Math.max(0, Number(document.getElementById('prodHourCost')?.value) || 0);
       const profitMode = document.getElementById('prodProfitMode')?.value || 'markup';
       const profitPct = Math.max(0, Number(document.getElementById('prodMarkup')?.value) || 0);
-
       let materialCost = 0;
       if (cat === '3d') {
-        const grams = Math.max(0, Number(document.getElementById('filamentGrams')?.value) || 0);
-        const priceKg = Math.max(0, Number(document.getElementById('spoolPricePerKg')?.value) || 0);
-        materialCost = (grams / 1000) * priceKg;
-      } else if (cat === 'grafica' || cat === 'sublimacao' || cat === 'laser') {
-        const unitMatCost = Math.max(0, Number(document.getElementById('extraMaterialCost')?.value) || 0);
-        const qty = Math.max(1, Number(document.getElementById('extraMaterialQty')?.value) || 1);
-        materialCost = unitMatCost * qty;
+        materialCost = ((Math.max(0, Number(document.getElementById('filamentGrams')?.value) || 0)) / 1000) * (Math.max(0, Number(document.getElementById('spoolPricePerKg')?.value) || 0));
+      } else if (cat !== 'servico') {
+        materialCost = (Math.max(0, Number(document.getElementById('extraMaterialCost')?.value) || 0)) * (Math.max(1, Number(document.getElementById('extraMaterialQty')?.value) || 1));
       }
-
       const totalCost = materialCost + (hours * hourCost);
-      let suggestedPrice = 0;
-      if (profitMode === 'margin') {
-        const denom = 1 - Math.min(94, profitPct) / 100;
-        suggestedPrice = denom > 0.05 ? totalCost / denom : totalCost * 2;
-      } else {
-        suggestedPrice = totalCost * (1 + profitPct / 100);
-      }
-      const profit = suggestedPrice - totalCost;
-
-      const totalCostEl = document.getElementById('prodTotalCost');
-      const suggestedPriceEl = document.getElementById('prodSuggestedPrice');
-      const profitEl = document.getElementById('prodEstimatedProfit');
-      if (totalCostEl) totalCostEl.textContent = formatBRL(totalCost);
-      if (suggestedPriceEl) suggestedPriceEl.textContent = formatBRL(suggestedPrice);
-      if (profitEl) profitEl.textContent = formatBRL(profit);
+      let suggestedPrice = profitMode === 'margin'
+        ? ((1 - Math.min(94, profitPct) / 100) > 0.05 ? totalCost / (1 - Math.min(94, profitPct) / 100) : totalCost * 2)
+        : totalCost * (1 + profitPct / 100);
+      document.getElementById('prodTotalCost').textContent = formatBRL(totalCost);
+      document.getElementById('prodSuggestedPrice').textContent = formatBRL(suggestedPrice);
+      document.getElementById('prodEstimatedProfit').textContent = formatBRL(suggestedPrice - totalCost);
       return { totalCost, suggestedPrice };
     }
 
     function addProductionToQuote() {
       const calc = calculateProduction();
       const name = (document.getElementById('prodName')?.value || '').trim() || 'Item de Produção';
-      quoteCart.push({
-        id: 'prod_' + Date.now(),
-        name,
-        unit: 'UN',
-        qty: 1,
-        unitCost: calc.totalCost
-      });
+      quoteCart.push({ id: 'prod_' + Date.now(), name, unit: 'UN', qty: 1, unitCost: calc.totalCost });
       showToast(`"${name}" adicionado ao orçamento!`);
       switchTab('orcamento');
+    }
+
+    function setNfeProfitMode(mode) {
+      const sel = document.getElementById('nfeProfitMode');
+      if (sel) sel.value = mode;
+      const mBtn = document.getElementById('nfeModeMarkupBtn');
+      const gBtn = document.getElementById('nfeModeMarginBtn');
+      if (mBtn && gBtn) {
+        mBtn.className = mode === 'markup' ? 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer transition' : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 cursor-pointer transition';
+        gBtn.className = mode === 'margin' ? 'py-2 rounded-lg text-xs font-bold bg-blue-600 text-white cursor-pointer transition' : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 cursor-pointer transition';
+      }
+      renderDraftItems();
+      renderNfePreview();
+    }
+
+    function setPricingProfitMode(mode) {
+      const sel = document.getElementById('pricingProfitMode');
+      if (sel) sel.value = mode;
+      const mBtn = document.getElementById('pricingModeMarkupBtn');
+      const gBtn = document.getElementById('pricingModeMarginBtn');
+      if (mBtn && gBtn) {
+        mBtn.className = mode === 'markup' ? 'py-2 rounded-lg text-[11px] font-bold bg-blue-600 text-white cursor-pointer transition' : 'py-2 rounded-lg text-[11px] font-bold text-slate-400 hover:text-slate-200 cursor-pointer transition';
+        gBtn.className = mode === 'margin' ? 'py-2 rounded-lg text-[11px] font-bold bg-blue-600 text-white cursor-pointer transition' : 'py-2 rounded-lg text-[11px] font-bold text-slate-400 hover:text-slate-200 cursor-pointer transition';
+      }
+      calculateGeneralPricing();
     }
 
     function parseAccessKey() {
       const key = (document.getElementById('nfeAccessKey')?.value || '').replace(/\D/g, '');
       if (key.length === 44) {
-        const series = String(Number(key.slice(22, 25)) || 1);
-        const number = String(Number(key.slice(25, 34)) || '');
-        const seriesEl = document.getElementById('nfeSeries');
-        const numEl = document.getElementById('nfeNumber');
-        if (seriesEl) seriesEl.value = series;
-        if (numEl && number) numEl.value = number;
+        const s = document.getElementById('nfeSeries');
+        const n = document.getElementById('nfeNumber');
+        if (s) s.value = String(Number(key.slice(22, 25)) || 1);
+        if (n) n.value = String(Number(key.slice(25, 34)) || '');
       }
+    }
+
+    function computeDraftItemSellPrice(unitCost, customPct) {
+      const cost = Math.max(0, Number(unitCost) || 0);
+      const mode = document.getElementById('nfeProfitMode')?.value || 'markup';
+      const defaultPct = Math.max(0, Number(document.getElementById('nfeProfitPct')?.value) || 0);
+      const pct = (customPct !== undefined && customPct !== null && customPct !== '') ? Math.max(0, Number(customPct) || 0) : defaultPct;
+      if (mode === 'margin') {
+        const denom = 1 - Math.min(94, pct) / 100;
+        return denom > 0.05 ? cost / denom : cost * 2;
+      }
+      return cost * (1 + pct / 100);
     }
 
     function handleXmlUpload(event) {
@@ -1624,65 +1433,29 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(String(e.target.result || ''), 'text/xml');
+          const xmlDoc = new DOMParser().parseFromString(String(e.target.result || ''), 'text/xml');
           const ide = xmlDoc.querySelector('ide');
           const emit = xmlDoc.querySelector('emit');
-          const nNF = ide?.querySelector('nNF')?.textContent?.trim() || '';
-          const serie = ide?.querySelector('serie')?.textContent?.trim() || '1';
-          const xNome = emit?.querySelector('xNome')?.textContent?.trim() || '';
-          const chNFe = xmlDoc.querySelector('chNFe')?.textContent?.trim() || '';
-
-          if (nNF) document.getElementById('nfeNumber').value = nNF;
-          if (serie) document.getElementById('nfeSeries').value = serie;
-          if (xNome) document.getElementById('nfeSupplier').value = xNome;
-          if (chNFe) document.getElementById('nfeAccessKey').value = chNFe;
-
-          const icmsTot = xmlDoc.querySelector('total ICMSTot');
-          if (icmsTot) {
-            const setNumIfPresent = (id, tag) => {
-              const txt = icmsTot.querySelector(tag)?.textContent;
-              const el = document.getElementById(id);
-              if (el && txt !== undefined && txt !== null && txt.trim() !== '') {
-                el.value = Number(txt).toFixed(2);
-              }
-            };
-            setNumIfPresent('nfeFreight', 'vFrete');
-            setNumIfPresent('nfeInsurance', 'vSeg');
-            setNumIfPresent('nfeOtherCosts', 'vOutro');
-            setNumIfPresent('nfeTaxIcms', 'vICMS');
-            setNumIfPresent('nfeTaxIpi', 'vIPI');
-            setNumIfPresent('nfeTaxPis', 'vPIS');
-            setNumIfPresent('nfeTaxCofins', 'vCOFINS');
-          }
-
-          const detNodes = Array.from(xmlDoc.querySelectorAll('det'));
-          draftItems = detNodes.map((det) => {
-            const prod = det.querySelector('prod');
-            const code = prod?.querySelector('cProd')?.textContent?.trim() || '';
-            const cEanTrib = prod?.querySelector('cEANTrib')?.textContent?.trim() || '';
-            const cEan = prod?.querySelector('cEAN')?.textContent?.trim() || '';
-            const rawBarcode = [cEanTrib, cEan].find((b) => b && b.toUpperCase() !== 'SEM GTIN') || '';
-            const name = prod?.querySelector('xProd')?.textContent?.trim() || 'Item da NF-e';
-            const unit = (prod?.querySelector('uCom')?.textContent?.trim() || 'UN').toUpperCase();
-            const qty = Math.max(0.01, Number(prod?.querySelector('qCom')?.textContent) || 1);
-            const vProd = Number(prod?.querySelector('vProd')?.textContent) || 0;
-            const unitCost = Number(prod?.querySelector('vUnCom')?.textContent) || (vProd / qty);
+          if (ide?.querySelector('nNF')?.textContent) document.getElementById('nfeNumber').value = ide.querySelector('nNF').textContent.trim();
+          if (ide?.querySelector('serie')?.textContent) document.getElementById('nfeSeries').value = ide.querySelector('serie').textContent.trim();
+          if (emit?.querySelector('xNome')?.textContent) document.getElementById('nfeSupplier').value = emit.querySelector('xNome').textContent.trim();
+          if (xmlDoc.querySelector('chNFe')?.textContent) document.getElementById('nfeAccessKey').value = xmlDoc.querySelector('chNFe').textContent.trim();
+          draftItems = Array.from(xmlDoc.querySelectorAll('det')).map((det) => {
+            const p = det.querySelector('prod');
+            const qty = Math.max(0.01, Number(p?.querySelector('qCom')?.textContent) || 1);
+            const vProd = Number(p?.querySelector('vProd')?.textContent) || 0;
+            const unitCost = Number(p?.querySelector('vUnCom')?.textContent) || (vProd / qty);
             return {
-              code,
-              barcode: rawBarcode,
-              name,
-              unit,
-              unitDesc: '',
-              qty,
-              unitCost,
-              totalCost: qty * unitCost
+              code: p?.querySelector('cProd')?.textContent?.trim() || '',
+              barcode: p?.querySelector('cEANTrib')?.textContent?.trim() || p?.querySelector('cEAN')?.textContent?.trim() || '',
+              name: p?.querySelector('xProd')?.textContent?.trim() || 'Item da NF-e',
+              unit: (p?.querySelector('uCom')?.textContent?.trim() || 'UN').toUpperCase(),
+              qty, unitCost, totalCost: qty * unitCost
             };
           });
-
           renderDraftItems();
           renderNfePreview();
-          showToast(`${draftItems.length} item(ns) importados do XML. Confira e envie ao Estoque.`);
+          showToast(`${draftItems.length} item(ns) importados do XML.`);
         } catch {
           showToast('Não foi possível ler o arquivo XML.');
         }
@@ -1690,360 +1463,165 @@
       reader.readAsText(file);
     }
 
-    function getNfeBreakdown() {
-      const subtotalProducts = draftItems.reduce((acc, it) => {
-        const qty = Number(it.qty) || 1;
-        const unit = Number(it.unitCost) || 0;
-        return acc + (qty * unit);
-      }, 0);
-
-      const freight = Math.max(0, Number(document.getElementById('nfeFreight')?.value) || 0);
-      const insurance = Math.max(0, Number(document.getElementById('nfeInsurance')?.value) || 0);
-      const otherCosts = Math.max(0, Number(document.getElementById('nfeOtherCosts')?.value) || 0);
-
-      const icms = Math.max(0, Number(document.getElementById('nfeTaxIcms')?.value) || 0);
-      const ipi = Math.max(0, Number(document.getElementById('nfeTaxIpi')?.value) || 0);
-      const pis = Math.max(0, Number(document.getElementById('nfeTaxPis')?.value) || 0);
-      const cofins = Math.max(0, Number(document.getElementById('nfeTaxCofins')?.value) || 0);
-      const cbs = Math.max(0, Number(document.getElementById('nfeTaxCbs')?.value) || 0);
-      const ibsUf = Math.max(0, Number(document.getElementById('nfeTaxIbsUf')?.value) || 0);
-      const ibsMun = Math.max(0, Number(document.getElementById('nfeTaxIbsMun')?.value) || 0);
-      const isTax = Math.max(0, Number(document.getElementById('nfeTaxIs')?.value) || 0);
-
-      const totalTaxes = icms + ipi + pis + cofins + cbs + ibsUf + ibsMun + isTax;
-      const totalExtraAndTaxes = freight + insurance + otherCosts + totalTaxes;
-      const grandTotal = subtotalProducts + totalExtraAndTaxes;
-
-      return {
-        subtotalProducts,
-        freight,
-        insurance,
-        otherCosts,
-        icms,
-        ipi,
-        pis,
-        cofins,
-        cbs,
-        ibsUf,
-        ibsMun,
-        isTax,
-        totalTaxes,
-        totalExtraAndTaxes,
-        grandTotal
-      };
-    }
-
     function renderNfePreview() {
       const box = document.getElementById('nfeImportedPreview');
       if (!box) return;
-      if (!draftItems.length) {
-        box.innerHTML = '';
-        return;
-      }
-
-      const b = getNfeBreakdown();
-      const rowsHtml = draftItems.map((it) => {
-        const qty = Number(it.qty) || 1;
-        const baseUnit = Number(it.unitCost) || 0;
-        const itemBase = qty * baseUnit;
-        const ratio = b.subtotalProducts > 0 ? (itemBase / b.subtotalProducts) : (1 / draftItems.length);
-        const allocated = b.totalExtraAndTaxes * ratio;
-        const finalUnitCost = (itemBase + allocated) / qty;
-
-        return `
-          <div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-slate-800/80">
-            <span class="truncate font-semibold">${escapeHTML(it.name)} <span class="text-slate-400">(${qty} ${escapeHTML(it.unit)})</span></span>
-            <strong class="text-slate-200 shrink-0">Custo c/ Rateio: ${formatBRL(finalUnitCost)} un.</strong>
-          </div>
-        `;
-      }).join('');
-
-      box.innerHTML = `
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-blue-300">Itens da Nota (${draftItems.length})</span>
-            <button type="button" onclick="switchTab('estoque')" class="text-xs font-bold text-emerald-400 hover:underline cursor-pointer">
-              Conferir no Estoque →
-            </button>
-          </div>
-          ${rowsHtml}
-          <div class="pt-2 border-t border-slate-800 text-xs space-y-1">
-            <div class="flex justify-between text-slate-300">
-              <span>Subtotal dos Produtos</span>
-              <strong>${formatBRL(b.subtotalProducts)}</strong>
-            </div>
-            <div class="flex justify-between text-slate-300">
-              <span>Frete + Seguro + Outras Despesas</span>
-              <strong>${formatBRL(b.freight + b.insurance + b.otherCosts)}</strong>
-            </div>
-            <div class="flex justify-between text-amber-300">
-              <span>Total de Impostos (ICMS, IPI, PIS, COFINS, CBS, IBS, IS)</span>
-              <strong>${formatBRL(b.totalTaxes)}</strong>
-            </div>
-            <div class="flex justify-between text-emerald-400 text-sm font-extrabold pt-1 border-t border-slate-800">
-              <span>Custo Total da Nota</span>
-              <span>${formatBRL(b.grandTotal)}</span>
-            </div>
-          </div>
-        </div>
-      `;
+      if (!draftItems.length) { box.innerHTML = ''; return; }
+      const subtotal = draftItems.reduce((a, it) => a + ((Number(it.qty) || 1) * (Number(it.unitCost) || 0)), 0);
+      const frete = Number(document.getElementById('nfeFreight')?.value) || 0;
+      const seguro = Number(document.getElementById('nfeInsurance')?.value) || 0;
+      const outros = Number(document.getElementById('nfeOtherCosts')?.value) || 0;
+      const imp = (Number(document.getElementById('nfeTaxIcms')?.value) || 0)
+        + (Number(document.getElementById('nfeTaxIpi')?.value) || 0)
+        + (Number(document.getElementById('nfeTaxPis')?.value) || 0)
+        + (Number(document.getElementById('nfeTaxCofins')?.value) || 0)
+        + (Number(document.getElementById('nfeTaxCbs')?.value) || 0)
+        + (Number(document.getElementById('nfeTaxIbsUf')?.value) || 0)
+        + (Number(document.getElementById('nfeTaxIbsMun')?.value) || 0)
+        + (Number(document.getElementById('nfeTaxIs')?.value) || 0);
+      const extras = frete + seguro + outros + imp;
+      box.innerHTML = `<div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between text-xs"><span class="font-extrabold text-blue-300">Itens da Nota (${draftItems.length})</span><strong class="text-emerald-400">Total Nota: ${formatBRL(subtotal + extras)}</strong></div>
+        ${draftItems.map((it) => {
+          const baseTotal = (Number(it.qty) || 1) * (Number(it.unitCost) || 0);
+          const share = subtotal > 0 ? baseTotal / subtotal : 1 / draftItems.length;
+          const unitFinal = (baseTotal + extras * share) / (Number(it.qty) || 1);
+          return `<div class="flex items-center justify-between gap-2 text-xs py-1.5 border-t border-slate-800/80"><span class="truncate font-semibold">${escapeHTML(it.name)} (${it.qty} ${escapeHTML(it.unit)})</span><strong class="text-slate-200 shrink-0">Unit. c/ rateio: ${formatBRL(unitFinal)}</strong></div>`;
+        }).join('')}
+      </div>`;
     }
 
     function onManualUnitChange() {
-      updateManualUnitBadge();
-    }
-
-    function updateManualUnitBadge() {
-      const sel = document.getElementById('manualItemUnit');
       const badge = document.getElementById('manualUnitDescBadge');
-      if (!badge) return;
-      badge.textContent = (sel?.value || 'CX').toUpperCase();
+      if (badge) badge.textContent = (document.getElementById('manualItemUnit')?.value || 'CX').toUpperCase();
     }
 
     function addManualDraftItem() {
       const name = (document.getElementById('manualItemName')?.value || '').trim();
-      if (!name) {
-        showToast('Digite a descrição do produto.');
-        return;
-      }
+      if (!name) { showToast('Digite a descrição do produto.'); return; }
       const unit = (document.getElementById('manualItemUnit')?.value || 'CX').trim().toUpperCase();
       const code = (document.getElementById('manualItemCode')?.value || '').trim();
       const qty = Math.max(0.01, Number(document.getElementById('manualItemQty')?.value) || 1);
       const unitCost = Math.max(0, Number(document.getElementById('manualItemCost')?.value) || 0);
-
-      draftItems.push({
-        code,
-        barcode: code,
-        name,
-        unit,
-        unitDesc: '',
-        qty,
-        unitCost,
-        totalCost: qty * unitCost
-      });
-
+      draftItems.push({ code, barcode: code, name, unit, qty, unitCost, totalCost: qty * unitCost });
       document.getElementById('manualItemName').value = '';
       if (document.getElementById('manualItemCode')) document.getElementById('manualItemCode').value = '';
       document.getElementById('manualItemQty').value = '1';
       document.getElementById('manualItemCost').value = '0';
-
       renderDraftItems();
       renderNfePreview();
-      showToast('Item adicionado à conferência do estoque.');
+      showToast('Item adicionado à conferência.');
     }
 
-    function removeDraftItem(index) {
-      draftItems.splice(index, 1);
-      renderDraftItems();
-      renderNfePreview();
-    }
-
-    function clearDraftItems() {
-      draftItems = [];
-      renderDraftItems();
-      renderNfePreview();
-    }
+    function removeDraftItem(idx) { draftItems.splice(idx, 1); renderDraftItems(); renderNfePreview(); }
+    function clearDraftItems() { draftItems = []; renderDraftItems(); renderNfePreview(); }
 
     function renderDraftItems() {
       const list = document.getElementById('draftItemsList');
       const badge = document.getElementById('draftCountBadge');
       if (badge) badge.textContent = `${draftItems.length} item(ns) na conferência`;
       if (!list) return;
-
       if (!draftItems.length) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item na conferência no momento.</div>`;
+        list.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item na conferência no momento.</div>';
         return;
       }
-
       list.innerHTML = draftItems.map((it, idx) => `
         <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${escapeHTML(it.name)}</div>
-            <div class="text-slate-400">
-              Embalagem: <strong>${escapeHTML(it.unit)}</strong>
-              • Qtd: <strong>${it.qty}</strong>
-              • Custo un.: <strong>${formatBRL(it.unitCost)}</strong>
-              • Total: <strong>${formatBRL((Number(it.qty) || 1) * (Number(it.unitCost) || 0))}</strong>
-            </div>
+            <div class="text-slate-400">Embalagem: <strong>${escapeHTML(it.unit)}</strong> • Qtd: <strong>${it.qty}</strong> • Custo un.: <strong>${formatBRL(it.unitCost)}</strong></div>
           </div>
-          <button type="button" onclick="removeDraftItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 font-bold cursor-pointer">
-            Remover
-          </button>
+          <button type="button" onclick="removeDraftItem(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 font-bold cursor-pointer">Remover</button>
         </div>
       `).join('');
     }
 
     function confirmStockEntry() {
-      if (!draftItems.length) {
-        showToast('Adicione pelo menos um item antes de confirmar.');
-        return;
-      }
+      if (!draftItems.length) { showToast('Adicione pelo menos um item antes de confirmar.'); return; }
       const nfeNum = (document.getElementById('nfeNumber')?.value || '').trim();
       const supplier = (document.getElementById('nfeSupplier')?.value || '').trim() || 'Entrada Avulsa';
-      const b = getNfeBreakdown();
       const stock = getStockCatalog();
-
       draftItems.forEach((it) => {
-        const qty = Number(it.qty) || 1;
-        const baseUnit = Number(it.unitCost) || 0;
-        const itemBase = qty * baseUnit;
-        const ratio = b.subtotalProducts > 0 ? (itemBase / b.subtotalProducts) : (1 / draftItems.length);
-        const allocated = b.totalExtraAndTaxes * ratio;
-        const finalUnitCost = (itemBase + allocated) / qty;
-
         stock.unshift({
           id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          code: it.code || '',
-          barcode: it.barcode || '',
-          name: it.name,
-          unit: it.unit || 'UN',
-          unitDesc: it.unitDesc || '',
-          qty,
-          unitCost: finalUnitCost,
-          sellPrice: finalUnitCost,
-          lastInvoiceNumber: nfeNum,
-          supplier
+          code: it.code || '', barcode: it.barcode || '', name: it.name, unit: it.unit || 'UN',
+          qty: Number(it.qty) || 1, unitCost: Number(it.unitCost) || 0,
+          sellPrice: computeDraftItemSellPrice(it.unitCost, it.profitPct),
+          lastInvoiceNumber: nfeNum, supplier
         });
       });
-
       saveStockCatalog(stock);
-
-      const invoices = getSavedInvoices();
       if (nfeNum) {
-        invoices.unshift({
-          number: nfeNum,
-          supplier,
-          itemsCount: draftItems.length,
-          date: new Date().toLocaleDateString('pt-BR')
-        });
+        const invoices = getSavedInvoices();
+        invoices.unshift({ number: nfeNum, supplier, itemsCount: draftItems.length, date: new Date().toLocaleDateString('pt-BR') });
         saveInvoices(invoices);
       }
-
       const count = draftItems.length;
       draftItems = [];
-      renderDraftItems();
-      renderNfePreview();
-      renderStockCatalog();
-      populatePricingProductSelect();
-
+      renderDraftItems(); renderNfePreview(); renderStockCatalog(); populatePricingProductSelect();
       const statusBanner = document.getElementById('nfeStatusBanner');
       const statusText = document.getElementById('nfeStatusText');
       if (statusBanner && statusText) {
-        statusText.textContent = `${count} item(ns) inseridos com sucesso e já disponíveis na aba Estoque!`;
+        statusText.textContent = `${count} item(ns) inseridos com sucesso no Estoque!`;
         statusBanner.classList.remove('hidden');
       }
-      showToast(`${count} item(ns) inseridos na aba Estoque!`);
+      showToast(`${count} item(ns) inseridos no Estoque!`);
     }
 
     function renderStockCatalog() {
       const list = document.getElementById('stockCatalogList');
       const badge = document.getElementById('stockCountBadge');
       const q = (document.getElementById('stockSearchInput')?.value || '').trim().toLowerCase();
-      const nfFilter = (document.getElementById('stockNoteFilterInput')?.value || '').trim().toLowerCase();
-
-      const all = getStockCatalog();
-      const filtered = all.filter((it) => {
-        const matchText = !q ||
-          String(it.name || '').toLowerCase().includes(q) ||
-          String(it.code || '').toLowerCase().includes(q) ||
-          String(it.barcode || '').toLowerCase().includes(q) ||
-          String(it.unit || '').toLowerCase().includes(q);
-        const matchNf = !nfFilter || String(it.lastInvoiceNumber || '').toLowerCase().includes(nfFilter);
-        return matchText && matchNf;
+      const nf = (document.getElementById('stockNoteFilterInput')?.value || '').trim().toLowerCase();
+      const filtered = getStockCatalog().filter((it) => {
+        const matchQ = !q || String(it.name || '').toLowerCase().includes(q) || String(it.code || '').toLowerCase().includes(q) || String(it.barcode || '').toLowerCase().includes(q) || String(it.unit || '').toLowerCase().includes(q);
+        const matchNf = !nf || String(it.lastInvoiceNumber || '').toLowerCase().includes(nf);
+        return matchQ && matchNf;
       });
-
       if (badge) badge.textContent = `${filtered.length} item(ns)`;
       if (!list) return;
-
       if (!filtered.length) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item encontrado no estoque.</div>`;
+        list.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item encontrado no estoque.</div>';
         return;
       }
-
-      list.innerHTML = filtered.map((it) => {
-        const qty = Number(it.qty) || 0;
-        const unitCost = Number(it.unitCost) || 0;
-        return `
+      list.innerHTML = filtered.map((it) => `
         <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="font-bold text-xs sm:text-sm truncate">${escapeHTML(it.name)}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">
-              Quantidade: <strong class="text-slate-200">${qty} ${escapeHTML(it.unit || 'UN')}</strong>
-              • Custo Unit.: <strong class="text-slate-200">${formatBRL(unitCost)}</strong>
-              • Custo Total: <strong class="text-blue-400">${formatBRL(qty * unitCost)}</strong>
-              ${it.lastInvoiceNumber ? ` • NF ${escapeHTML(it.lastInvoiceNumber)}` : ''}
-            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Saldo: <strong class="text-slate-200">${it.qty} ${escapeHTML(it.unit || 'UN')}</strong> • Custo: <strong class="text-slate-200">${formatBRL(it.unitCost)}</strong>${it.lastInvoiceNumber ? ` • NF ${escapeHTML(it.lastInvoiceNumber)}` : ''}</div>
           </div>
-          <button type="button" onclick="sendStockItemToPricing('${escapeHTML(it.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition">
-            Precificar Item
-          </button>
+          <button type="button" onclick="sendStockItemToPricing('${escapeHTML(it.id)}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Precificar Item</button>
         </div>
-      `;
-      }).join('');
+      `).join('');
     }
 
     function sendStockItemToPricing(id) {
       switchTab('precificar');
       const sel = document.getElementById('pricingProductSelect');
-      if (sel) {
-        sel.value = id;
-        loadSelectedProductIntoPricing();
-      }
-    }
-
-    function setPricingProfitMode(mode) {
-      const normalized = mode === 'margin' ? 'margin' : 'markup';
-      const selectEl = document.getElementById('pricingProfitMode');
-      if (selectEl) selectEl.value = normalized;
-      syncPricingProfitButtons();
-      calculateGeneralPricing();
-    }
-
-    function syncPricingProfitButtons() {
-      const mode = document.getElementById('pricingProfitMode')?.value || 'markup';
-      const markupBtn = document.getElementById('pricingRuleBtn-markup');
-      const marginBtn = document.getElementById('pricingRuleBtn-margin');
-      if (!markupBtn || !marginBtn) return;
-
-      if (mode === 'margin') {
-        marginBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white cursor-pointer transition';
-        markupBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer transition';
-      } else {
-        markupBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white cursor-pointer transition';
-        marginBtn.className = 'py-2 px-2 rounded-lg text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer transition';
-      }
+      if (sel) { sel.value = id; loadSelectedProductIntoPricing(); }
     }
 
     function populatePricingProductSelect() {
       const sel = document.getElementById('pricingProductSelect');
       if (!sel) return;
-      const prevVal = sel.value;
-      const stock = getStockCatalog();
-      const options = ['<option value="">-- Escolha um produto salvo no estoque ou preencha abaixo --</option>'];
-      stock.forEach((it) => {
-        const selectedAttr = it.id === prevVal ? ' selected' : '';
-        options.push(`<option value="${escapeHTML(it.id)}"${selectedAttr}>${escapeHTML(it.name)} (${escapeHTML(it.unit || 'UN')} • Custo: ${formatBRL(it.unitCost)})</option>`);
-      });
-      sel.innerHTML = options.join('');
+      const prev = sel.value;
+      sel.innerHTML = ['<option value="">-- Escolha um produto salvo no estoque ou preencha abaixo --</option>']
+        .concat(getStockCatalog().map((it) => `<option value="${escapeHTML(it.id)}"${it.id === prev ? ' selected' : ''}>${escapeHTML(it.name)} (${escapeHTML(it.unit || 'UN')} • Custo: ${formatBRL(it.unitCost)})</option>`)).join('');
     }
 
     function loadSelectedProductIntoPricing() {
       const id = document.getElementById('pricingProductSelect')?.value || '';
-      if (!id) return;
       const item = getStockCatalog().find((s) => s.id === id);
       if (!item) return;
-
       document.getElementById('pricingItemName').value = item.name || '';
       document.getElementById('pricingItemUnit').value = item.unit || 'UN';
       document.getElementById('pricingItemQty').value = '1';
       document.getElementById('pricingBaseCost').value = Number(item.unitCost || 0).toFixed(2);
       calculateGeneralPricing();
-      showToast(`"${item.name}" carregado para precificação.`);
     }
 
     function resetPricingForm() {
-      const sel = document.getElementById('pricingProductSelect');
-      if (sel) sel.value = '';
+      document.getElementById('pricingProductSelect').value = '';
       document.getElementById('pricingItemName').value = '';
       document.getElementById('pricingItemUnit').value = 'UN';
       document.getElementById('pricingItemQty').value = '1';
@@ -2061,42 +1639,25 @@
     function calculateGeneralPricing() {
       const qty = Math.max(1, Math.floor(Number(document.getElementById('pricingItemQty')?.value) || 1));
       const baseCost = Math.max(0, Number(document.getElementById('pricingBaseCost')?.value) || 0);
-      const freight = Math.max(0, Number(document.getElementById('pricingFreightCost')?.value) || 0);
-      const packaging = Math.max(0, Number(document.getElementById('pricingPackagingCost')?.value) || 0);
-      const extra = Math.max(0, Number(document.getElementById('pricingExtraCost')?.value) || 0);
-
-      const taxPct = Math.max(0, Math.min(85, Number(document.getElementById('pricingTaxPct')?.value) || 0));
-      const feePct = Math.max(0, Math.min(85, Number(document.getElementById('pricingFeePct')?.value) || 0));
-      const totalDeductionPct = Math.min(94, taxPct + feePct);
-
-      const profitMode = document.getElementById('pricingProfitMode')?.value || 'markup';
+      const totalCost = (baseCost * qty) + (Math.max(0, Number(document.getElementById('pricingFreightCost')?.value) || 0))
+        + (Math.max(0, Number(document.getElementById('pricingPackagingCost')?.value) || 0))
+        + (Math.max(0, Number(document.getElementById('pricingExtraCost')?.value) || 0));
+      const totalDeduction = Math.min(94, (Math.max(0, Number(document.getElementById('pricingTaxPct')?.value) || 0)) + (Math.max(0, Number(document.getElementById('pricingFeePct')?.value) || 0)));
+      const mode = document.getElementById('pricingProfitMode')?.value || 'markup';
       const profitPct = Math.max(0, Number(document.getElementById('pricingProfitPct')?.value) || 0);
-
-      const totalCost = (baseCost * qty) + freight + packaging + extra;
-      let finalPrice = 0;
-
-      if (profitMode === 'markup') {
-        const withProfit = totalCost * (1 + profitPct / 100);
-        const denom = 1 - totalDeductionPct / 100;
-        finalPrice = denom > 0.05 ? withProfit / denom : withProfit;
-      } else {
-        const denom = 1 - Math.min(94, profitPct + totalDeductionPct) / 100;
-        finalPrice = denom > 0.05 ? totalCost / denom : totalCost * 2;
-      }
-
-      const taxesAndFees = finalPrice * (totalDeductionPct / 100);
+      const finalPrice = mode === 'markup'
+        ? ((1 - totalDeduction / 100) > 0.05 ? (totalCost * (1 + profitPct / 100)) / (1 - totalDeduction / 100) : totalCost * (1 + profitPct / 100))
+        : ((1 - Math.min(94, profitPct + totalDeduction) / 100) > 0.05 ? totalCost / (1 - Math.min(94, profitPct + totalDeduction) / 100) : totalCost * 2);
+      const taxesAndFees = finalPrice * (totalDeduction / 100);
       const netProfit = finalPrice - totalCost - taxesAndFees;
       const realMargin = finalPrice > 0 ? (netProfit / finalPrice) * 100 : 0;
-      const unitPrice = finalPrice / qty;
-
       document.getElementById('gpFinalPrice').textContent = formatBRL(finalPrice);
-      document.getElementById('gpUnitPrice').textContent = `Unitário (${qty}x): ${formatBRL(unitPrice)}`;
+      document.getElementById('gpUnitPrice').textContent = `Unitário (${qty}x): ${formatBRL(finalPrice / qty)}`;
       document.getElementById('gpTotalCost').textContent = formatBRL(totalCost);
       document.getElementById('gpNetProfit').textContent = formatBRL(netProfit);
       document.getElementById('gpTaxesAndFees').textContent = formatBRL(taxesAndFees);
       document.getElementById('gpRealMargin').textContent = `${realMargin.toFixed(1)}%`;
-
-      return { qty, totalCost, finalPrice, unitPrice, netProfit, taxesAndFees, realMargin };
+      return { qty, totalCost, finalPrice, unitPrice: finalPrice / qty };
     }
 
     function applyGeneralPricingToStock() {
@@ -2104,148 +1665,115 @@
       const name = (document.getElementById('pricingItemName')?.value || '').trim();
       const unit = (document.getElementById('pricingItemUnit')?.value || 'UN').trim().toUpperCase();
       const selectedId = document.getElementById('pricingProductSelect')?.value || '';
-
-      if (!name && !selectedId) {
-        showToast('Selecione um produto ou informe o nome do produto.');
-        return;
-      }
-
+      if (!name && !selectedId) { showToast('Selecione ou informe o nome do produto.'); return; }
       const stock = getStockCatalog();
       let idx = selectedId ? stock.findIndex((s) => s.id === selectedId) : -1;
-      if (idx < 0 && name) {
-        idx = stock.findIndex((s) => s.name.toLowerCase() === name.toLowerCase());
-      }
-
+      if (idx < 0 && name) idx = stock.findIndex((s) => s.name.toLowerCase() === name.toLowerCase());
       if (idx >= 0) {
         stock[idx].sellPrice = calc.unitPrice;
         stock[idx].unitCost = calc.totalCost / calc.qty;
         stock[idx].unit = unit || stock[idx].unit;
-        saveStockCatalog(stock);
-        renderStockCatalog();
-        populatePricingProductSelect();
-        showToast(`Cálculo (${formatBRL(calc.unitPrice)} un.) salvo no estoque!`);
       } else {
-        stock.unshift({
-          id: 'item_' + Date.now(),
-          code: '',
-          barcode: '',
-          name,
-          unit,
-          unitDesc: '',
-          qty: calc.qty,
-          unitCost: calc.totalCost / calc.qty,
-          sellPrice: calc.unitPrice,
-          lastInvoiceNumber: '',
-          supplier: 'Precificação Geral'
-        });
-        saveStockCatalog(stock);
-        renderStockCatalog();
-        populatePricingProductSelect();
-        showToast(`"${name}" salvo no estoque!`);
+        stock.unshift({ id: 'item_' + Date.now(), code: '', barcode: '', name, unit, qty: calc.qty, unitCost: calc.totalCost / calc.qty, sellPrice: calc.unitPrice, lastInvoiceNumber: '', supplier: 'Precificação Geral' });
       }
+      saveStockCatalog(stock); renderStockCatalog(); populatePricingProductSelect();
+      showToast(`Preço de venda (${formatBRL(calc.unitPrice)}) salvo no estoque!`);
     }
 
-    function applyProviderThemeStyle(provider) {
-      const panel = document.getElementById('quoteOperatorPanel');
-      const dot = document.getElementById('quoteOperatorDot');
-      const title = document.getElementById('quoteOperatorTitle');
-      const badge = document.getElementById('quoteOperatorBadge');
-      const meta = PROVIDER_META[provider] || PROVIDER_META.none;
-
-      if (panel) {
-        panel.className = `provider-theme-panel ${meta.cssClass} p-4 rounded-2xl border space-y-3`;
-      }
-      if (dot) {
-        dot.className = `w-3 h-3 rounded-full ${meta.dotClass} inline-block`;
-      }
-      if (title) {
-        title.textContent = `Operadora: ${meta.label}`;
-      }
-      if (badge) {
-        badge.textContent = provider === 'none' ? 'Sem taxa de cartão' : `${meta.label} • 1 a 12x`;
-      }
-    }
-
-    function computeQuoteBaseWithProfit() {
-      const mode = document.getElementById('quoteProfitMode')?.value || 'markup';
-      const profitPct = Math.max(0, Number(document.getElementById('quoteMarkupPct')?.value) || 0);
-      const costTotal = quoteCart.reduce((acc, it) => acc + (Number(it.unitCost) || 0) * (Number(it.qty) || 1), 0);
-
-      let baseWithProfit = 0;
-      if (mode === 'margin') {
-        const denom = 1 - Math.min(94, profitPct) / 100;
-        baseWithProfit = denom > 0.05 ? costTotal / denom : costTotal * 2;
-      } else {
-        baseWithProfit = costTotal * (1 + profitPct / 100);
-      }
-      return { costTotal, baseWithProfit };
-    }
-
-    function renderInstallmentsMatrix(provider, channel, baseWithProfit, selectedInstallment) {
-      const box = document.getElementById('quoteInstallmentsMatrix');
-      if (!box) return;
-
-      const options = [
-        { key: 'debito', label: 'Débito', divisor: 1 },
-        ...Array.from({ length: 12 }, (_, idx) => {
-          const n = idx + 1;
-          return { key: String(n), label: `${n}x`, divisor: n };
-        })
-      ];
-
-      box.innerHTML = options.map((opt) => {
-        const rate = provider === 'custom'
-          ? (Math.max(0, Number(document.getElementById('quoteCardFeePct')?.value) || 0))
-          : getProviderInstallmentRate(provider, channel, opt.key);
-        const denom = 1 - Math.min(85, rate) / 100;
-        const totalWithFee = rate > 0 && denom > 0.05 ? baseWithProfit / denom : baseWithProfit;
-        const perInstallment = totalWithFee / opt.divisor;
-        const isSelected = String(selectedInstallment) === opt.key;
-
-        return `
-          <button type="button" onclick="selectInstallmentOption('${opt.key}')" class="p-2.5 rounded-xl text-left border transition cursor-pointer ${
-            isSelected
-              ? 'bg-slate-900 border-white/80 ring-2 ring-white/40'
-              : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-600'
-          }">
-            <div class="flex items-center justify-between font-extrabold text-xs">
-              <span>${opt.label}</span>
-              <span class="text-amber-300">${rate.toFixed(2)}%</span>
-            </div>
-            <div class="text-[11px] text-slate-300 mt-1 truncate">
-              ${opt.key === 'debito' ? formatBRL(totalWithFee) : `${formatBRL(perInstallment)}/mês`}
-            </div>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectInstallmentOption(key) {
-      const sel = document.getElementById('quoteCardInstallments');
-      if (sel) sel.value = key;
-      onQuoteCardConfigChange();
-    }
-
-    function onQuoteCardConfigChange() {
+    function onQuoteCardProviderChange() {
       const provider = document.getElementById('quoteCardProvider')?.value || 'none';
-      const channel = document.getElementById('quoteCardChannel')?.value || 'maquina';
-      const installments = document.getElementById('quoteCardInstallments')?.value || '1';
+      const panel = document.getElementById('quoteOperatorPanel');
       const feeInput = document.getElementById('quoteCardFeePct');
-
-      applyProviderThemeStyle(provider);
-
-      if (provider !== 'custom' && feeInput) {
-        const rate = getProviderInstallmentRate(provider, channel, installments);
-        feeInput.value = rate.toFixed(2);
+      const isCustom = provider === 'custom';
+      if (feeInput) {
+        feeInput.readOnly = !isCustom;
+        feeInput.setAttribute('aria-readonly', String(!isCustom));
+        feeInput.className = isCustom
+          ? 'w-full p-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-extrabold text-amber-400'
+          : 'w-full p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs sm:text-sm font-extrabold text-amber-400 cursor-not-allowed select-none';
+      }
+      if (panel) {
+        if (provider === 'none' || provider === 'custom') {
+          panel.classList.add('hidden');
+          if (provider === 'none' && feeInput) feeInput.value = '0';
+        } else {
+          panel.classList.remove('hidden');
+          renderQuoteInstallments();
+        }
       }
       renderQuoteSummary();
+    }
+
+    function getQuoteBaseWithProfit() {
+      const mode = document.getElementById('quoteProfitMode')?.value || 'markup';
+      const pct = Math.max(0, Number(document.getElementById('quoteMarkupPct')?.value) || 0);
+      const costTotal = quoteCart.reduce((a, it) => a + (Number(it.unitCost) || 0) * (Number(it.qty) || 1), 0);
+      if (mode === 'margin') {
+        const denom = 1 - Math.min(94, pct) / 100;
+        return { costTotal, baseWithProfit: denom > 0.05 ? costTotal / denom : costTotal * 2 };
+      }
+      return { costTotal, baseWithProfit: costTotal * (1 + pct / 100) };
+    }
+
+    function getQuoteRateFor(provider, channel, instKey) {
+      const cfg = OPERATOR_RATES[provider]?.[channel];
+      if (!cfg) return 0;
+      if (instKey === 'debito') return cfg.debito;
+      const n = Math.max(1, Math.min(12, Number(instKey) || 1));
+      return Number((cfg.base1x + (n - 1) * cfg.step).toFixed(2));
+    }
+
+    function selectQuoteInstallment(instKey) {
+      const sel = document.getElementById('quoteCardInstallment');
+      if (sel) sel.value = String(instKey);
+      onQuoteInstallmentSelect();
+    }
+
+    function onQuoteInstallmentSelect() {
+      const provider = document.getElementById('quoteCardProvider')?.value || 'none';
+      const channel = document.getElementById('quoteCardChannel')?.value || 'maquina';
+      const inst = document.getElementById('quoteCardInstallment')?.value || '1';
+      if (OPERATOR_RATES[provider]) {
+        const feeInput = document.getElementById('quoteCardFeePct');
+        if (feeInput) feeInput.value = String(getQuoteRateFor(provider, channel, inst));
+      }
+      renderQuoteInstallments();
+      renderQuoteSummary();
+    }
+
+    function renderQuoteInstallments() {
+      const provider = document.getElementById('quoteCardProvider')?.value || 'none';
+      const theme = OPERATOR_THEMES[provider];
+      const panel = document.getElementById('quoteOperatorPanel');
+      const grid = document.getElementById('quoteInstallmentsGrid');
+      if (!theme || !panel || !grid) return;
+      const channel = document.getElementById('quoteCardChannel')?.value || 'maquina';
+      const selectedInst = document.getElementById('quoteCardInstallment')?.value || '1';
+      panel.style.borderColor = theme.border;
+      panel.style.backgroundColor = theme.bg;
+      document.getElementById('quoteOperatorDot').style.backgroundColor = theme.dot;
+      document.getElementById('quoteOperatorTitle').textContent = `Operadora: ${theme.label}`;
+      document.getElementById('quoteOperatorBadge').textContent = `${theme.label} • 1 a 12x`;
+      const { baseWithProfit } = getQuoteBaseWithProfit();
+      const entries = [{ key: 'debito', label: 'Débito', n: 1 }];
+      for (let i = 1; i <= 12; i++) entries.push({ key: String(i), label: `${i}x`, n: i });
+      grid.innerHTML = entries.map((e) => {
+        const rate = getQuoteRateFor(provider, channel, e.key);
+        const denom = 1 - Math.min(85, rate) / 100;
+        const total = denom > 0.05 ? baseWithProfit / denom : baseWithProfit;
+        const active = selectedInst === e.key;
+        return `<button type="button" onclick="selectQuoteInstallment('${e.key}')" class="p-2 rounded-xl border text-left cursor-pointer transition ${active ? 'bg-slate-900 border-white text-white shadow' : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-slate-600'}">
+          <div class="flex items-center justify-between text-[11px] font-bold"><span>${e.label}</span><span class="text-amber-400">${rate.toFixed(2)}%</span></div>
+          <div class="text-[11px] font-semibold opacity-90">${formatBRL(e.n > 1 ? total / e.n : total)}${e.n > 1 ? '/mês' : ''}</div>
+        </button>`;
+      }).join('');
     }
 
     function renderQuoteCart() {
       const list = document.getElementById('quoteCartList');
       if (!list) return;
       if (!quoteCart.length) {
-        list.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item adicionado ao orçamento ainda.</div>`;
+        list.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhum item adicionado ao orçamento ainda.</div>';
         return;
       }
       list.innerHTML = quoteCart.map((it) => `
@@ -2257,22 +1785,82 @@
     }
 
     function renderQuoteSummary() {
-      const provider = document.getElementById('quoteCardProvider')?.value || 'none';
-      const channel = document.getElementById('quoteCardChannel')?.value || 'maquina';
-      const installments = document.getElementById('quoteCardInstallments')?.value || '1';
+      const { costTotal, baseWithProfit } = getQuoteBaseWithProfit();
       const cardFeePct = Math.max(0, Math.min(60, Number(document.getElementById('quoteCardFeePct')?.value) || 0));
-
-      const { costTotal, baseWithProfit } = computeQuoteBaseWithProfit();
       const feeDenom = 1 - Math.min(85, cardFeePct) / 100;
       const grandTotal = cardFeePct > 0 && feeDenom > 0.05 ? baseWithProfit / feeDenom : baseWithProfit;
       const cardFeeTotal = Math.max(0, grandTotal - baseWithProfit);
-
+      const taxTotal = (Number(document.getElementById('quoteTaxIcms')?.value) || 0)
+        + (Number(document.getElementById('quoteTaxIpi')?.value) || 0)
+        + (Number(document.getElementById('quoteTaxPis')?.value) || 0)
+        + (Number(document.getElementById('quoteTaxCofins')?.value) || 0)
+        + (Number(document.getElementById('quoteTaxCbs')?.value) || 0)
+        + (Number(document.getElementById('quoteTaxIbsUf')?.value) || 0)
+        + (Number(document.getElementById('quoteTaxIbsMun')?.value) || 0)
+        + (Number(document.getElementById('quoteTaxIs')?.value) || 0);
+      document.getElementById('quoteDiscriminatedTaxTotal').textContent = `Total Impostos: ${formatBRL(taxTotal)}`;
       document.getElementById('quoteCostTotal').textContent = formatBRL(costTotal);
-      const feeEl = document.getElementById('quoteCardFeeTotal');
-      if (feeEl) feeEl.textContent = formatBRL(cardFeeTotal);
+      document.getElementById('quoteCardFeeTotal').textContent = formatBRL(cardFeeTotal);
       document.getElementById('quoteGrandTotal').textContent = formatBRL(grandTotal);
+    }
 
-      renderInstallmentsMatrix(provider, channel, baseWithProfit, installments);
+    function renderStandaloneSimulator() {
+      const amount = Math.max(0, Number(document.getElementById('simAmount')?.value) || 0);
+      const provider = document.getElementById('simProvider')?.value || 'nubank';
+      const channel = document.getElementById('simChannel')?.value || 'maquina';
+      const theme = OPERATOR_THEMES[provider] || OPERATOR_THEMES.nubank;
+      const cfg = OPERATOR_RATES[provider]?.[channel] || OPERATOR_RATES.nubank.maquina;
+      const channelLabels = { maquina: 'Maquininha', tap: 'Tap to Pay (Celular)', link: 'Link de Pagamento' };
+
+      const panel = document.getElementById('simProviderPanel');
+      if (panel) { panel.style.borderColor = theme.border; panel.style.backgroundColor = theme.bg; }
+      const dot = document.getElementById('simProviderDot');
+      if (dot) dot.style.backgroundColor = theme.dot;
+      const title = document.getElementById('simProviderTitle');
+      if (title) title.textContent = `Operadora: ${theme.label}`;
+      const badge = document.getElementById('simChannelBadge');
+      if (badge) badge.textContent = `${channelLabels[channel] || 'Maquininha'} • Débito e 1x a 12x`;
+
+      const grid = document.getElementById('simMatrixGrid');
+      if (!grid) return;
+      const entries = [{ key: 'debito', label: 'Débito', rate: cfg.debito, n: 1 }];
+      for (let i = 1; i <= 12; i++) entries.push({ key: String(i), label: `${i}x`, rate: Number((cfg.base1x + (i - 1) * cfg.step).toFixed(2)), n: i });
+
+      grid.innerHTML = entries.map((e) => {
+        const denom = 1 - Math.min(85, e.rate) / 100;
+        const chargeTotal = denom > 0.05 ? amount / denom : amount;
+        const sellerReceives = amount * (1 - e.rate / 100);
+        return `<div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1 text-xs">
+          <div class="flex items-center justify-between gap-2"><strong class="text-white text-sm">${e.label}</strong><span class="font-extrabold text-amber-400">${e.rate.toFixed(2)}%</span></div>
+          <div class="flex items-center justify-between text-slate-300"><span>Cobrar (cliente):</span><strong class="text-emerald-400">${formatBRL(chargeTotal)}${e.n > 1 ? ` (${e.n}x ${formatBRL(chargeTotal / e.n)})` : ''}</strong></div>
+          <div class="flex items-center justify-between text-slate-400"><span>Você recebe:</span><strong class="text-slate-200">${formatBRL(sellerReceives)}</strong></div>
+        </div>`;
+      }).join('');
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ app: 'Info Print SolutionX', exportedAt: new Date().toISOString(), stock: getStockCatalog(), invoices: getSavedInvoices() }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `infoprint_backup_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON exportado!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(String(e.target.result || '{}'));
+          if (Array.isArray(data.stock)) saveStockCatalog(data.stock);
+          if (Array.isArray(data.invoices)) saveInvoices(data.invoices);
+          renderStockCatalog(); populatePricingProductSelect(); renderHistoryInvoices();
+          showToast('Backup restaurado com sucesso!');
+        } catch { showToast('Arquivo JSON inválido.'); }
+      };
+      reader.readAsText(file);
     }
 
     function renderHistoryInvoices() {
@@ -2280,42 +1868,33 @@
       if (!box) return;
       const invoices = getSavedInvoices();
       if (!invoices.length) {
-        box.innerHTML = `<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhuma nota registrada ainda.</div>`;
+        box.innerHTML = '<div class="p-4 rounded-xl bg-slate-950/60 border border-dashed border-slate-800 text-xs text-slate-400 text-center">Nenhuma nota registrada ainda.</div>';
         return;
       }
       box.innerHTML = invoices.map((inv) => `
         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs flex items-center justify-between gap-2">
-          <div>
-            <strong>NF ${escapeHTML(inv.number)}</strong> • ${escapeHTML(inv.supplier)}
-          </div>
+          <div><strong>NF ${escapeHTML(inv.number)}</strong> • ${escapeHTML(inv.supplier)}</div>
           <span class="text-slate-400">${inv.itemsCount} item(ns) • ${escapeHTML(inv.date)}</span>
         </div>
       `).join('');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      try {
-        if (localStorage.getItem(STORAGE_KEYS.theme) === 'light') {
-          toggleTheme();
-        }
-      } catch {}
-      const existingSession = getAuthSession();
-      if (existingSession && existingSession.provider === 'google') {
-        closeAccountLoginScreen();
-      } else {
-        openAccountLoginScreen();
-      }
+      try { if (localStorage.getItem(STORAGE_KEYS.theme) === 'light') toggleTheme(); } catch {}
+      const existing = getAuthSession();
+      if (existing && existing.provider === 'google') closeAccountLoginScreen();
+      else openAccountLoginScreen();
       updateAccountHeaderUI();
       onFilamentSpecChange();
       onManualUnitChange();
       onCategoryChange();
-      syncPricingProfitButtons();
       populatePricingProductSelect();
       calculateGeneralPricing();
       renderDraftItems();
       renderStockCatalog();
       renderQuoteCart();
-      onQuoteCardConfigChange();
+      renderQuoteSummary();
+      renderStandaloneSimulator();
       renderHistoryInvoices();
     });
   </script>
